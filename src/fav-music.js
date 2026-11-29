@@ -3,7 +3,7 @@
 // The flowers play along: a music box note for every bloom of the bouquet, a
 // harp run as each wave of the flood rises, strings under the flood, and a
 // last chord as the closing line is written.
-import { SHOW, SCORE } from './fav-config.js';
+import { SHOW, SCORE, CAMERA } from './fav-config.js';
 import { MUSIC } from './config-music.js';
 import { makeSynth, piano, musicBox, harp, strings, celesta } from './synth.js';
 
@@ -61,6 +61,8 @@ export function buildCues(app) {
     run.forEach((m, i) => add(wv.start + i * 0.075, 'harp', [m], 0.4 + wv.f * 0.25, -0.6 + i * 0.24));
   }
   add(SHOW.flood, 'strings', [48, 55, 64], 0.6, 0, SHOW.closeAt - SHOW.flood);
+  // the camera tips back: a slow harp climbing up into the sky
+  [55, 60, 64, 67, 72, 76, 79, 84].forEach((m, i) => add(CAMERA.turn[0] + 0.3 + i * BEAT * 0.5, 'harp', [m], 0.42, -0.4 + i * 0.11));
   add(SHOW.closeAt, 'piano', [48, 60, 64, 67, 72], 0.4, 0, 4);
   [76, 79, 84].forEach((m, i) => add(SHOW.closeAt + 0.9 + i * BEAT * 0.5, 'celesta', [m], 0.5, 0.1));
   cues.sort((a, b) => a.t - b.t);

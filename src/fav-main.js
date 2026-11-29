@@ -1,9 +1,11 @@
 // My favorite flowers. Boot, layout, the clock and the frame.
-// Order of a frame, back to front: sky, twinkling stars, the opening words,
-// the live bouquet and its grass, the bed of everything that has finished
-// growing, the waves still growing, the scrim and the closing line, then the
-// petals and fireflies.
-import { SHOW, WORDS, COLORS, TEMPLATE } from './fav-config.js';
+// Order of a frame, back to front: sky, twinkling stars and the opening words
+// (all three slide together when the camera tips back), then through the
+// camera the live bouquet, the beds of everything that has finished growing
+// and the waves still growing, then the soft flowers right at the lens, then
+// the sky she looks up into at the end with its ring of flowers, the closing
+// line, and the petals and fireflies.
+import { SHOW, WORDS, COLORS, TEMPLATE, CAMERA } from './fav-config.js';
 import { makeRng, smooth, clamp01, rgba, lerp } from './util.js';
 import { makeClock, tick, pauseClock, resumeClock } from './clock.js';
 import { buildTheme } from './theme.js';
@@ -13,7 +15,9 @@ import { makeCanvas } from './sprites.js';
 import { buildSky, buildTwinkles, drawTwinkles, buildGrass } from './fav-sky.js';
 import { buildWords, drawLine, written } from './fav-words.js';
 import { makeLibrary, pumpLibrary } from './fav-heads.js';
-import { buildField, resetBed, bakeUpTo, drawLiveBouquet, drawLiveWaves, drawLiveTaps, plantTap, bouquetBoxes, floodCount } from './fav-field.js';
+import { buildField, resetBed, bakeUpTo, drawBeds, drawLens, drawLiveBouquet, drawLiveWaves, drawLiveTaps, plantTap, bouquetBoxes, floodCount } from './fav-field.js';
+import { camera, fieldTransform } from './fav-camera.js';
+import { ensureLook, drawLook } from './fav-lookup.js';
 import { buildLive, drawLive } from './fav-live.js';
 import { makeMusic, setSound, updateMusic, buildCues, tapNote } from './fav-music.js';
 import { readName, linkFor } from './fav-name.js';
@@ -60,60 +64,53 @@ function layout() {
   // flood templates are sized for the closest wave; rebuilt only if that changes a lot
   const rPx = Math.round(Math.min(96, Math.max(44, app.L.U * 1.25)));
   if (!app.lib || Math.abs(app.lib.rPx - rPx) / rPx > 0.25 || app.lib.dpr !== dpr) app.lib = makeLibrary(makeRng(app.seed ^ 0x11b), rPx, dpr);
+  app.look = null;
   buildField(app);
   app.live = buildLive(app.L, makeRng(app.seed ^ 0x1fe));
   app.cues = buildCues(app);
-  app.scrim = buildScrim();
   if (app.clock.frozen || reduced || params.from !== null) pumpLibrary(app.lib, theme, light, Infinity);
   app.music.resync = true;
-}
-
-function buildScrim() {
-  const c = makeCanvas(256, 256);
-  const g = c.getContext('2d');
-  const grad = g.createRadialGradient(128, 128, 0, 128, 128, 128);
-  grad.addColorStop(0, rgba(COLORS.scrim, 0.9));
-  grad.addColorStop(0.45, rgba(COLORS.scrim, 0.72));
-  grad.addColorStop(0.75, rgba(COLORS.scrim, 0.3));
-  grad.addColorStop(1, rgba(COLORS.scrim, 0));
-  g.fillStyle = grad;
-  g.fillRect(0, 0, 256, 256);
-  return c;
 }
 
 // ---- the frame ----
 function draw(T) {
   const { L, dpr } = app;
+  const cam = camera(T, L, app.keep.cy);
   ctx.setTransform(1, 0, 0, 1, 0, 0);
-  ctx.fillStyle = '#000';
+  ctx.fillStyle = cam.tilt > 0 ? COLORS.sky.zenith : '#000';
   ctx.fillRect(0, 0, canvas.width, canvas.height);
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  const fade = app.skyLit ? 1 : smooth(T / SHOW.fadeIn);
-  ctx.globalAlpha = fade;
-  ctx.drawImage(app.sky, 0, 0, L.W, L.H);
-  ctx.globalAlpha = 1;
-  drawTwinkles(ctx, app.twinkles, T, fade);
-  // the opening words, under everything that grows
-  const lines = app.words.lines;
-  if (!params.preview) lines.forEach((l, i) => {
-    const at = l.name ? SHOW.name : SHOW.line[i];
-    const dur = l.name ? SHOW.nameDur : SHOW.lineDur[i];
-    drawLine(ctx, l, written(T, at, dur), 1, dpr);
-  });
-  drawLiveBouquet(ctx, app, T);
-  ctx.drawImage(app.bed, 0, 0, L.W, L.H);
-  drawLiveWaves(ctx, app, T);
-  drawLiveTaps(ctx, app, T);
-  // the end: a quiet pool of night in the middle of the flowers, and one line
-  const s = smooth((T - SHOW.scrimAt) / SHOW.scrimDur);
-  if (s > 0) {
-    const c = app.words.close;
-    const w = Math.max(c.w * 1.7, L.W * 0.9), h = Math.max(c.h * 6, L.U * 3.8);
-    ctx.globalAlpha = s;
-    ctx.drawImage(app.scrim, L.W / 2 - w / 2, c.y - h / 2, w, h);
+  if (!cam.fieldGone) {
+    // the sky, its stars and the words: far away, so they slide least
+    ctx.setTransform(dpr, 0, 0, dpr, 0, dpr * cam.sky);
+    const fade = app.skyLit ? 1 : smooth(T / SHOW.fadeIn);
+    ctx.globalAlpha = fade;
+    ctx.drawImage(app.sky, 0, 0, L.W, L.H);
     ctx.globalAlpha = 1;
-    drawLine(ctx, c, written(T, SHOW.closeAt, SHOW.closeDur), 1, dpr);
+    drawTwinkles(ctx, app.twinkles, T, fade);
+    const lines = app.words.lines;
+    if (!params.preview) lines.forEach((l, i) => {
+      const at = l.name ? SHOW.name : SHOW.line[i];
+      const dur = l.name ? SHOW.nameDur : SHOW.lineDur[i];
+      drawLine(ctx, l, written(T, at, dur), 1 - smooth(cam.tilt * 2.2), dpr);
+    });
+    // the field, through the camera
+    fieldTransform(ctx, cam, dpr);
+    drawLiveBouquet(ctx, app, T);
+    drawBeds(ctx, app, T);
+    drawLiveWaves(ctx, app, T);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    drawLens(ctx, app, T, cam);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
+  // the end: lying in the flowers, looking up
+  if (cam.look > 0) {
+    ensureLook(app);
+    drawLook(ctx, app, T, cam.look, cam.lookScale, cam.lookRise,
+      (a) => drawTwinkles(ctx, app.twinkles, T, a),
+      () => drawLiveTaps(ctx, app, T));
+    drawLine(ctx, app.words.close, written(T, SHOW.closeAt, SHOW.closeDur), 1, dpr);
+  }
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   drawLive(ctx, L, app.live, T);
 }
 
@@ -127,6 +124,8 @@ function frame(now) {
   if (T < lastT - 0.001) resetBed(app);
   lastT = T;
   if (app.lib.queue.length) pumpLibrary(app.lib, theme, light, TEMPLATE.budget);
+  // paint the last shot a little before it is needed, not on the frame it appears
+  if (T >= CAMERA.turn[0] - 1.6 && (!app.look || app.look.dirty)) ensureLook(app);
   bakeUpTo(app, T);
   draw(T);
   if (app.state === 'SHOW' && T >= SHOW.live) { app.state = 'LIVE'; showButtons(); }
@@ -246,6 +245,15 @@ if (params.test) {
     get frames() { return frameSummary(app.stats); }, get notes() { return app.music.notes; }, get sound() { return app.music.on; },
     get templates() { return { done: app.lib.done, total: app.lib.total }; }, get wake() { return app.wake.state; },
     get L() { return app.L; }, get closeBox() { const c = app.words.close; return { x: c.x, y: c.y - c.h / 2, w: c.w, h: c.h }; },
+    get wordsBox() { const r = app.keep.rects; return { x0: Math.min(...r.map((q) => q.x0)), x1: Math.max(...r.map((q) => q.x1)), y0: Math.min(...r.map((q) => q.y0)), y1: Math.max(...r.map((q) => q.y1)), lines: app.words.lines.map((l) => ({ x: l.x, y: l.y - l.h / 2, w: l.w, h: l.h })) }; },
+    get lookBox() { return app.look ? { cx: app.look.cx, cy: app.look.cy, rx: app.look.rx, ry: app.look.ry } : null; },
+    // the average color of a patch of the screen, in CSS pixels
+    patch(x, y, w, h) {
+      const d = ctx.getImageData(Math.round(x * app.dpr), Math.round(y * app.dpr), Math.max(1, Math.round(w * app.dpr)), Math.max(1, Math.round(h * app.dpr))).data;
+      let r = 0, g = 0, b = 0; const n = d.length / 4;
+      for (let i = 0; i < d.length; i += 4) { r += d[i]; g += d[i + 1]; b += d[i + 2]; }
+      return [r / n, g / n, b / n];
+    },
     resetStats() { app.stats.n = 0; app.stats.i = 0; app.stats.last = null; },
   };
 }

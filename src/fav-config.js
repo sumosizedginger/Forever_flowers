@@ -22,8 +22,10 @@ export const SHOW = {
   hush: [19.4, 20.4],         // the field holds still before the flood
   flood: 20.4,                // the first wave of the flood
   wavePeriod: 2.55, waveSpread: 2.6, grow: 1.1, open: 1.5,
-  closeAt: 41.6, closeDur: 2.8, scrimAt: 40.2, scrimDur: 2.6,
-  live: 45,
+  closeAt: 44.6, closeDur: 2.8,
+  live: 48,
+  gust: [17.7, 1.0, 1.3, 0.055], // start, travel time across the field, bow time, bow as a share of stem length
+  first: { stemAt: 1.0, grow: 5.6, bloomAt: 6.6, open: 2.6, rU: 0.86, y: 0.5 }, // the one rose that grows while the words are written
   bpm: 72, beatsPerBar: 3,
 };
 
@@ -59,6 +61,34 @@ export const FLOOD = {
   stemW: 0.042, rot: 0.35, flip: 0.5, size: 0.14,
 };
 
+// ---- the camera: it sinks toward her name through the flood, then tips back ----
+// so she ends up lying in the flowers looking up at the sky.
+export const CAMERA = {
+  push: [20.4, 41.2], zoom: 0.14,          // slow push in toward the words while the flood rises
+  turn: [40.8, 44.2],                        // the tilt up to the sky
+  fieldDrop: 1.15, skyDrop: 0.55, lensDrop: 1.7, // how far each depth slides down the screen during the tilt, in H
+  lookFrom: 1.3, lookRise: 0.08,            // the sky above arrives a little large and from above, then settles (the zoom always covers the rise)
+};
+
+// ---- depth of field: the flood falls out of focus behind its front ----
+export const DEPTH = {
+  blur: 2.4,        // each wave that passes blurs everything behind it once more (downscale factor)
+  settle: 1.3,      // seconds for a wave to slip out of focus
+  lens: { n: 8, from: 31.5, gap: 1.05, rU: [2.1, 3.4], rise: 2.6, dark: 0.22, alpha: 0.92, px: 30 },
+  keep: { padU: 0.55, rx: 0.6, ry: 0.85 }, // the clear sky kept around her name
+};
+
+// ---- the last shot: lying in the flowers, looking up ----
+export const LOOK = {
+  win: { y: 0.5, rx: 0.37, ry: 0.2, rxLand: 0.27, ryLand: 0.3 }, // the window of sky, as a share of W and H
+  back: { cell: 0.72, rU: [0.62, 1.0], rho: [0.98, 1.75], dark: 0.4 },
+  front: { cell: 1.15, rU: [1.15, 2.3], rho: [1.55, 3.4], dark: 0.18 },
+  stemW: [0.05, 0.2], leafChance: 0.35,
+  mix: { rose: 0.36, cosmos: 0.34, daisy: 0.3 }, // seen from below, only the flowers that face her read well
+  moon: { x: 0.16, y: -0.42, rU: 0.3 },     // in window radii from its center
+  breathe: { hz: 0.09, back: 0.01, front: 0.016, scale: 0.008 },
+};
+
 // ---- head templates for the flood: a few renders shared by many flowers ----
 export const TEMPLATE = {
   variants: { rose: 6, tulip: 5, daffodil: 4, cosmos: 5, daisy: 4 },
@@ -74,7 +104,7 @@ export const COLORS = {
   sky: { zenith: '#07061A', mid: '#16103A', low: '#3A1A4A', horizon: '#7A2F5C' },
   hills: '#1A1230', ground: '#0C0814', grass: ['#0F1A1C', '#16302A'],
   stem: '#2F5E34', stemRim: '#7E9F86',
-  moon: '#F6EADF', moonHalo: '#FFE1F0',
+  moon: '#E9D8C8', moonHalo: '#F3D2DE',
   scrim: '#07061A',
   petals: ['#F29BB2', '#E86A92', '#FFE3EC', '#B3122E', '#F2C64B'],
   firefly: '#FFE08A',

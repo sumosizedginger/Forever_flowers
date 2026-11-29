@@ -16,7 +16,7 @@ const PHONE = { width: 390, height: 844, dpr: 2 };
 const DESK = { width: 1280, height: 800, dpr: 1 };
 const LAND = { width: 844, height: 390, dpr: 2 };
 const LIMITS = { median: 20, p95: 33 };
-const TIMES = [2, 5, 8, 12, 16, 20, 24, 28, 32, 36, 40, 44, 47];
+const TIMES = [2, 5, 8, 12, 16, 20, 24, 28, 32, 36, 39, 41.5, 42.6, 44, 47, 50];
 const NAME = 'Maria';
 const ENC = Buffer.from(NAME, 'utf8').toString('base64url');
 
@@ -78,9 +78,37 @@ clip('desktop', info);
 info = await frozen(LAND, 18, 'landscape bouquet');
 clip('landscape', info);
 await frozen(DESK, 30, 'desktop flood');
-info = await frozen(DESK, 47, 'desktop end');
+info = await frozen(DESK, 50, 'desktop end');
 check('words', 'closing line fits the screen', info.close.x >= 0 && info.close.x + info.close.w <= info.L.W, info.close);
-await frozen(LAND, 47, 'landscape end');
+await frozen(LAND, 50, 'landscape end');
+
+// ---- her name is never covered, and the last shot is a window of sky in a ring of flowers ----
+async function look(vp, t, fn) {
+  const { context, page } = await open(vp, `?t=${t}&seed=1&test`, `#${ENC}`);
+  await page.waitForFunction(() => window.__fav && window.__fav.frames.count > 3);
+  const out = await page.evaluate(fn);
+  await context.close();
+  return out;
+}
+for (const [vp, label] of [[PHONE, 'phone'], [DESK, 'desktop'], [LAND, 'landscape']]) {
+  // every line of words, read before the flood and at its height: the same picture means no flower crossed it
+  const read = () => window.__fav.wordsBox.lines.map((l) => window.__fav.patch(l.x, l.y, l.w, l.h));
+  const before = await look(vp, 12, read);
+  for (const t of [30, 38]) {
+    const after = await look(vp, t, read);
+    const diff = Math.max(...after.map((c, i) => Math.max(...c.map((v, k) => Math.abs(v - before[i][k])))));
+    check('name', `${label} t=${t}: no flower crosses her name or the words`, diff < 6, { diff: +diff.toFixed(2) });
+  }
+  const end = await look(vp, 50, () => {
+    const b = window.__fav.lookBox, P = window.__fav.patch, L = window.__fav.L;
+    const lum = (c) => (c[0] + c[1] + c[2]) / 3;
+    return {
+      sky: lum(P(b.cx - b.rx * 0.5, b.cy - b.ry * 0.7, b.rx * 0.3, b.ry * 0.25)),
+      ring: [lum(P(0, 0, L.W * 0.15, L.H * 0.08)), lum(P(L.W * 0.85, L.H * 0.92, L.W * 0.15, L.H * 0.08))],
+    };
+  });
+  check('end', `${label}: the last shot is dark sky inside a ring of flowers`, end.sky < 40 && Math.min(...end.ring) > end.sky * 2.5, end);
+}
 
 // ---- performance through the bouquet and the flood, 4x throttled ----
 async function perf(vp, label, from) {
@@ -98,7 +126,8 @@ async function perf(vp, label, from) {
 }
 await perf(PHONE, 'phone 4x, bouquet blooming (8s to 20s)', 8);
 await perf(PHONE, 'phone 4x, the flood (20s to 32s)', 20);
-await perf(PHONE, 'phone 4x, the flood ends (32s to 44s)', 32);
+await perf(PHONE, 'phone 4x, the flood ends and the camera tips back (32s to 44s)', 32);
+await perf(PHONE, 'phone 4x, the turn into the sky and after (39s to 51s)', 39);
 await perf(DESK, 'desktop 4x, the flood (20s to 32s)', 20);
 
 // ---- the name ----
@@ -146,7 +175,7 @@ await perf(DESK, 'desktop 4x, the flood (20s to 32s)', 20);
 
 // ---- after the show: taps grow flowers, drags do not; sound schedules notes ----
 {
-  const { context, page } = await open(PHONE, '?seed=3&test&from=45', `#${ENC}`);
+  const { context, page } = await open(PHONE, '?seed=3&test&from=48', `#${ENC}`);
   await page.waitForFunction(() => window.__fav && window.__fav.state === 'LIVE');
   await page.mouse.move(200, 500);
   await page.mouse.down();
@@ -192,7 +221,7 @@ await perf(DESK, 'desktop 4x, the flood (20s to 32s)', 20);
   await page.goto(BASE + `?seed=1&test#${ENC}`);
   await page.waitForFunction(() => window.__fav && window.__fav.frames.count > 3);
   const r = await page.evaluate(() => ({ T: window.__fav.T, baked: window.__fav.baked }));
-  check('motion', 'reduced motion goes straight to the finished field', r.T > 45 && r.baked.waves > 0, r);
+  check('motion', 'reduced motion goes straight to the finished field', r.T > 48 && r.baked.waves > 0, r);
   await context.close();
 }
 

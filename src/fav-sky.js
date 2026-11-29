@@ -29,11 +29,11 @@ export function buildSky(L, rng) {
     g.fill();
   }
   // the moon, warm and quiet
-  const mx = W * (L.portrait ? 0.15 : 0.12), my = H * (L.portrait ? 0.065 : 0.11), mr = Math.min(W, H) * 0.028;
+  const mx = W * (L.portrait ? 0.15 : 0.12), my = H * (L.portrait ? 0.065 : 0.11), mr = Math.min(W, H) * 0.024;
   g.globalCompositeOperation = 'lighter';
-  g.globalAlpha = 0.2;
+  g.globalAlpha = 0.11;
   g.drawImage(glow(COLORS.moonHalo), mx - mr * 7, my - mr * 7, mr * 14, mr * 14);
-  g.globalAlpha = 0.35;
+  g.globalAlpha = 0.2;
   g.drawImage(glow(COLORS.moonHalo), mx - mr * 2.6, my - mr * 2.6, mr * 5.2, mr * 5.2);
   g.globalAlpha = 1;
   g.globalCompositeOperation = 'source-over';

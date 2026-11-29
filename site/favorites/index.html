@@ -151,8 +151,10 @@ const SHOW = {
   hush: [19.4, 20.4],         // the field holds still before the flood
   flood: 20.4,                // the first wave of the flood
   wavePeriod: 2.55, waveSpread: 2.6, grow: 1.1, open: 1.5,
-  closeAt: 41.6, closeDur: 2.8, scrimAt: 40.2, scrimDur: 2.6,
-  live: 45,
+  closeAt: 44.6, closeDur: 2.8,
+  live: 48,
+  gust: [17.7, 1.0, 1.3, 0.055], // start, travel time across the field, bow time, bow as a share of stem length
+  first: { stemAt: 1.0, grow: 5.6, bloomAt: 6.6, open: 2.6, rU: 0.86, y: 0.5 }, // the one rose that grows while the words are written
   bpm: 72, beatsPerBar: 3,
 };
 
@@ -188,6 +190,34 @@ const FLOOD = {
   stemW: 0.042, rot: 0.35, flip: 0.5, size: 0.14,
 };
 
+// ---- the camera: it sinks toward her name through the flood, then tips back ----
+// so she ends up lying in the flowers looking up at the sky.
+const CAMERA = {
+  push: [20.4, 41.2], zoom: 0.14,          // slow push in toward the words while the flood rises
+  turn: [40.8, 44.2],                        // the tilt up to the sky
+  fieldDrop: 1.15, skyDrop: 0.55, lensDrop: 1.7, // how far each depth slides down the screen during the tilt, in H
+  lookFrom: 1.3, lookRise: 0.08,            // the sky above arrives a little large and from above, then settles (the zoom always covers the rise)
+};
+
+// ---- depth of field: the flood falls out of focus behind its front ----
+const DEPTH = {
+  blur: 2.4,        // each wave that passes blurs everything behind it once more (downscale factor)
+  settle: 1.3,      // seconds for a wave to slip out of focus
+  lens: { n: 8, from: 31.5, gap: 1.05, rU: [2.1, 3.4], rise: 2.6, dark: 0.22, alpha: 0.92, px: 30 },
+  keep: { padU: 0.55, rx: 0.6, ry: 0.85 }, // the clear sky kept around her name
+};
+
+// ---- the last shot: lying in the flowers, looking up ----
+const LOOK = {
+  win: { y: 0.5, rx: 0.37, ry: 0.2, rxLand: 0.27, ryLand: 0.3 }, // the window of sky, as a share of W and H
+  back: { cell: 0.72, rU: [0.62, 1.0], rho: [0.98, 1.75], dark: 0.4 },
+  front: { cell: 1.15, rU: [1.15, 2.3], rho: [1.55, 3.4], dark: 0.18 },
+  stemW: [0.05, 0.2], leafChance: 0.35,
+  mix: { rose: 0.36, cosmos: 0.34, daisy: 0.3 }, // seen from below, only the flowers that face her read well
+  moon: { x: 0.16, y: -0.42, rU: 0.3 },     // in window radii from its center
+  breathe: { hz: 0.09, back: 0.01, front: 0.016, scale: 0.008 },
+};
+
 // ---- head templates for the flood: a few renders shared by many flowers ----
 const TEMPLATE = {
   variants: { rose: 6, tulip: 5, daffodil: 4, cosmos: 5, daisy: 4 },
@@ -203,7 +233,7 @@ const COLORS = {
   sky: { zenith: '#07061A', mid: '#16103A', low: '#3A1A4A', horizon: '#7A2F5C' },
   hills: '#1A1230', ground: '#0C0814', grass: ['#0F1A1C', '#16302A'],
   stem: '#2F5E34', stemRim: '#7E9F86',
-  moon: '#F6EADF', moonHalo: '#FFE1F0',
+  moon: '#E9D8C8', moonHalo: '#F3D2DE',
   scrim: '#07061A',
   petals: ['#F29BB2', '#E86A92', '#FFE3EC', '#B3122E', '#F2C64B'],
   firefly: '#FFE08A',
@@ -257,7 +287,7 @@ const LIVE = {
   tapR: [0.9, 1.5], petals: 28, petalFall: [0.3, 0.55], fireflies: 16,
 };
 
-return { WORDS, SHOW, BOUQUET, FLOOD, TEMPLATE, COLORS, TULIP3D, DAFFODIL3D, SCORE, LIVE };
+return { WORDS, SHOW, BOUQUET, FLOOD, CAMERA, DEPTH, LOOK, TEMPLATE, COLORS, TULIP3D, DAFFODIL3D, SCORE, LIVE };
 })();
 __m["config.js"] = (() => {
 // Every number the piece uses lives here. Times are seconds, sizes are in
@@ -1537,11 +1567,11 @@ function buildSky(L, rng) {
     g.fill();
   }
   // the moon, warm and quiet
-  const mx = W * (L.portrait ? 0.15 : 0.12), my = H * (L.portrait ? 0.065 : 0.11), mr = Math.min(W, H) * 0.028;
+  const mx = W * (L.portrait ? 0.15 : 0.12), my = H * (L.portrait ? 0.065 : 0.11), mr = Math.min(W, H) * 0.024;
   g.globalCompositeOperation = 'lighter';
-  g.globalAlpha = 0.2;
+  g.globalAlpha = 0.11;
   g.drawImage(glow(COLORS.moonHalo), mx - mr * 7, my - mr * 7, mr * 14, mr * 14);
-  g.globalAlpha = 0.35;
+  g.globalAlpha = 0.2;
   g.drawImage(glow(COLORS.moonHalo), mx - mr * 2.6, my - mr * 2.6, mr * 5.2, mr * 5.2);
   g.globalAlpha = 1;
   g.globalCompositeOperation = 'source-over';
@@ -2622,13 +2652,15 @@ function templateImage(lib, t, k, theme, light) {
 return { SPECIES, makeHead, boxOf, headImage, makeLibrary, pumpLibrary, templateImage };
 })();
 __m["fav-field.js"] = (() => {
-// The flowers: first a bouquet that grows and sways under the words, then the
-// flood, wave after wave, each closer and larger and denser than the last,
-// until there is nothing left but flowers. Whatever has finished growing is
-// baked into one canvas (the bed), so the cost of a frame stays flat however
-// many thousands of petals are on screen. Older layers sink into the night a
-// little every frame, which is what gives the flood its depth.
-const { BOUQUET, FLOOD, SHOW, COLORS, LIVE } = __m["fav-config.js"];
+// The flowers: first one rose while the words are written, then a bouquet that
+// grows and sways under them, then the flood, wave after wave, each closer and
+// larger than the last, until there is nothing left but flowers around her
+// name. Whatever has finished growing is baked into canvases, so the cost of a
+// frame stays flat however many petals are on screen. The bake has depth of
+// field: the newest finished wave stays sharp (mid), and each time another
+// wave lands, everything behind it slips into a softer, darker bed (deep), the
+// way a lens focused on the front of the flood would see it.
+const { BOUQUET, FLOOD, SHOW, COLORS, LIVE, DEPTH } = __m["fav-config.js"];
 const { makeHead, headImage, templateImage, SPECIES } = __m["fav-heads.js"];
 const { makeCanvas } = __m["sprites.js"];
 const { makeRng, lerp, clamp01, smooth, easeInOutSine, easeOutBack, cubicBezier, mix, rgba, hyp } = __m["util.js"];
@@ -2665,6 +2697,23 @@ function bouquetFlowers(app) {
   const top = Math.max(app.words.bottom + L.U * 0.9, 0);
   const placed = [];
   const list = [];
+  // the first rose: alone in the middle, growing while the words are written
+  {
+    const F = SHOW.first;
+    const head = makeHead(rng, 'rose', app.palette.dozen[0]);
+    const r = L.U * F.rU;
+    head.r = r;
+    const hy = Math.max(top + r, L.H * F.y);
+    const f = {
+      head, species: 'rose', r, hx: cx, hy, bx: cx + L.U * 0.1, by: ground + L.U * 0.2, section: -1, first: true,
+      stemAt: F.stemAt, grow: F.grow, bend: L.U * 0.45, tilt: -0.05,
+      hz: 0.24, amp: 0.016, ph: rng.range(0, 0.6), stemW: L.U * 0.08,
+      leaves: [{ at: 0.32, side: -1, len: L.U * 0.8, open: 0.75 }, { at: 0.55, side: 1, len: L.U * 0.7, open: 0.65 }],
+      bloomAt: F.bloomAt, bloomDur: F.open, order: 0,
+    };
+    placed.push(f);
+    list.push(f);
+  }
   BOUQUET.sections.forEach((sec, si) => {
     const mine = [];
     for (let i = 0; i < sec.n; i++) {
@@ -2689,7 +2738,7 @@ function bouquetFlowers(app) {
       const f = {
         head, species: sec.species, r, hx, hy, bx, by, section: si,
         stemAt: sec.start + i * sec.stemGap + rng.range(0, 0.08), grow: sec.grow,
-        bend: rng.range(-0.5, 0.5) * L.U, tilt: rng.range(-BOUQUET.tilt, BOUQUET.tilt),
+        bend: rng.range(-0.9, 0.9) * L.U, tilt: rng.range(-BOUQUET.tilt, BOUQUET.tilt),
         hz: rng.range(BOUQUET.sway.hz[0], BOUQUET.sway.hz[1]), amp: rng.range(BOUQUET.sway.amp[0], BOUQUET.sway.amp[1]),
         ph: hx * BOUQUET.sway.phaseX + rng.range(0, 0.6),
         stemW: L.U * (sec.species === 'rose' ? 0.07 : sec.species === 'tulip' || sec.species === 'daffodil' ? 0.075 : 0.045),
@@ -2730,10 +2779,19 @@ function swayAmount(T) {
   return 1 - smooth((T - SHOW.hush[0]) / (SHOW.hush[1] - SHOW.hush[0]));
 }
 
-function bouquetStem(f, T, final) {
+// One gust before the flood: a bow that rolls across the field left to right.
+function gustAt(T, x, W) {
+  const [at, travel, dur, amt] = SHOW.gust;
+  const u = (T - at - (x / W) * travel) / dur;
+  if (u <= 0 || u >= 1) return 0;
+  // a quick bow, a small spring back past upright, then still
+  return amt * (Math.sin(Math.PI * Math.min(1, u * 1.6)) * (u < 0.625 ? 1 : 0) - 0.28 * Math.sin(Math.PI * clamp01((u - 0.625) / 0.375)));
+}
+
+function bouquetStem(f, T, final, W) {
   const g = final ? 1 : easeInOutSine((T - f.stemAt) / f.grow);
   const len = f.by - f.hy;
-  const dx = final ? 0 : Math.sin(Math.PI * 2 * f.hz * T + f.ph) * f.amp * len * swayAmount(T);
+  const dx = final ? 0 : (Math.sin(Math.PI * 2 * f.hz * T + f.ph) * f.amp * swayAmount(T) + gustAt(T, f.hx, W)) * len;
   return {
     g, dx,
     s: { x0: f.bx, y0: f.by, x1: f.bx + (f.hx - f.bx) * 0.3 + f.bend, y1: f.by - len * 0.55, x2: f.hx + dx, y2: f.hy },
@@ -2750,13 +2808,21 @@ function drawLeaf(ctx, sprite, x, y, rot, len, flip) {
   ctx.restore();
 }
 
+// A stem that tapers: thick at the ground, fine under the head.
+const TAPER = [[1, 0.62], [0.78, 0.3], [0.55, 1]];
+function taperStroke(ctx, s, g, w) {
+  for (const [k, to] of TAPER) {
+    ctx.lineWidth = w * k * 1.15;
+    ctx.beginPath();
+    stemPath(ctx, s, Math.min(g, to));
+    ctx.stroke();
+  }
+}
+
 function drawStem(ctx, s, g, w, color, rim) {
   ctx.strokeStyle = color;
-  ctx.lineWidth = w;
   ctx.lineCap = 'round';
-  ctx.beginPath();
-  stemPath(ctx, s, g);
-  ctx.stroke();
+  taperStroke(ctx, s, g, w);
   if (rim) {
     ctx.strokeStyle = rim;
     ctx.lineWidth = w * 0.32;
@@ -2771,7 +2837,7 @@ function drawStem(ctx, s, g, w, color, rim) {
 
 function drawBouquetFlower(ctx, app, f, T, final) {
   if (!final && T < f.stemAt) return;
-  const { g, s } = bouquetStem(f, T, final);
+  const { g, s, dx } = bouquetStem(f, T, final, app.L.W);
   if (g <= 0) return;
   drawStem(ctx, s, g, f.stemW, COLORS.stem, app.stemRim);
   const sprite = app.leaves[LEAF_OF[f.species]];
@@ -2794,7 +2860,7 @@ function drawBouquetFlower(ctx, app, f, T, final) {
   const [ex, ey] = quadAt(s.x0, s.y0, s.x1, s.y1, s.x2, s.y2, g);
   ctx.save();
   ctx.translate(ex, ey);
-  ctx.rotate(f.tilt + (final ? 0 : 0));
+  ctx.rotate(f.tilt + dx / Math.max(1, f.by - f.hy) * 1.6);
   ctx.scale(scale, scale);
   ctx.drawImage(img.canvas, img.x, img.y, img.w, img.h);
   ctx.restore();
@@ -2822,24 +2888,19 @@ function floodWaves(app) {
     const cols = Math.ceil((L.W + cell) / cell), rows = Math.max(1, Math.ceil((bottom - top) / cell));
     const offX = (L.W - cols * cell) / 2 + cell / 2;
     const flowers = [];
-    const C = FLOOD.clearing;
-    const crx = Math.max(L.W * C.rx, app.words.close.w * 0.62), cry = Math.max(L.H * C.ry, L.U * 1.3);
+    const K2 = app.keep;
     for (let i = 0; i < rows; i++) {
       for (let j = 0; j < cols; j++) {
         const hx = offX + j * cell + (i % 2 ? cell * 0.5 : 0) + rng.range(-FLOOD.jitter, FLOOD.jitter) * cell;
         const hy = top + (i + 0.5) * cell + rng.range(-FLOOD.jitter, FLOOD.jitter) * cell;
-        if (f >= C.from) {
-          const ex = (hx - L.W / 2) / (crx + r * 0.8), ey = (hy - L.H * C.y) / (cry + r * 0.8);
-          if (ex * ex + ey * ey < 1 && rng.next() > C.keep) continue;
-          // the closest waves keep their stems out of the clearing too
-          if (f >= C.stemsFrom && hy < L.H * C.y && Math.abs(hx - L.W / 2) < crx * 0.85) continue;
-        }
+        // her name keeps its sky: no head over the words, and no stem through them
+        if (blocked(K2, hx, hy, r)) continue;
         const sp = pickSpecies(rng);
         const variants = app.lib.bySpecies[sp];
         const rr = r * (1 + rng.range(-FLOOD.size, FLOOD.size));
         const rise = 1 - clamp01((hy - top) / Math.max(1, bottom - top));
         const at = start + SHOW.waveSpread * rise * 0.85 + rng.range(0, SHOW.waveSpread * 0.15);
-        const bx = hx + rng.range(-0.6, 0.6) * rr;
+        const bx = hx + rng.range(-1.1, 1.1) * rr;
         const by = L.H + rr * 0.5;
         const leaf = rng.next() < lerp(FLOOD.leafChance[0], FLOOD.leafChance[1], f)
           ? { at: rng.range(0.25, 0.6), side: rng.sign(), len: rr * rng.range(FLOOD.leafU[0], FLOOD.leafU[1]), open: rng.range(0.5, 0.95), kind: rng.next() < 0.5 ? 'rose' : 'plain' }
@@ -2847,7 +2908,7 @@ function floodWaves(app) {
         flowers.push({
           t: variants[rng.int(0, variants.length - 1)], r: rr, hx, hy, at, leaf,
           rot: rng.range(-FLOOD.rot, FLOOD.rot), flip: rng.next() < FLOOD.flip,
-          s: { x0: bx, y0: by, x1: lerp(bx, hx, 0.5) + rng.range(-0.5, 0.5) * rr, y1: lerp(by, hy, 0.5), x2: hx, y2: hy },
+          s: { x0: bx, y0: by, x1: lerp(bx, hx, 0.55) + rng.range(-1.2, 1.2) * rr, y1: lerp(by, hy, 0.5), x2: hx, y2: hy },
           done: at + SHOW.grow * 0.8 + SHOW.open,
         });
       }
@@ -2885,17 +2946,16 @@ function drawWave(ctx, app, wv, T, final) {
     drawLeaf(ctx, app.leaves[fr.kind], fr.x, fr.y, fr.rot, fr.len * g, fr.flip);
   }
   ctx.strokeStyle = wv.stem;
-  ctx.lineWidth = wv.stemW;
   ctx.lineCap = 'round';
-  ctx.beginPath();
   const tips = [];
-  for (const w of wv.flowers) {
-    const g = final ? 1 : easeInOutSine((T - w.at) / SHOW.grow);
-    tips.push(g);
-    if (g <= 0) continue;
-    stemPath(ctx, w.s, g);
+  for (const w of wv.flowers) tips.push(final ? 1 : easeInOutSine((T - w.at) / SHOW.grow));
+  // every stem in three strokes, thick to fine, so they taper
+  for (const [k, to] of TAPER) {
+    ctx.lineWidth = wv.stemW * k * 1.2;
+    ctx.beginPath();
+    for (let i = 0; i < wv.flowers.length; i++) if (tips[i] > 0) stemPath(ctx, wv.flowers[i].s, Math.min(tips[i], to));
+    ctx.stroke();
   }
-  ctx.stroke();
   for (let i = 0; i < wv.flowers.length; i++) {
     const w = wv.flowers[i];
     const g = tips[i];
@@ -2922,30 +2982,123 @@ function drawFloodHead(ctx, app, w, T, final) {
   ctx.scale(w.flip ? -scale : scale, scale);
   const a = templateImage(lib, w.t, k, app.theme, app.light);
   ctx.drawImage(a.canvas, a.x, a.y, a.w, a.h);
-  if (fr > 0.01 && k + 1 < n) {
+  // swap to the next opening quickly, so a head is never see-through for long
+  const fx = smooth((fr - 0.4) / 0.25);
+  if (fx > 0.01 && k + 1 < n) {
     const b = templateImage(lib, w.t, k + 1, app.theme, app.light);
-    ctx.globalAlpha = fr;
+    ctx.globalAlpha = fx;
     ctx.drawImage(b.canvas, b.x, b.y, b.w, b.h);
     ctx.globalAlpha = 1;
   }
   ctx.restore();
 }
 
-// ---- the bed ----
+// ---- the clearing around her name ----
+function keepOf(app) {
+  const { L } = app;
+  const ls = app.words.lines;
+  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+  for (const l of ls) { x0 = Math.min(x0, l.x); x1 = Math.max(x1, l.x + l.w); y0 = Math.min(y0, l.y - l.h / 2); y1 = Math.max(y1, l.y + l.h / 2); }
+  const pad = L.U * DEPTH.keep.padU;
+  // each line keeps its own patch of sky, so flowers can rise right up beside a short line
+  const rects = ls.map((l) => ({ x0: l.x - pad * 0.6, x1: l.x + l.w + pad * 0.6, y0: l.y - l.h / 2 - pad * 0.35, y1: l.y + l.h / 2 + pad * 0.5 }));
+  return { cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, rx: (x1 - x0) / 2 + pad, ry: (y1 - y0) / 2 + pad, rects };
+}
+
+// Does a head at (x, y) of radius r, or its stem below it, touch any line's sky?
+function blocked(keep, x, y, r) {
+  for (const q of keep.rects) {
+    const nx = Math.max(q.x0, Math.min(x, q.x1)), ny = Math.max(q.y0, Math.min(y, q.y1));
+    if (Math.hypot(x - nx, y - ny) < r * 0.78) return true;
+    // a stem would rise through this line
+    if (y < q.y1 && x > q.x0 - r * 0.15 && x < q.x1 + r * 0.15) return true;
+  }
+  return false;
+}
+
+// ---- the lens: a few huge soft flowers right in front of her eyes ----
+function lensFlowers(app) {
+  const { L } = app;
+  const rng = makeRng(app.seed ^ 0x1e45);
+  const Z = DEPTH.lens;
+  const out = [];
+  for (let i = 0; i < Z.n; i++) {
+    const side = i % 2 ? 1 : -1;
+    // white flowers blur to grey: the lens gets only the colored ones
+    const sp = ['rose', 'tulip', 'cosmos'][i % 3];
+    const t = app.lib.bySpecies[sp][rng.int(0, app.lib.bySpecies[sp].length - 1)];
+    const r = L.U * rng.range(Z.rU[0], Z.rU[1]);
+    // low and at the sides, never over the words
+    const x = L.W / 2 + side * L.W * rng.range(0.32, 0.62);
+    const y = L.H * rng.range(0.78, 1.05);
+    out.push({ t, r, x, y, at: Z.from + i * Z.gap + rng.range(0, 0.3), rot: rng.range(-0.6, 0.6), img: null });
+  }
+  return out;
+}
+
+// A soft copy of a template: drawn tiny, then scaled up, so it blurs.
+function softHead(app, lf) {
+  if (lf.img) return lf.img;
+  const a = templateImage(app.lib, lf.t, app.lib.opens - 1, app.theme, app.light);
+  const Z = DEPTH.lens;
+  const k = Z.px / Math.max(a.canvas.width, a.canvas.height);
+  const c = makeCanvas(a.canvas.width * k, a.canvas.height * k);
+  const g = c.getContext('2d');
+  g.imageSmoothingQuality = 'high';
+  g.drawImage(a.canvas, 0, 0, c.width, c.height);
+  g.globalCompositeOperation = 'source-atop';
+  g.fillStyle = rgba(COLORS.sky.zenith, Z.dark);
+  g.fillRect(0, 0, c.width, c.height);
+  lf.img = { canvas: c, x: a.x, y: a.y, w: a.w, h: a.h };
+  return lf.img;
+}
+
+function drawLens(ctx, app, T, cam) {
+  const Z = DEPTH.lens;
+  const { dpr } = app;
+  for (const lf of app.lens) {
+    const p = clamp01((T - lf.at) / Z.rise);
+    if (p <= 0) continue;
+    const e = easeInOutSine(p);
+    const img = softHead(app, lf);
+    // the lens is nearer than anything: it moves twice as much as the field
+    const z = 1 + (cam.zoom - 1) * 2.2;
+    const x = cam.ax + (lf.x - cam.ax) * z, y = cam.ay + (lf.y + (1 - e) * lf.r * 1.6 - cam.ay) * z + cam.lens;
+    const sc = (lf.r / app.lib.rPx) * z;
+    ctx.setTransform(dpr * sc, 0, 0, dpr * sc, dpr * x, dpr * y);
+    ctx.rotate(lf.rot);
+    ctx.globalAlpha = Z.alpha * smooth(p * 1.6);
+    ctx.drawImage(img.canvas, img.x, img.y, img.w, img.h);
+  }
+  ctx.globalAlpha = 1;
+}
+
+// ---- the beds ----
 function buildField(app) {
+  app.keep = keepOf(app);
   app.bouquet = bouquetFlowers(app);
   app.waves = floodWaves(app);
+  app.lens = lensFlowers(app);
   app.taps = [];
   resetBed(app);
 }
 
-function resetBed(app) {
+function bedCanvas(app, c) {
   const { L, dpr } = app;
-  if (!app.bed || app.bed.width !== Math.round(L.W * dpr) || app.bed.height !== Math.round(L.H * dpr)) app.bed = makeCanvas(L.W * dpr, L.H * dpr);
-  const g = app.bed.getContext('2d');
+  const w = Math.round(L.W * dpr), h = Math.round(L.H * dpr);
+  if (!c || c.width !== w || c.height !== h) c = makeCanvas(w, h);
+  const g = c.getContext('2d');
   g.setTransform(1, 0, 0, 1, 0, 0);
-  g.clearRect(0, 0, app.bed.width, app.bed.height);
-  app.baked = { bouquet: false, waves: 0, taps: 0, veilT: SHOW.flood };
+  g.clearRect(0, 0, c.width, c.height);
+  return c;
+}
+
+function resetBed(app) {
+  app.deep = bedCanvas(app, app.deep);
+  app.bed = bedCanvas(app, app.bed); // the sharp, newest finished layer
+  app.fade = bedCanvas(app, app.fade); // the layer slipping out of focus
+  if (app.baked && app.baked.taps && app.look) app.look.dirty = true;
+  app.baked = { bouquet: false, waves: 0, taps: 0, veilT: SHOW.flood, fadeAt: -Infinity };
 }
 
 function veil(app, until) {
@@ -2954,25 +3107,55 @@ function veil(app, until) {
   if (to <= B.veilT) return;
   const a = 1 - Math.exp(-VEIL_RATE * (to - B.veilT));
   B.veilT = to;
-  const g = app.bed.getContext('2d');
+  const g = app.deep.getContext('2d');
   g.setTransform(1, 0, 0, 1, 0, 0);
   g.globalCompositeOperation = 'source-atop';
   g.fillStyle = rgba(COLORS.sky.mid, a);
-  g.fillRect(0, 0, app.bed.width, app.bed.height);
+  g.fillRect(0, 0, app.deep.width, app.deep.height);
   g.globalCompositeOperation = 'source-over';
 }
 
-function bedCtx(app) {
-  const g = app.bed.getContext('2d');
+let small = null;
+// Soften a canvas in place: down, then back up. Done once per wave, never per frame.
+function soften(c, k) {
+  const w = Math.max(1, Math.round(c.width / k)), h = Math.max(1, Math.round(c.height / k));
+  if (!small || small.width !== w || small.height !== h) small = makeCanvas(w, h);
+  const s = small.getContext('2d');
+  s.imageSmoothingQuality = 'high';
+  s.clearRect(0, 0, w, h);
+  s.drawImage(c, 0, 0, w, h);
+  const g = c.getContext('2d');
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  g.imageSmoothingQuality = 'high';
+  g.clearRect(0, 0, c.width, c.height);
+  g.drawImage(small, 0, 0, c.width, c.height);
+}
+
+function ctxOf(app, c) {
+  const g = c.getContext('2d');
   g.setTransform(app.dpr, 0, 0, app.dpr, 0, 0);
   return g;
 }
 
-// Bake whatever has finished, in depth order, with the veil laid between layers.
+// A new layer lands: the sharp one slips into the deep bed, which softens once more.
+function sink(app, at) {
+  const B = app.baked;
+  veil(app, at);
+  const g = app.deep.getContext('2d');
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  g.drawImage(app.bed, 0, 0);
+  soften(app.deep, DEPTH.blur);
+  const t = app.fade;
+  app.fade = app.bed;
+  app.bed = bedCanvas(app, t);
+  B.fadeAt = at;
+}
+
+// Bake whatever has finished, in depth order.
 function bakeUpTo(app, T) {
   const B = app.baked;
   if (!B.bouquet && T >= SHOW.flood) {
-    const g = bedCtx(app);
+    const g = ctxOf(app, app.bed);
     for (const f of app.bouquet) drawBouquetFlower(g, app, f, T, true);
     g.drawImage(app.grass.canvas, 0, app.grass.top, app.L.W, app.L.H - app.grass.top);
     B.bouquet = true;
@@ -2980,20 +3163,30 @@ function bakeUpTo(app, T) {
   }
   while (B.bouquet && B.waves < app.waves.length && T >= app.waves[B.waves].done) {
     const wv = app.waves[B.waves];
-    veil(app, wv.done);
-    drawWave(bedCtx(app), app, wv, wv.done, true);
+    sink(app, wv.done);
+    drawWave(ctxOf(app, app.bed), app, wv, wv.done, true);
     B.waves++;
   }
   if (B.bouquet) veil(app, T);
   while (B.taps < app.taps.length && T >= app.taps[B.taps].done) {
     const w = app.taps[B.taps];
-    const g = bedCtx(app);
-    drawTapFlower(g, app, w, T, true);
+    if (app.look) drawTapFlower(ctxOf(app, app.look.front), app, w, T, true);
     B.taps++;
   }
 }
 
-// Everything not yet in the bed, drawn live.
+// The baked beds, already under the camera's transform.
+function drawBeds(ctx, app, T) {
+  const B = app.baked;
+  if (!B.bouquet) return;
+  const W = app.L.W, H = app.L.H;
+  ctx.drawImage(app.deep, 0, 0, W, H);
+  const f = 1 - smooth((T - B.fadeAt) / DEPTH.settle);
+  if (f > 0.01) { ctx.globalAlpha = f; ctx.drawImage(app.fade, 0, 0, W, H); ctx.globalAlpha = 1; }
+  ctx.drawImage(app.bed, 0, 0, W, H);
+}
+
+// Everything not yet in the beds, drawn live.
 function drawLiveBouquet(ctx, app, T) {
   if (app.baked.bouquet) return;
   for (const f of app.bouquet) drawBouquetFlower(ctx, app, f, T, false);
@@ -3008,35 +3201,41 @@ function drawLiveWaves(ctx, app, T) {
   }
 }
 
-// ---- after the show: every touch grows one more ----
+// ---- after the show: every touch grows one more, reaching in toward the sky ----
 function plantTap(app, x, y, T) {
   const rng = app.liveRng;
   const sp = pickSpecies(rng);
   const variants = app.lib.bySpecies[sp];
-  const r = app.L.U * rng.range(LIVE.tapR[0], LIVE.tapR[1]);
-  const bx = x + rng.range(-0.5, 0.5) * r, by = app.L.H + r * 0.5;
+  const lk = app.look;
+  // farther out from the middle of the sky is nearer her, so larger
+  const dx = x - lk.cx, dy = y - lk.cy;
+  const d = Math.hypot(dx, dy) || 1;
+  const rho = Math.hypot(dx / lk.rx, dy / lk.ry);
+  const r = app.L.U * rng.range(LIVE.tapR[0], LIVE.tapR[1]) * Math.min(1.6, Math.max(0.7, rho * 0.6));
+  const ux = d > 1 ? dx / d : 0, uy = d > 1 ? dy / d : 1;
+  const reach = Math.hypot(app.L.W, app.L.H);
+  const bx = x + ux * reach, by = y + uy * reach;
+  const bend = rng.range(-0.5, 0.5) * r;
   app.taps.push({
-    t: variants[rng.int(0, variants.length - 1)], r, hx: x, hy: y, at: T, rot: rng.range(-0.3, 0.3), flip: rng.next() < 0.5,
-    s: { x0: bx, y0: by, x1: lerp(bx, x, 0.5) + rng.range(-0.4, 0.4) * r, y1: lerp(by, y, 0.5), x2: x, y2: y },
-    done: T + SHOW.grow * 0.8 + SHOW.open, leaf: null, stemW: Math.max(1.2, FLOOD.stemW * r),
+    t: variants[rng.int(0, variants.length - 1)], r, hx: x, hy: y, at: T, rot: rng.range(-Math.PI, Math.PI), flip: rng.next() < 0.5,
+    s: { x0: bx, y0: by, x1: lerp(bx, x, 0.6) - uy * bend, y1: lerp(by, y, 0.6) + ux * bend, x2: x, y2: y },
+    done: T + SHOW.grow * 0.8 + SHOW.open, leaf: null, stemW: Math.max(1.4, FLOOD.stemW * r * 1.6),
   });
 }
 
 function drawTapFlower(ctx, app, w, T, final) {
   const g = final ? 1 : easeInOutSine((T - w.at) / SHOW.grow);
   if (g <= 0) return;
-  ctx.strokeStyle = COLORS.stem;
-  ctx.lineWidth = w.stemW;
+  ctx.strokeStyle = mix(COLORS.stem, COLORS.sky.zenith, 0.25);
   ctx.lineCap = 'round';
-  ctx.beginPath();
-  stemPath(ctx, w.s, g);
-  ctx.stroke();
+  taperStroke(ctx, w.s, g, w.stemW);
   drawFloodHead(ctx, app, w, T, final);
 }
 
 function drawLiveTaps(ctx, app, T) {
   for (let i = app.baked.taps; i < app.taps.length; i++) drawTapFlower(ctx, app, app.taps[i], T, false);
 }
+
 
 // Bounding boxes of the bouquet's heads, for the clipping check.
 function bouquetBoxes(app) {
@@ -3051,7 +3250,256 @@ function floodCount(app) {
   return app.waves.reduce((a, w) => a + w.flowers.length, 0);
 }
 
-return { buildField, resetBed, bakeUpTo, drawLiveBouquet, drawLiveWaves, plantTap, drawLiveTaps, bouquetBoxes, floodCount };
+return { drawLeaf, taperStroke, pickSpecies, drawFloodHead, blocked, drawLens, buildField, resetBed, bakeUpTo, drawBeds, drawLiveBouquet, drawLiveWaves, plantTap, drawLiveTaps, bouquetBoxes, floodCount };
+})();
+__m["fav-camera.js"] = (() => {
+// The camera. Through the flood it sinks slowly toward her name; at the end it
+// tips back, the field sliding away below faster than the sky, until she is
+// lying in the flowers looking straight up. Everything here is a pure
+// function of the show clock, so a frozen frame is always the same frame.
+const { CAMERA } = __m["fav-config.js"];
+const { clamp01, easeInOutSine, smooth } = __m["util.js"];
+
+function camera(T, L, anchorY) {
+  const push = easeInOutSine(clamp01((T - CAMERA.push[0]) / (CAMERA.push[1] - CAMERA.push[0])));
+  const u = clamp01((T - CAMERA.turn[0]) / (CAMERA.turn[1] - CAMERA.turn[0]));
+  // the tilt starts slowly, carries, and lands softly
+  const tilt = easeInOutSine(u);
+  const zoom = 1 + CAMERA.zoom * push + CAMERA.zoom * 0.35 * tilt;
+  return {
+    push, tilt, zoom,
+    ax: L.W / 2, ay: anchorY,
+    field: tilt * L.H * CAMERA.fieldDrop,
+    sky: tilt * L.H * CAMERA.skyDrop,
+    lens: tilt * L.H * CAMERA.lensDrop,
+    // the sky overhead arrives as the field leaves
+    look: smooth((u - 0.34) / 0.36),
+    lookScale: 1 + (CAMERA.lookFrom - 1) * (1 - smooth(u)),
+    lookRise: -(1 - smooth(u)) * L.H * CAMERA.lookRise,
+    fieldGone: u >= 1,
+  };
+}
+
+// Set ctx to draw the field: zoomed about the anchor, slid down by the tilt.
+function fieldTransform(ctx, cam, dpr, extraZoom = 1, drop = cam.field) {
+  const z = cam.zoom * extraZoom;
+  ctx.setTransform(dpr * z, 0, 0, dpr * z, dpr * (cam.ax - cam.ax * z), dpr * (cam.ay - cam.ay * z + drop));
+}
+
+return { camera, fieldTransform };
+})();
+__m["fav-lookup.js"] = (() => {
+// The last shot. She is lying in the flowers looking straight up: a window of
+// night sky with the moon in it, and all around it the flowers seen from
+// below, their stems running out past the edges of the screen toward the
+// ground she is lying on. Painted once into three canvases (the sky, the ring
+// high above her, the ring right over her face) that breathe against each
+// other, so a frame costs three images however many flowers there are.
+const { LOOK, COLORS } = __m["fav-config.js"];
+const { makeCanvas, glow } = __m["sprites.js"];
+const { templateImage, pumpLibrary } = __m["fav-heads.js"];
+const { drawFloodHead, taperStroke, drawLeaf } = __m["fav-field.js"];
+const { makeRng, lerp, clamp01, mix, rgba, TAU } = __m["util.js"];
+
+function pickFacing(rng) {
+  let u = rng.next();
+  for (const [sp, w] of Object.entries(LOOK.mix)) { u -= w; if (u <= 0) return sp; }
+  return 'daisy';
+}
+
+function windowOf(app) {
+  const { L } = app;
+  const W = LOOK.win;
+  const c = app.words.close;
+  return {
+    cx: L.W / 2, cy: L.H * W.y,
+    rx: Math.max(L.W * (L.portrait ? W.rx : W.rxLand), c.w * 0.6),
+    ry: Math.max(L.H * (L.portrait ? W.ry : W.ryLand), c.h * 2.2, L.U * 2),
+  };
+}
+
+function paintSky(app, win, rng) {
+  const { L, dpr } = app;
+  const c = makeCanvas(L.W * dpr, L.H * dpr);
+  const g = c.getContext('2d');
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const S = COLORS.sky;
+  const R = Math.hypot(L.W, L.H) * 0.62;
+  const grad = g.createRadialGradient(win.cx, win.cy, 0, win.cx, win.cy, R);
+  grad.addColorStop(0, S.zenith);
+  grad.addColorStop(0.45, mix(S.zenith, S.mid, 0.6));
+  grad.addColorStop(1, S.low);
+  g.fillStyle = grad;
+  g.fillRect(0, 0, L.W, L.H);
+  // straight up, the stars are thickest
+  const n = Math.round((L.W * L.H) / 1500);
+  for (let i = 0; i < n; i++) {
+    const x = rng.range(0, L.W), y = rng.range(0, L.H);
+    const r = rng.next() < 0.9 ? rng.range(0.35, 0.8) : rng.range(0.9, 1.5);
+    g.fillStyle = rgba('#F2EEFF', rng.range(0.2, 0.7));
+    g.beginPath();
+    g.arc(x, y, r, 0, TAU);
+    g.fill();
+  }
+  // a faint band of the milky way across the window
+  g.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < 26; i++) {
+    const t = i / 25;
+    const x = lerp(-0.1, 1.1, t) * L.W, y = win.cy + (t - 0.5) * win.ry * 2.4 + rng.range(-0.3, 0.3) * win.ry;
+    const r = L.U * rng.range(1.2, 2.4);
+    g.globalAlpha = 0.05;
+    g.drawImage(glow('#B7A4F0'), x - r, y - r, r * 2, r * 2);
+  }
+  // the moon: quieter than the flowers
+  const M = LOOK.moon;
+  const mx = win.cx + M.x * win.rx, my = win.cy + M.y * win.ry, mr = L.U * M.rU;
+  g.globalAlpha = 0.16;
+  g.drawImage(glow(COLORS.moonHalo), mx - mr * 8, my - mr * 8, mr * 16, mr * 16);
+  g.globalAlpha = 0.3;
+  g.drawImage(glow(COLORS.moonHalo), mx - mr * 2.6, my - mr * 2.6, mr * 5.2, mr * 5.2);
+  g.globalAlpha = 1;
+  g.globalCompositeOperation = 'source-over';
+  const mg = g.createRadialGradient(mx - mr * 0.3, my - mr * 0.3, mr * 0.1, mx, my, mr);
+  mg.addColorStop(0, COLORS.moon);
+  mg.addColorStop(1, mix(COLORS.moon, COLORS.moonHalo, 0.55));
+  g.fillStyle = mg;
+  g.beginPath();
+  g.arc(mx, my, mr, 0, TAU);
+  g.fill();
+  // grain against banding
+  const img = g.getImageData(0, 0, c.width, c.height);
+  const d = img.data;
+  let s = 777;
+  for (let i = 0; i < d.length; i += 4) {
+    s = (Math.imul(s, 1664525) + 1013904223) >>> 0;
+    const v = (s >>> 24) / 255 - 0.5;
+    d[i] += v * 3; d[i + 1] += v * 3; d[i + 2] += v * 3;
+  }
+  g.putImageData(img, 0, 0);
+  return c;
+}
+
+// One ring of flowers between rho lo and hi (rho 1 is the edge of the window).
+function paintRing(app, win, rng, cfg, front) {
+  const L = app.L, dpr = app.dpr, U = app.L.U;
+  const c = makeCanvas(L.W * dpr, L.H * dpr);
+  const g = c.getContext('2d');
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const cell = U * cfg.cell;
+  const flowers = [];
+  const reach = Math.hypot(L.W, L.H);
+  for (let y = -cell; y < L.H + cell; y += cell * 0.87) {
+    const row = Math.round(y / cell);
+    for (let x = -cell + (row % 2 ? cell * 0.5 : 0); x < L.W + cell; x += cell) {
+      const hx = x + rng.range(-0.4, 0.4) * cell, hy = y + rng.range(-0.4, 0.4) * cell;
+      const dx = hx - win.cx, dy = hy - win.cy;
+      const rho = Math.hypot(dx / win.rx, dy / win.ry);
+      if (rho < cfg.rho[0] + rng.range(0, 0.12) || rho > cfg.rho[1]) continue;
+      const f = clamp01((rho - cfg.rho[0]) / (cfg.rho[1] - cfg.rho[0]));
+      const r = U * lerp(cfg.rU[0], cfg.rU[1], f) * rng.range(0.9, 1.1);
+      const d = Math.hypot(dx, dy) || 1, ux = dx / d, uy = dy / d;
+      const bx = hx + ux * reach, by = hy + uy * reach, bend = rng.range(-0.8, 0.8) * r;
+      const sp = pickFacing(rng);
+      const vs = app.lib.bySpecies[sp];
+      flowers.push({
+        t: vs[rng.int(0, vs.length - 1)], r, hx, hy, rho, ux, uy,
+        rot: Math.atan2(uy, ux) - Math.PI / 2 + rng.range(-0.5, 0.5), flip: rng.next() < 0.5,
+        s: { x0: bx, y0: by, x1: lerp(bx, hx, 0.75) - uy * bend, y1: lerp(by, hy, 0.75) + ux * bend, x2: hx, y2: hy },
+        w: U * lerp(LOOK.stemW[0], LOOK.stemW[1], f) * (front ? 1.4 : 1),
+        leaf: rng.next() < LOOK.leafChance ? { at: rng.range(0.82, 0.93), side: rng.sign(), len: r * rng.range(0.9, 1.5), open: rng.range(0.4, 0.9), kind: rng.next() < 0.5 ? 'rose' : 'feather' } : null,
+      });
+    }
+  }
+  flowers.sort((a, b) => a.rho - b.rho);
+  // stems, then leaves, then the heads from the middle outward (outer is nearer her)
+  g.strokeStyle = mix(COLORS.stem, COLORS.sky.zenith, front ? 0.45 : 0.25);
+  g.lineCap = 'round';
+  for (const w of flowers) taperStroke(g, w.s, 1, w.w);
+  for (const w of flowers) {
+    if (!w.leaf) continue;
+    const lx = lerp(w.s.x0, w.hx, w.leaf.at), ly = lerp(w.s.y0, w.hy, w.leaf.at);
+    drawLeaf(g, app.leaves[w.leaf.kind], lx, ly, Math.atan2(-w.ux, w.uy) + w.leaf.side * w.leaf.open, w.leaf.len, w.leaf.side < 0);
+  }
+  for (const w of flowers) drawFloodHead(g, app, w, 0, true);
+  // the near ring sits in shadow; the far ring is touched by the sky
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  g.globalCompositeOperation = 'source-atop';
+  if (front) {
+    const v = g.createRadialGradient(win.cx * dpr, win.cy * dpr, win.rx * dpr, win.cx * dpr, win.cy * dpr, reach * 0.62 * dpr);
+    v.addColorStop(0, rgba(COLORS.sky.zenith, cfg.dark * 0.6));
+    v.addColorStop(1, rgba(COLORS.sky.zenith, Math.min(0.75, cfg.dark * 2.6)));
+    g.fillStyle = v;
+  } else {
+    g.fillStyle = rgba(COLORS.sky.mid, cfg.dark);
+  }
+  g.fillRect(0, 0, c.width, c.height);
+  g.globalCompositeOperation = 'source-over';
+  return c;
+}
+
+let small = null;
+function soften(c, k) {
+  const w = Math.max(1, Math.round(c.width / k)), h = Math.max(1, Math.round(c.height / k));
+  if (!small || small.width !== w || small.height !== h) small = makeCanvas(w, h);
+  const s = small.getContext('2d');
+  s.imageSmoothingQuality = 'high';
+  s.clearRect(0, 0, w, h);
+  s.drawImage(c, 0, 0, w, h);
+  const g = c.getContext('2d');
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  g.imageSmoothingQuality = 'high';
+  g.clearRect(0, 0, c.width, c.height);
+  g.drawImage(small, 0, 0, c.width, c.height);
+}
+
+// Built when first needed (just before the camera tips back), and again after a replay.
+function ensureLook(app) {
+  if (app.look && !app.look.dirty) return app.look;
+  if (app.lib.queue.length) pumpLibrary(app.lib, app.theme, app.light, Infinity);
+  const win = windowOf(app);
+  const rng = makeRng(app.seed ^ 0x100c);
+  const look = { ...win, dirty: false };
+  look.sky = paintSky(app, win, rng);
+  look.back = paintRing(app, win, rng, LOOK.back, false);
+  look.front = paintRing(app, win, rng, LOOK.front, true);
+  soften(look.front, 1.35);
+  app.look = look;
+  return look;
+}
+
+function windowBox(app) {
+  return windowOf(app);
+}
+
+// Draw the shot through the camera: alpha a, scaled about the window, raised by rise.
+function drawLook(ctx, app, T, a, scale, rise, drawStars, drawTaps) {
+  const lk = app.look;
+  if (!lk || a <= 0) return;
+  const { L, dpr } = app;
+  const B = LOOK.breathe;
+  const ph = Math.sin(TAU * B.hz * T), ph2 = Math.sin(TAU * B.hz * 0.73 * T + 1.1);
+  const put = (img, rot, sc) => {
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.translate(lk.cx, lk.cy + rise);
+    ctx.rotate(rot);
+    ctx.scale(scale * sc, scale * sc);
+    ctx.translate(-lk.cx, -lk.cy);
+    if (img) ctx.drawImage(img, 0, 0, L.W, L.H);
+  };
+  ctx.globalAlpha = a;
+  put(lk.sky, 0, 1);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  drawStars(a);
+  ctx.globalAlpha = a;
+  put(lk.back, ph * B.back, 1 + ph2 * B.scale * 0.5);
+  put(lk.front, -ph * B.front, 1.02 + ph2 * B.scale);
+  ctx.globalAlpha = 1;
+  // flowers she grows here move with the ring right over her
+  if (drawTaps) { put(null, -ph * B.front, 1.02 + ph2 * B.scale); drawTaps(); }
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+
+return { ensureLook, windowBox, drawLook };
 })();
 __m["petals.js"] = (() => {
 // Falling petals. Every petal is a pure function of time from its spawn, so a
@@ -3734,7 +4182,7 @@ __m["fav-music.js"] = (() => {
 // The flowers play along: a music box note for every bloom of the bouquet, a
 // harp run as each wave of the flood rises, strings under the flood, and a
 // last chord as the closing line is written.
-const { SHOW, SCORE } = __m["fav-config.js"];
+const { SHOW, SCORE, CAMERA } = __m["fav-config.js"];
 const { MUSIC } = __m["config-music.js"];
 const { makeSynth, piano, musicBox, harp, strings, celesta } = __m["synth.js"];
 
@@ -3792,6 +4240,8 @@ function buildCues(app) {
     run.forEach((m, i) => add(wv.start + i * 0.075, 'harp', [m], 0.4 + wv.f * 0.25, -0.6 + i * 0.24));
   }
   add(SHOW.flood, 'strings', [48, 55, 64], 0.6, 0, SHOW.closeAt - SHOW.flood);
+  // the camera tips back: a slow harp climbing up into the sky
+  [55, 60, 64, 67, 72, 76, 79, 84].forEach((m, i) => add(CAMERA.turn[0] + 0.3 + i * BEAT * 0.5, 'harp', [m], 0.42, -0.4 + i * 0.11));
   add(SHOW.closeAt, 'piano', [48, 60, 64, 67, 72], 0.4, 0, 4);
   [76, 79, 84].forEach((m, i) => add(SHOW.closeAt + 0.9 + i * BEAT * 0.5, 'celesta', [m], 0.5, 0.1));
   cues.sort((a, b) => a.t - b.t);
@@ -4002,11 +4452,13 @@ return { makeStats, recordFrame, frameSummary, resetStats, installTestHooks };
 })();
 __m["fav-main.js"] = (() => {
 // My favorite flowers. Boot, layout, the clock and the frame.
-// Order of a frame, back to front: sky, twinkling stars, the opening words,
-// the live bouquet and its grass, the bed of everything that has finished
-// growing, the waves still growing, the scrim and the closing line, then the
-// petals and fireflies.
-const { SHOW, WORDS, COLORS, TEMPLATE } = __m["fav-config.js"];
+// Order of a frame, back to front: sky, twinkling stars and the opening words
+// (all three slide together when the camera tips back), then through the
+// camera the live bouquet, the beds of everything that has finished growing
+// and the waves still growing, then the soft flowers right at the lens, then
+// the sky she looks up into at the end with its ring of flowers, the closing
+// line, and the petals and fireflies.
+const { SHOW, WORDS, COLORS, TEMPLATE, CAMERA } = __m["fav-config.js"];
 const { makeRng, smooth, clamp01, rgba, lerp } = __m["util.js"];
 const { makeClock, tick, pauseClock, resumeClock } = __m["clock.js"];
 const { buildTheme } = __m["theme.js"];
@@ -4016,7 +4468,9 @@ const { makeCanvas } = __m["sprites.js"];
 const { buildSky, buildTwinkles, drawTwinkles, buildGrass } = __m["fav-sky.js"];
 const { buildWords, drawLine, written } = __m["fav-words.js"];
 const { makeLibrary, pumpLibrary } = __m["fav-heads.js"];
-const { buildField, resetBed, bakeUpTo, drawLiveBouquet, drawLiveWaves, drawLiveTaps, plantTap, bouquetBoxes, floodCount } = __m["fav-field.js"];
+const { buildField, resetBed, bakeUpTo, drawBeds, drawLens, drawLiveBouquet, drawLiveWaves, drawLiveTaps, plantTap, bouquetBoxes, floodCount } = __m["fav-field.js"];
+const { camera, fieldTransform } = __m["fav-camera.js"];
+const { ensureLook, drawLook } = __m["fav-lookup.js"];
 const { buildLive, drawLive } = __m["fav-live.js"];
 const { makeMusic, setSound, updateMusic, buildCues, tapNote } = __m["fav-music.js"];
 const { readName, linkFor } = __m["fav-name.js"];
@@ -4063,60 +4517,53 @@ function layout() {
   // flood templates are sized for the closest wave; rebuilt only if that changes a lot
   const rPx = Math.round(Math.min(96, Math.max(44, app.L.U * 1.25)));
   if (!app.lib || Math.abs(app.lib.rPx - rPx) / rPx > 0.25 || app.lib.dpr !== dpr) app.lib = makeLibrary(makeRng(app.seed ^ 0x11b), rPx, dpr);
+  app.look = null;
   buildField(app);
   app.live = buildLive(app.L, makeRng(app.seed ^ 0x1fe));
   app.cues = buildCues(app);
-  app.scrim = buildScrim();
   if (app.clock.frozen || reduced || params.from !== null) pumpLibrary(app.lib, theme, light, Infinity);
   app.music.resync = true;
-}
-
-function buildScrim() {
-  const c = makeCanvas(256, 256);
-  const g = c.getContext('2d');
-  const grad = g.createRadialGradient(128, 128, 0, 128, 128, 128);
-  grad.addColorStop(0, rgba(COLORS.scrim, 0.9));
-  grad.addColorStop(0.45, rgba(COLORS.scrim, 0.72));
-  grad.addColorStop(0.75, rgba(COLORS.scrim, 0.3));
-  grad.addColorStop(1, rgba(COLORS.scrim, 0));
-  g.fillStyle = grad;
-  g.fillRect(0, 0, 256, 256);
-  return c;
 }
 
 // ---- the frame ----
 function draw(T) {
   const { L, dpr } = app;
+  const cam = camera(T, L, app.keep.cy);
   ctx.setTransform(1, 0, 0, 1, 0, 0);
-  ctx.fillStyle = '#000';
+  ctx.fillStyle = cam.tilt > 0 ? COLORS.sky.zenith : '#000';
   ctx.fillRect(0, 0, canvas.width, canvas.height);
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  const fade = app.skyLit ? 1 : smooth(T / SHOW.fadeIn);
-  ctx.globalAlpha = fade;
-  ctx.drawImage(app.sky, 0, 0, L.W, L.H);
-  ctx.globalAlpha = 1;
-  drawTwinkles(ctx, app.twinkles, T, fade);
-  // the opening words, under everything that grows
-  const lines = app.words.lines;
-  if (!params.preview) lines.forEach((l, i) => {
-    const at = l.name ? SHOW.name : SHOW.line[i];
-    const dur = l.name ? SHOW.nameDur : SHOW.lineDur[i];
-    drawLine(ctx, l, written(T, at, dur), 1, dpr);
-  });
-  drawLiveBouquet(ctx, app, T);
-  ctx.drawImage(app.bed, 0, 0, L.W, L.H);
-  drawLiveWaves(ctx, app, T);
-  drawLiveTaps(ctx, app, T);
-  // the end: a quiet pool of night in the middle of the flowers, and one line
-  const s = smooth((T - SHOW.scrimAt) / SHOW.scrimDur);
-  if (s > 0) {
-    const c = app.words.close;
-    const w = Math.max(c.w * 1.7, L.W * 0.9), h = Math.max(c.h * 6, L.U * 3.8);
-    ctx.globalAlpha = s;
-    ctx.drawImage(app.scrim, L.W / 2 - w / 2, c.y - h / 2, w, h);
+  if (!cam.fieldGone) {
+    // the sky, its stars and the words: far away, so they slide least
+    ctx.setTransform(dpr, 0, 0, dpr, 0, dpr * cam.sky);
+    const fade = app.skyLit ? 1 : smooth(T / SHOW.fadeIn);
+    ctx.globalAlpha = fade;
+    ctx.drawImage(app.sky, 0, 0, L.W, L.H);
     ctx.globalAlpha = 1;
-    drawLine(ctx, c, written(T, SHOW.closeAt, SHOW.closeDur), 1, dpr);
+    drawTwinkles(ctx, app.twinkles, T, fade);
+    const lines = app.words.lines;
+    if (!params.preview) lines.forEach((l, i) => {
+      const at = l.name ? SHOW.name : SHOW.line[i];
+      const dur = l.name ? SHOW.nameDur : SHOW.lineDur[i];
+      drawLine(ctx, l, written(T, at, dur), 1 - smooth(cam.tilt * 2.2), dpr);
+    });
+    // the field, through the camera
+    fieldTransform(ctx, cam, dpr);
+    drawLiveBouquet(ctx, app, T);
+    drawBeds(ctx, app, T);
+    drawLiveWaves(ctx, app, T);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    drawLens(ctx, app, T, cam);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
+  // the end: lying in the flowers, looking up
+  if (cam.look > 0) {
+    ensureLook(app);
+    drawLook(ctx, app, T, cam.look, cam.lookScale, cam.lookRise,
+      (a) => drawTwinkles(ctx, app.twinkles, T, a),
+      () => drawLiveTaps(ctx, app, T));
+    drawLine(ctx, app.words.close, written(T, SHOW.closeAt, SHOW.closeDur), 1, dpr);
+  }
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   drawLive(ctx, L, app.live, T);
 }
 
@@ -4130,6 +4577,8 @@ function frame(now) {
   if (T < lastT - 0.001) resetBed(app);
   lastT = T;
   if (app.lib.queue.length) pumpLibrary(app.lib, theme, light, TEMPLATE.budget);
+  // paint the last shot a little before it is needed, not on the frame it appears
+  if (T >= CAMERA.turn[0] - 1.6 && (!app.look || app.look.dirty)) ensureLook(app);
   bakeUpTo(app, T);
   draw(T);
   if (app.state === 'SHOW' && T >= SHOW.live) { app.state = 'LIVE'; showButtons(); }
@@ -4249,6 +4698,15 @@ if (params.test) {
     get frames() { return frameSummary(app.stats); }, get notes() { return app.music.notes; }, get sound() { return app.music.on; },
     get templates() { return { done: app.lib.done, total: app.lib.total }; }, get wake() { return app.wake.state; },
     get L() { return app.L; }, get closeBox() { const c = app.words.close; return { x: c.x, y: c.y - c.h / 2, w: c.w, h: c.h }; },
+    get wordsBox() { const r = app.keep.rects; return { x0: Math.min(...r.map((q) => q.x0)), x1: Math.max(...r.map((q) => q.x1)), y0: Math.min(...r.map((q) => q.y0)), y1: Math.max(...r.map((q) => q.y1)), lines: app.words.lines.map((l) => ({ x: l.x, y: l.y - l.h / 2, w: l.w, h: l.h })) }; },
+    get lookBox() { return app.look ? { cx: app.look.cx, cy: app.look.cy, rx: app.look.rx, ry: app.look.ry } : null; },
+    // the average color of a patch of the screen, in CSS pixels
+    patch(x, y, w, h) {
+      const d = ctx.getImageData(Math.round(x * app.dpr), Math.round(y * app.dpr), Math.max(1, Math.round(w * app.dpr)), Math.max(1, Math.round(h * app.dpr))).data;
+      let r = 0, g = 0, b = 0; const n = d.length / 4;
+      for (let i = 0; i < d.length; i += 4) { r += d[i]; g += d[i + 1]; b += d[i + 2]; }
+      return [r / n, g / n, b / n];
+    },
     resetStats() { app.stats.n = 0; app.stats.i = 0; app.stats.last = null; },
   };
 }
