@@ -1,5 +1,5 @@
 // Zero dependency build: inlines the ES modules in src, in dependency order,
-// into one self contained site/index.html. Fails on forbidden canvas usage.
+// into self contained pages in site (the gift, and favorites/). Fails on forbidden canvas usage.
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join, dirname, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -7,7 +7,10 @@ import { fileURLToPath } from 'node:url';
 const ROOT = dirname(fileURLToPath(import.meta.url));
 const SRC = join(ROOT, 'src');
 const OUT = join(ROOT, 'site');
-const ENTRY = 'main.js';
+const TARGETS = [
+  { entry: 'main.js', html: 'index.html', css: 'style.css', out: 'index.html' },
+  { entry: 'fav-main.js', html: 'fav.html', css: 'fav.css', out: 'favorites/index.html' },
+];
 
 const IMPORT_RE = /^import\s*\{([^}]*)\}\s*from\s*['"](\.\/[^'"]+)['"];?[ \t]*$/gm;
 const EXPORT_RE = /^export\s+(?:async\s+)?(const|let|function\*?|class)\s+([A-Za-z_$][\w$]*)/gm;
@@ -33,7 +36,7 @@ function lint(name, code) {
   return errors;
 }
 
-function collect() {
+function collect(ENTRY) {
   const order = [];
   const state = new Map();
   const visit = (name, from) => {
@@ -67,21 +70,26 @@ function transform({ name, code }) {
 }
 
 function build({ quiet = false } = {}) {
-  const modules = collect();
+  return TARGETS.map((t) => buildOne(t, quiet));
+}
+
+function buildOne(T, quiet) {
+  const modules = collect(T.entry);
   const errors = modules.flatMap((m) => lint(m.name, m.code));
-  const css = readFileSync(join(SRC, 'style.css'), 'utf8');
-  if (/\bfilter\s*:/.test(css)) errors.push('style.css: css filter');
+  const css = readFileSync(join(SRC, T.css), 'utf8');
+  if (/\bfilter\s*:/.test(css)) errors.push(`${T.css}: css filter`);
   if (errors.length) throw new Error('forbidden usage:\n' + errors.join('\n'));
   for (const m of modules) {
     const lines = m.code.split('\n').length;
     if (lines > 420 && !quiet) console.warn(`warning: ${m.name} has ${lines} lines`);
   }
   const js = `(() => {\n'use strict';\nconst __m = {};\n${modules.map(transform).join('\n')}\n})();`;
-  const html = readFileSync(join(SRC, 'index.html'), 'utf8');
+  const html = readFileSync(join(SRC, T.html), 'utf8');
   const page = html.replace('/*__STYLE__*/', () => css.trim()).replace('/*__SCRIPT__*/', () => js);
-  mkdirSync(OUT, { recursive: true });
-  writeFileSync(join(OUT, 'index.html'), page);
-  if (!quiet) console.log(`built site/index.html: ${modules.length} modules, ${(page.length / 1024).toFixed(1)} KB`);
+  const out = join(OUT, T.out);
+  mkdirSync(dirname(out), { recursive: true });
+  writeFileSync(out, page);
+  if (!quiet) console.log(`built site/${T.out}: ${modules.length} modules, ${(page.length / 1024).toFixed(1)} KB`);
   return { modules: modules.map((m) => m.name), bytes: page.length };
 }
 

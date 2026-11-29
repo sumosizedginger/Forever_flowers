@@ -6,7 +6,7 @@ import { PALETTE } from './config.js';
 import { GOLDEN, TAU, lerp, clamp01, smooth, mix, darker } from './util.js';
 import { rgbOf, mixc } from './light3d.js';
 
-const ramp = (a, b, c) => (u) => (u < 0.5 ? mixc(a, b, u * 2) : mixc(b, c, (u - 0.5) * 2));
+export const ramp = (a, b, c) => (u) => (u < 0.5 ? mixc(a, b, u * 2) : mixc(b, c, (u - 0.5) * 2));
 
 // ---- roses ----
 export function roseModel(rng) {
@@ -88,13 +88,13 @@ export function roseParts(f, e, pal, lod) {
 }
 
 // ---- shared: a whorl of like petals ----
-function jitters(rng, n, J, delay) {
+export function jitters(rng, n, J, delay) {
   return Array.from({ length: n }, () => ({
     az: rng.range(-J.az, J.az), len: rng.range(-J.len, J.len), open: rng.range(-J.open, J.open), delay: rng.range(0, delay || 0),
   }));
 }
 
-function whorl(parts, w, e) {
+export function whorl(parts, w, e) {
   const maxD = w.delay || 0;
   for (let i = 0; i < w.n; i++) {
     const j = w.jit[i % w.jit.length];
@@ -110,7 +110,7 @@ function whorl(parts, w, e) {
   }
 }
 
-function discPart(spec, rad, e, rgb, dark, floretRgb, ringRgb) {
+export function discPart(spec, rad, e, rgb, dark, floretRgb, ringRgb) {
   return {
     kind: 'disc', z: spec.z + spec.lift * e, rad: rad * lerp(DISC_BUD, 1, e), rgb, mat: MATERIAL.disc, bias: rad,
     florets: spec.florets, floretR: spec.floretR, floretAt: spec.floretAt, floretRgb, floretAlpha: spec.floretAlpha,
@@ -119,11 +119,11 @@ function discPart(spec, rad, e, rgb, dark, floretRgb, ringRgb) {
 }
 const DISC_BUD = WILD_COMMON.discBud;
 
-function posed(rng, pose) {
+export function posed(rng, pose) {
   return { pitch: rng.range(pose.pitch[0], pose.pitch[1]), yaw: rng.range(pose.yaw[0], pose.yaw[1]) };
 }
 
-const bractsOf = (B, jit, az0, green, e) => ({
+export const bractsOf = (B, jit, az0, green, e) => ({
   n: B.n, jit, az0, ring: B.ring, z0: B.z, len: B.len, wid: B.wid, budLen: 1, open: B.open, curl: 0, curlPow: 2,
   cup: B.cup, shape: ROSE3D.sepals.shape, strips: 1, ao: B.ao, front: () => green, back: () => green,
   mat: MATERIAL.leafy, contact: 0, bias: B.bias, noDew: true, e: smooth(clamp01(e * B.early)),
