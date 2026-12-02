@@ -1,0 +1,44 @@
+html, body {
+  margin: 0; padding: 0; width: 100%; height: 100%;
+  overflow: hidden; overscroll-behavior: none;
+  background: #000;
+}
+body {
+  position: fixed; inset: 0;
+  touch-action: none;
+  -webkit-user-select: none; user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  color: rgba(244, 231, 218, 0.92);
+  font: 17px/1.3 "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+}
+canvas#c { position: fixed; left: 0; top: 0; width: 100%; height: 100%; display: block; touch-action: none; outline: none; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; margin: -1px; }
+#ui {
+  position: fixed;
+  top: calc(env(safe-area-inset-top, 0px) + 12px);
+  right: calc(env(safe-area-inset-right, 0px) + 12px);
+  display: flex; gap: 10px;
+}
+#ui button {
+  width: 44px; height: 44px; margin: 0; padding: 0;
+  border-radius: 50%; border: 1px solid rgba(122, 74, 46, 0.22);
+  background: rgba(255, 244, 224, 0.4); color: rgba(122, 74, 46, 0.85);
+  display: grid; place-items: center; cursor: pointer;
+  opacity: 0; visibility: hidden; pointer-events: none;
+  transition: opacity 1.2s ease, visibility 0s linear 1.2s;
+  touch-action: manipulation;
+}
+#ui button.on { opacity: 0.75; visibility: visible; pointer-events: auto; transition: opacity 1.2s ease, visibility 0s; }
+#ui button svg { width: 22px; height: 22px; display: block; }
+#ui button:focus { outline: none; }
+#ui button:focus-visible { outline: 2px solid rgba(122, 74, 46, 0.8); outline-offset: 3px; }
+#snd .on { display: none; }
+#snd[aria-pressed="true"] .on { display: inline; }
+#snd[aria-pressed="true"] .off { display: none; }
+#snd.invite { animation: invite 3.2s ease-in-out 1.2s 3; border-color: rgba(245, 166, 35, 0.5); }
+@keyframes invite {
+  0%, 100% { background: rgba(255, 244, 224, 0.4); box-shadow: 0 0 0 0 transparent; }
+  50% { background: rgba(255, 214, 120, 0.5); box-shadow: 0 0 14px 3px rgba(255, 201, 77, 0.35); }
+}

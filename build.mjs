@@ -1,5 +1,5 @@
 // Zero dependency build: inlines the ES modules in src, in dependency order,
-// into self contained pages in site (the gift, and favorites/). Fails on forbidden canvas usage.
+// into self contained pages in site (the gift, favorites/ and sun/). Fails on forbidden canvas usage.
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join, dirname, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -10,6 +10,7 @@ const OUT = join(ROOT, 'site');
 const TARGETS = [
   { entry: 'main.js', html: 'index.html', css: 'style.css', out: 'index.html' },
   { entry: 'fav-main.js', html: 'fav.html', css: 'fav.css', out: 'favorites/index.html' },
+  { entry: 'sun-main.js', html: 'sun.html', css: 'sun.css', out: 'sun/index.html' },
 ];
 
 const IMPORT_RE = /^import\s*\{([^}]*)\}\s*from\s*['"](\.\/[^'"]+)['"];?[ \t]*$/gm;

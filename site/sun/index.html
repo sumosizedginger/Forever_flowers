@@ -1,0 +1,3404 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>a lil sun</title>
+<meta name="description" content="for you :)">
+<meta name="theme-color" content="#5E6A8C">
+<meta name="color-scheme" content="light">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="canonical" href="https://sumosizedginger.github.io/Forever_flowers/sun/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://sumosizedginger.github.io/Forever_flowers/sun/">
+<meta property="og:title" content="a lil sun">
+<meta property="og:description" content="for you :)">
+<meta property="og:image" content="https://sumosizedginger.github.io/Forever_flowers/sun/preview.png">
+<meta property="og:image:secure_url" content="https://sumosizedginger.github.io/Forever_flowers/sun/preview.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A tiny smiling sun over a field of sunflowers all turned to face her">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="a lil sun">
+<meta name="twitter:description" content="for you :)">
+<meta name="twitter:image" content="https://sumosizedginger.github.io/Forever_flowers/sun/preview.png">
+<meta name="twitter:image:alt" content="A tiny smiling sun over a field of sunflowers all turned to face her">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%98%80%EF%B8%8F%3C/text%3E%3C/svg%3E">
+<style>html, body {
+  margin: 0; padding: 0; width: 100%; height: 100%;
+  overflow: hidden; overscroll-behavior: none;
+  background: #000;
+}
+body {
+  position: fixed; inset: 0;
+  touch-action: none;
+  -webkit-user-select: none; user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  color: rgba(244, 231, 218, 0.92);
+  font: 17px/1.3 "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+}
+canvas#c { position: fixed; left: 0; top: 0; width: 100%; height: 100%; display: block; touch-action: none; outline: none; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; margin: -1px; }
+#ui {
+  position: fixed;
+  top: calc(env(safe-area-inset-top, 0px) + 12px);
+  right: calc(env(safe-area-inset-right, 0px) + 12px);
+  display: flex; gap: 10px;
+}
+#ui button {
+  width: 44px; height: 44px; margin: 0; padding: 0;
+  border-radius: 50%; border: 1px solid rgba(122, 74, 46, 0.22);
+  background: rgba(255, 244, 224, 0.4); color: rgba(122, 74, 46, 0.85);
+  display: grid; place-items: center; cursor: pointer;
+  opacity: 0; visibility: hidden; pointer-events: none;
+  transition: opacity 1.2s ease, visibility 0s linear 1.2s;
+  touch-action: manipulation;
+}
+#ui button.on { opacity: 0.75; visibility: visible; pointer-events: auto; transition: opacity 1.2s ease, visibility 0s; }
+#ui button svg { width: 22px; height: 22px; display: block; }
+#ui button:focus { outline: none; }
+#ui button:focus-visible { outline: 2px solid rgba(122, 74, 46, 0.8); outline-offset: 3px; }
+#snd .on { display: none; }
+#snd[aria-pressed="true"] .on { display: inline; }
+#snd[aria-pressed="true"] .off { display: none; }
+#snd.invite { animation: invite 3.2s ease-in-out 1.2s 3; border-color: rgba(245, 166, 35, 0.5); }
+@keyframes invite {
+  0%, 100% { background: rgba(255, 244, 224, 0.4); box-shadow: 0 0 0 0 transparent; }
+  50% { background: rgba(255, 214, 120, 0.5); box-shadow: 0 0 14px 3px rgba(255, 201, 77, 0.35); }
+}</style>
+</head>
+<body>
+<canvas id="c" aria-hidden="true"></canvas>
+<p class="sr">A little story about a tiny sun who thinks she is too small, and a field of sunflowers that turns to look at her.</p>
+<div id="ui">
+  <button id="snd" type="button" aria-label="Turn sound on" aria-pressed="false">
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9.5h3.2L12 5.5v13l-4.8-4H4z" fill="currentColor"/><g class="on" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M15.2 9.2a4 4 0 0 1 0 5.6"/><path d="M17.6 6.9a7.3 7.3 0 0 1 0 10.2"/></g><g class="off" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M15.5 9.5l5 5M20.5 9.5l-5 5"/></g></svg>
+  </button>
+  <button id="rep" type="button" aria-label="Replay">
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M18.4 8.6A7 7 0 1 0 19 13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M19.6 4.8v4.6H15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </button>
+</div>
+<script>(() => {
+'use strict';
+const __m = {};
+__m["sun-config.js"] = (() => {
+// Lil Sun. Every number that shapes the story lives here.
+
+// The story, seconds from the start. 72 bpm in 3/4, so a beat is 0.833s.
+const STORY = {
+  bpm: 72, beatsPerBar: 3,
+  fadeIn: 1.6,
+  peek: [1.4, 1.3],          // her head rises over the hill
+  blink: [2.9, 3.6],
+  lookL: 4.0, lookR: 4.75, lookFront: 5.45,
+  hop: 5.9,                  // squash, then up out of the hill
+  hopTop: 6.45, hopLand: 7.1,
+  yawn: [7.5, 1.8],
+  rise: [9.6, 2.6],         // up into the sky; she is small, it barely warms
+  cloudIn: [13.6, 2.2],      // the grumpy cloud drifts over her
+  peekOut: 16.2,             // she leans out from behind it
+  pout: [16.8, 1.6],
+  boop: 18.6,                // wind up, boop
+  giggle: [18.9, 1.3],
+  rain: [20.0, 2.6],
+  rainbow: [21.0, 2.0],
+  cloudOut: [21.8, 3.2],
+  shine: [22.6, 2.6],        // proud: now she really shines
+  wake: [23.4, 0.34, 1.6],   // flowers wake, start, stagger, each takes
+  notice: 28.6,              // one is still asleep
+  down: [29.6, 1.9],         // she floats down to it
+  glow: [31.7, 2.5],         // two warm heartbeats of light
+  runtLift: [32.4, 2.0],
+  runtOpen: [34.3, 1.1],
+  hold: 35.4,                // the runt looks up at her: hold
+  up: [36.6, 2.2],           // back up into the sky
+  blush: [39.0, 1.2],        // every flower is looking at her
+  words: [40.4, 1.6],
+  live: 42.6,
+  returnAt: 36.4,            // later visits join here: the field awake, the runt open
+  night: [44, 7],            // at night after the story: she yawns, gets her cap, sleeps
+};
+
+const SIZE = {
+  sunU: 0.74,                // her body radius in U
+  skyY: 0.24, skyYLand: 0.2, // where she lives in the sky (fraction of H)
+  hillY: 0.6,               // top of the hill she peeks over
+  groundY: 0.71,
+  cloudU: 1.55,
+  runtX: 0.43, runtU: 0.64,
+};
+
+const COLORS = {
+  sun: { center: '#FFE7A3', body: '#FFC94D', rim: '#F5A623', ray: '#FFC447', rayRim: '#F2A227', blushRay: '#FFB3C1', halo: '#FFD27A' },
+  face: { eye: '#4A2A1A', cheek: '#FF9AA2', mouth: '#7A3A2A', tongue: '#F27C8C' },
+  cap: { cap: '#B79CE8', capDark: '#9A80D6', pom: '#E4D8FA' },
+  cloud: { top: '#B7C0DA', body: '#9AA6C4', under: '#8592B4', happy: '#C3CCE4', drop: '#9EC9EE' },
+  dawn: { top: '#5E6A8C', mid: '#8C93AE', low: '#B9B3BE', hillBack: '#6D7891', hill: '#5D6E79', ground: '#4E5F62' },
+  day: { top: '#7FB6E6', mid: '#A9D2F0', low: '#FFE3C2', hillBack: '#9BC58A', hill: '#7DB36A', ground: '#679E57' },
+  night: { top: '#0D1030', mid: '#1C1C48', low: '#3A2C58', hillBack: '#1E2A40', hill: '#18283A', ground: '#121F2C' },
+  moon: '#F6EBD9',
+  petal: '#FFC83D', petalDeep: '#F2A81F', petalSleep: '#B8AE8A', petalSleepDeep: '#968E70',
+  disc: '#6B3E1E', discRim: '#4E2C14', seed: '#8A5A2E',
+  stem: '#5E9A4A', stemDark: '#3F7434', leaf: '#6FAE55', leafDark: '#4E8A3E',
+  stemSleep: '#5B6E5C', leafSleep: '#66796A',
+  sparkle: '#FFF1B8',
+  words: '#7A4A2E', wordsNight: '#E8DCF2',
+  rainbow: ['#FF9AA2', '#FFC38A', '#FFE79A', '#B5E6A3', '#9ED3F2', '#B7A7EE'],
+};
+
+const FIELD = {
+  backRow: { y: 0.755, hU: [2.9, 4.0], rU: [0.66, 0.84] },
+  midRow: { y: 0.84, hU: [2.7, 3.6], rU: [0.74, 0.9] },
+  frontRow: { y: 0.93, hU: [2.5, 3.5], rU: [0.82, 1.02] },
+  spacingU: 1.08,
+  lean: 0.46,                // how far a head turns toward her
+  droop: 2.15,               // a sleeping head hangs this far over (radians)
+};
+
+const LIVE = {
+  dozeAfter: 45,             // seconds without a touch before she dozes
+  grab: 1.9,                 // grab radius, in her body radius
+  follow: 9,                 // how fast she follows a finger
+  cloudSpeed: 0.022,         // fraction of the width per second
+  sparkles: 40,
+};
+
+const TEXT = {
+  script: '"Noteworthy", "Chalkboard SE", "Bradley Hand", "Segoe Print", "Comic Sans MS", cursive',
+  sizeU: 0.86, y: 0.47, yLand: 0.5, maxName: 24,
+};
+
+return { STORY, SIZE, COLORS, FIELD, LIVE, TEXT };
+})();
+__m["config.js"] = (() => {
+// Every number the piece uses lives here. Times are seconds, sizes are in
+// flower units U unless the name says Px, fractions are of width or height.
+
+// Tunable feel. The ?tune panel edits these live and copies them back as JSON.
+const TUNE = {
+  bloomStagger: 0.4167, // s between rose blooms, an eighth note at 72 bpm
+  bloomDuration: 2.4,   // s per rose bloom
+  overshoot: 1,         // multiplier on bloom and pop overshoot
+  swayAmp: 1,           // multiplier on idle sway amplitude
+  swaySpeed: 1,         // multiplier on idle sway frequency
+  glow: 1,              // multiplier on halo alphas (still capped)
+  petalFall: 1,         // multiplier on petal fall speed and spawn rate
+  exhale: 0.08,         // gust bow as a fraction of stem height
+};
+
+const TUNE_RANGES = {
+  bloomStagger: [0.1, 1, 0.01],
+  bloomDuration: [0.8, 4.5, 0.05],
+  overshoot: [0, 2.5, 0.05],
+  swayAmp: [0, 3, 0.05],
+  swaySpeed: [0.25, 3, 0.05],
+  glow: [0, 1.6, 0.05],
+  petalFall: [0.25, 3, 0.05],
+  exhale: [0, 0.15, 0.005],
+};
+
+const PALETTE = {
+  zenith: '#07061A', skyMid: '#16103A', skyLow: '#3A1A4A', horizon: '#7A2F5C',
+  ground: '#0C0814', hills: '#1A1230',
+  grass: ['#0F1A1C', '#16302A'], stem: '#2F5E34', leaf: ['#1F4A2A', '#3E7A48'],
+  moon: '#FFF4EA', moonHalo: '#FFE1F0', moonHaloAlpha: 0.14,
+  moonDisc: ['#EFE4E6', '#D2C3D2'],   // the disc sits below the fantasy flower's brightness
+  roses: { crimson: '#B3122E', blush: '#F29BB2', coral: '#FF8A6B', lavender: '#B79CE8', peach: '#F7C39B' },
+  wild: ['#C9B3F2', '#A9D3F5', '#FFD66B', '#FFF1E4', '#F7B6DA'],
+  wildCenter: ['#FFD66B', '#F7C39B', '#B3122E'],
+  sakuraEdge: '#FFE3EC', sakuraCenter: '#E86A92', stamen: '#FFE07A', branch: '#2C1A26',
+  fantasy: ['#5FF3FF', '#9B7CFF', '#FF7AD9'], fantasyEdge: '#FFE8FF',
+  core: ['#FFF6D6', '#FFC857'],
+  gold: { base: '#C8922E', mid: '#E8B64C', edge: '#FFE7A3', glint: '#FFF3C4', shadow: '#6E4C18' },
+  firefly: '#FFE08A', hearts: ['#FF6F91', '#FF8FAB'], goldHearts: ['#E8B64C', '#FFE7A3'],
+  black: '#000000', lead: '#1A1030',
+  seed: '#FFC857', seedCore: '#FFF6D6', pollen: '#FFF1E4',
+  stars: ['#FFF1E4', '#FFE1F0', '#A9D3F5'],
+  butterflies: [['#A9D3F5', '#9B7CFF'], ['#F7B6DA', '#FF7AD9']],
+  buttonInk: '#FFE1F0', buttonBg: '#16103A',
+  maxLightness: 0.95,   // nothing anywhere above 95% HSL lightness
+  capLightness: 0.94,   // colors are capped a little lower so 8 bit rounding never crosses it
+};
+
+// Time of day. Hours are [from, to) on her local clock.
+const TOD = {
+  hours: { night: [21, 5], dawn: [5, 8], day: [8, 17], eve: [17, 21] },
+  recheckS: 60,
+  crossfadeS: 3,
+  themes: {
+    night: {
+      sky: [PALETTE.zenith, PALETTE.skyMid, PALETTE.skyLow], horizon: PALETTE.horizon,
+      hills: PALETTE.hills, ground: PALETTE.ground, grass: PALETTE.grass,
+      stem: PALETTE.stem, leaf: PALETTE.leaf, tint: PALETTE.zenith, tintAmt: 0,
+      stars: 1, moon: 1, fireflies: 1, pollen: 0, sun: 0, sunColor: PALETTE.horizon,
+      glow: 1, darken: 0, autoShooting: true, themeColor: PALETTE.zenith, mist: '#6E64A8',
+      // glows add light against the night; against lighter skies they blend so nothing reaches white
+      glowBlend: 'lighter',
+    },
+    dawn: {
+      sky: ['#34406E', '#9A7FA4', '#EFB39A'], horizon: '#EFB39A',
+      hills: '#4A4570', ground: '#1C1B30', grass: ['#20293A', '#3A5646'],
+      stem: '#355F42', leaf: ['#2A4E3E', '#4A7E5E'], tint: '#EFB39A', tintAmt: 0.12,
+      stars: 0.25, moon: 0.32, fireflies: 0.3, pollen: 0, sun: 0.6, sunColor: '#EFB39A',
+      glow: 0.85, darken: 0, autoShooting: false, themeColor: '#34406E', glowBlend: 'source-over', mist: '#F2C9C0',
+    },
+    day: {
+      sky: ['#6D9CC4', '#9DBED4', '#D2D8CD'], horizon: '#D2D8CD',
+      hills: '#7E98A6', ground: '#34483A', grass: ['#2E4636', '#557A56'],
+      stem: '#3F6C44', leaf: ['#33603C', '#5E9262'], tint: '#9DBED4', tintAmt: 0.14,
+      stars: 0, moon: 0, fireflies: 0, pollen: 1, sun: 0, sunColor: '#D2D8CD',
+      glow: 0.6, darken: 0, autoShooting: false, themeColor: '#4F7390', glowBlend: 'source-over', mist: '#E4EDF0',
+    },
+    eve: {
+      sky: ['#2F2C5C', '#95506E', '#E8996A'], horizon: '#E8996A',
+      hills: '#4A2F4E', ground: '#1C1422', grass: ['#1E2530', '#344C3E'],
+      stem: '#33603A', leaf: ['#244A30', '#44784E'], tint: '#E8996A', tintAmt: 0.12,
+      stars: 0.35, moon: 0, fireflies: 0.75, pollen: 0, sun: 1, sunColor: '#E8996A',
+      glow: 0.9, darken: 0, autoShooting: false, themeColor: '#2F2C5C', glowBlend: 'source-over', mist: '#E8A890',
+    },
+  },
+  sunRadiusU: 5, sunAlpha: 0.5, sunX: 0.28,
+  nearHillMix: 0.55,             // near hills blend from far hills toward ground
+};
+
+// Prerendered sprites. Glow stops approximate a soft gaussian falloff.
+const SPRITE = {
+  glowPx: 128, smallGlowPx: 40,
+  glowStops: [[0, 1], [0.18, 0.78], [0.36, 0.46], [0.54, 0.22], [0.72, 0.08], [0.86, 0.025], [1, 0]],
+  starStops: [[0, 1], [0.2, 0.7], [0.5, 0.16], [1, 0]],
+  stableFrames: 2, cacheScale: 1.15, cachePad: 1.35,
+  sparklePx: 48, sparkleW: 0.09, sparkleStops: [[0, 1], [0.25, 0.55], [1, 0]],
+  streak: [256, 10],
+};
+
+// Landscape shapes as fractions of height. Waves are [cycles across width, weight].
+const WORLD = {
+  skyStops: [0, 0.36, 0.6, 0.745],
+  horizonGlow: { y: 0.745, rx: 0.85, ry: 0.16, alpha: 0.5 },
+  farHill: { y: 0.735, amp: 0.024, waves: [[1.3, 1], [3.1, 0.45], [7.3, 0.18]] },
+  nearHill: { y: 0.778, amp: 0.016, waves: [[1.9, 1], [4.3, 0.4], [9.1, 0.15]] },
+  bands: [{ y: 0.806, amp: 0.006, mix: 0.2, waves: [[2.3, 1], [6.1, 0.3]] }, { y: 0.842, amp: 0.005, mix: 0.62, waves: [[2.9, 1], [7.7, 0.3]] }],
+  bandHillMix: 0.45,
+  backBlades: { perPx: 0.55, hU: [0.1, 0.26], wU: 0.03, alpha: 0.5, lift: 0.12, lean: 0.3, depth: 0.6, ctrl: [0.4, 0.6, 0.3, 0.5] },
+  groundFade: 0.45, groundTopU: 0.3, groundStop: 0.18,
+  ridgeStepPx: 6,
+  stars: { maxY: 0.66, pow: 1.35, moonClear: 2.6, sizeGlow: 3.2, depth: [0.25, 0.7], alpha: [0.35, 0.95], delay: [0, 1.8], topBias: 0.5, twinkleUp: 1, spacing: 1.1 },
+  moon: {
+    haloStops: [[0, 1], [0.35, 0.35], [1, 0]], haloInner: 0.9,
+    light: [-0.3, -0.3, 0.1], edgeMix: 0.62,
+    craters: [[-0.3, -0.2, 0.18], [0.25, 0.1, 0.13], [-0.05, 0.38, 0.1], [0.35, -0.32, 0.08]],
+    craterDark: 0.35, craterAlpha: 0.07, rimAlpha: 0.35, rimW: 0.04, rimAt: 0.98, edgeDark: 0.07,
+  },
+};
+
+// Seconds from load for the full show.
+const BEATS = {
+  fadeIn: [0, 1.2],
+  starsSpread: 1.8,
+  seed: { appear: 0.833, land: 2.5, startY: 0.04, trailU: 1.6 },
+  pulse: { start: 2.5, dur: 0.9, radiusU: 1.5, alpha: 0.35 },
+  grassBow: { dur: 1.8, reachU: 2.6, lean: 0.4, attack: 0.06 },
+  fantasyStem: [2.7, 3.6],
+  roseStems: { start: 3, stagger: 0.28, dur: 2.2 },
+  favStems: { start: 3.4, stagger: 0.14, dur: 1.8 },
+  wildStems: { start: 3.6, stagger: 0.11, dur: 1.4 },
+  branch: [3.9, 2.6],
+  roseBloom: { start: 5 },       // stagger and duration live in TUNE
+  wildPop: { start: 5.833, stagger: 0.09, dur: 0.7 },
+  blossoms: { start: 6.25, stagger: 0.07, dur: 0.6 },
+  favBloom: { start: 7.5, stagger: 0.2083, dur: 1.6 },   // sixteenth notes, answering the roses
+  petalFall: 8.333,
+  budSwell: [10, 1.6],
+  breath: { start: 12, dur: 0.5, amp: 0.3, ease: 0.2, recover: 1.6 },
+  fantasyOpen: { start: 12.5, dur: 2.6, ringDelays: [0, 0.4167, 0.8333] },
+  // The beat sheet asks for a single swell to 40%, the one moment above the 35% cap.
+  ignite: { start: 14.167, peak: 0.4, settle: 0.28, rise: 0.35, fall: 1.2 },
+  exhale: { start: 15, dur: 1.6, petalsMin: 20, petalsMax: 26, widthU: 1.6, rebound: 0.3 },
+  fireflies: [16.667, 2],
+  butterflies: [17.5, 20],
+  introEnd: 18.333,
+  buttonsFade: 1.2,
+  leafUnfurl: 0.6,
+};
+
+// Return visits: a 5 second wake up.
+const WAKE = {
+  total: 5, startOpen: 0.35, fadeIn: 0.9, span: 3, dur: 1.2,
+  fantasy: [2.5, 4.6], fantasyDim: 0.2, ignite: 3.75,
+  fireflies: [0.4, 2], butterflies: [3, 5.5], petalHead: 120, buttons: 5,
+};
+
+// Preview jumps to this show time, fully grown and settled.
+const PREVIEW = { showTime: 40 };
+
+const MOTION = {
+  bloomBezier: [0.25, 1.12, 0.45, 1],
+  popOvershoot: 0.9,
+  sway: {
+    hz: [0.22, 0.42], amp: [0.018, 0.03], phasePerPx: 0.004, phaseRand: 0.6,
+    breezeHz: 0.05, breezeDepth: 0.4, headFollow: 0.6,
+  },
+  lean: { max: 0.07, response: 0.35, decay: 2, decayTaus: 4, reachU: 5, fullU: 1.2 },
+  spring: { k: 140, c: 7, scale: 0.14, tiltDeg: 12, peak: 0.057, rest: 0.0005, step: 0.008 },
+  variance: { size: 0.08, bloomDur: 0.15, tiltDeg: 6, roseLayers: [5, 6] },
+  petals: {
+    fallU: [0.3, 0.5], driftHz: [0.3, 0.5], driftU: [0.25, 0.7], flip: [2, 5],
+    max: 90, landFade: 6, ambient: 40, sizeU: [0.1, 0.15], landU: [0, 0.07],
+    windU: 0.06, spinWobble: 0.6, hash: [2654435761, 40503],
+  },
+  fireflies: { count: [14, 22], hz: [0.25, 0.5], driftU: [1, 2], wanderHz: [0.03, 0.08], sizeU: [0.18, 0.3] },
+  pollen: { count: 26, driftU: [0.6, 1.6], riseU: 0.05, sizeU: [0.05, 0.1], alpha: 0.35 },
+  glowMax: 0.35,
+  dtMax: 0.1,
+};
+
+const INPUT = {
+  tapMovePx: 10, tapMaxS: 0.5, chargeDelay: 0.12, chargeFull: 0.75, cancelRadius: 1.4,
+  dimIgnoreS: 0.6, plantCap: 20, plantFade: 1.2, hearts: [5, 9], shake: [6, 10],
+  idleS: 60, dimS: 6, wakeS: 1.2, dimFireflies: 0.4,
+  autoShooting: [18, 34], hitPad: 1.15, blossomHit: 1.8, branchHitU: 0.35,
+  plantMinU: 0.7, plantMaxU: 5.5, plantPopAt: 0.8, bloomedAt: 0.9,
+  plantSpecies: ['daisy', 'cosmos', 'daisy', 'cosmos', 'wild'],
+};
+
+const HEART = {
+  ringRU: 1.75, ringWidth: 1.5, chargeMotes: 8, chargeMoteRU: 2.6, stretch: 0.3,
+  flarePetals: 0.45, flareHalo: 0.6, flareCore: 0.9, flarePeak: 0.6, flareRelax: 0.9,
+  motes: 64, fly: 1.2, stagger: 0.35, widthU: 5.8, hold: 3, bpm: 72,
+  lub: 0.05, dub: 0.035, dubAt: 0.28, beatAttack: 0.05, beatDecay: 0.16,
+  lineAlpha: 0.35, lineWidthPx: 1, fade: 1.8, fallU: 1.1, notchU: 1.45,
+  curveU: 1.6, curveMin: 0.5, moteRU: 0.16, moteAlpha: 0.9, showR: [1.25, 1.65],
+  ringAlpha: 0.55, ringColor: '#FFE08A', dotU: 0.22, dotAlpha: 0.6, spin: 1.25, chargeInner: 1.3,
+  relaxS: 0.12, beatGlow: 0.5, driftU: 0.3, samples: 720, coreU: 0.05, coreAlpha: 0.85, coreMix: 0.5,
+  leanMax: 0.05, leanFullU: 3, fireflyBoost: 0.5,   // the field turning toward the heart
+};
+
+const GOLD = {
+  chance: 1 / 8, guaranteeBy: 4, glints: 6, glintHz: 0.55, spinHz: 0.03, glowAlpha: 0.3, glowU: 1.5,
+  sheen: { period: 4.5, band: 0.16, alpha: 0.42, pause: 0.35 },
+  glintR: [0.3, 0.82], glintY: -0.12, glintSquash: 0.45, glintSize: 0.24, glintPow: 4, glintMin: 0.6, glintCut: 0.02, deep: 0.37,
+};
+
+const SHOOTING = {
+  dur: 1.1, lengthU: 2.6, travelU: 4.2, alpha: 0.75, dayAlpha: 0.35, angle: [0.35, 0.75],
+  headU: 0.18, headAlpha: 0.9, grow: 3, shrink: 0.5, thick: 0.5,
+};
+
+const LAYOUT = {
+  unitW: 9, unitH: 12, dprMax: 2,
+  groundY: 0.88, horizonY: 0.76,
+  fantasyY: 0.34, fieldSpan: 0.85, fieldMaxU: 14, wildSpanMaxU: 18, wildSpan: 0.9,
+  moon: { x: 0.82, y: 0.14, rU: 0.38, haloU: 2.2, clearPx: 10 },
+  // Five roses: fx across the field span, hy is head height as a fraction of H.
+  roses: [
+    { color: 'coral', fx: 0.05, hy: 0.515 },
+    { color: 'crimson', fx: 0.25, hy: 0.455 },
+    { color: 'peach', fx: 0.39, hy: 0.6 },
+    { color: 'blush', fx: 0.73, hy: 0.47 },
+    { color: 'lavender', fx: 0.95, hy: 0.505 },
+  ],
+  roseOrder: [0, 4, 1, 3, 2],   // outside in, alternating left and right
+  wildCount: [10, 14], wildY: [0.745, 0.815], wildJitter: 0.3,
+  branch: { anchorY: 0.07, tipY: 0.13, maxY: 0.2, reachW: 0.56, reachU: 9.5, anchorU: 0.6 },
+  edgeMarginPx: 6, swayMargin: 0.05,
+};
+
+// The two round buttons, top right. Sizes in CSS px.
+const UI = {
+  size: 44, gap: 8, margin: 12, icon: 20, zonePad: 8,
+  opacity: 0.62, dimOpacity: 0.3, bgAlpha: 0.34, lineAlpha: 0.16, inkAlpha: 0.72, focusAlpha: 0.85,
+  invite: { dur: 2.4, count: 2, bgAlpha: 0.22, glowAlpha: 0.3, lineAlpha: 0.42 },
+};
+
+const SIZE = {
+  rose: { rU: 0.7, stemW: 0.07 },
+  // the heart outline is 5.8U wide and must clear the petals, which caps the head near 1.4U
+  fantasy: { rU: 1.4, stemW: 0.11, haloU: 4.2, coreU: 0.3 },
+  wild: { rU: [0.25, 0.36], stemW: 0.04 },
+  leafU: [0.45, 0.75], heartU: [0.18, 0.28],
+  starPx: [0.8, 2.1],
+};
+
+const COUNTS = {
+  starsPerPx: 1 / 2600, stars: [70, 220], starTwinkleHz: [0.08, 0.35],
+  grassPerPx: 0.28, grassClump: 5, backGrassPerPx: 0.5, heartsLife: 2.6,
+};
+
+// Drawing proportions. Rose and wildflower sizes are fractions of head radius.
+const SHAPE = {
+  stem: {
+    restLean: 0.06, c1Bend: 0.09, c1Follow: 0.15, c1Y: 0.34, c2Rest: 0.55, c2Follow: 0.58, c2Y: 0.7,
+    arcDrop: 0.9, headFollow: 0.6, budScale: 0.55, lineRatio: 1, waveC1: 0.1, waveC2: 0.07,
+  },
+  stemRim: { alpha: 0.32, w: 0.4, dx: 0.28, mix: 0.4 },
+  stemTaper: { steps: 10, rose: [0.095, 0.05], fantasy: [0.15, 0.08] },
+  leaf: {
+    rose: { count: [3, 4], at: [0.16, 0.68], lenU: [0.66, 0.9] },
+    wild: { count: [0, 1], at: [0.25, 0.5], lenU: [0.24, 0.36] },
+    fantasy: { count: [3, 3], at: [0.16, 0.52], lenU: [0.8, 1.05] },
+    unfurlSpan: 0.28, fold: 0.12, open: [0.7, 1.05],
+    sprite: [48, 128], ctrl: [0.92, 0.78, 0.83, 0.23], rib: 0.85, ribAlpha: 0.35, ribW: 2.5, ribDark: 0.35,
+  },
+  rose: { edgeTo: '#FFF1E4' },   // the cup itself is shaped by CUP in config-garden.js
+  // Wildflower types by palette index: petals, length, width, roundness of tip.
+  wild: [
+    { petals: 8, len: 1, w: 0.2, round: 0.6, center: 0.26, c: 0 },
+    { petals: 5, len: 0.95, w: 0.52, round: 1, center: 0.24, c: 0 },
+    { petals: 5, len: 0.92, w: 0.5, round: 0.9, center: 0.3, c: 1 },
+    { petals: 11, len: 1, w: 0.15, round: 0.5, center: 0.28, c: 0 },
+    { petals: 6, len: 1, w: 0.36, round: 0.2, center: 0.24, c: 1 },
+  ],
+  wildShade: { base: 0.3, edge: 0.18, dots: 5, dotR: 0.05, dotAt: 0.55, spin: 0.35 },
+  wildPetal: [0.3, 0.85, 0.35, 0.5],
+  blossom: { midMix: 0.45 },
+  petal: {
+    sprite: [30, 38], notch: 0.16, flipMin: 0.18, aspect: 1.27, fadeIn: 0.4, gap: [0.5, 3], srcSpread: 0.5,
+    ctrl: [0.95, 0.72, 0.9, 0.12], rim: 0.3, base: 0.28,
+    lift: { dur: 1.7, dxU: [0.8, 2.2], dyU: [0.9, 1.9], swirlU: [0.25, 0.6], w: [4, 7] },
+    burst: { vU: [0.6, 1.6], tau: 0.35, up: 0.4 },
+  },
+};
+
+// The flower that could never exist.
+const FANTASY = {
+  // rings back to front: petal count, length and width as fractions of head radius, angle offset
+  rings: [
+    { n: 7, len: 1, w: 0.44, off: 0.22, shape: [0.95, 0.74, 0.78, 0.16] },
+    { n: 7, len: 0.8, w: 0.46, off: 0.67, shape: [1, 0.7, 0.9, 0.24] },
+    { n: 5, len: 0.5, w: 0.5, off: 0.1, shape: [0.92, 0.72, 0.86, 0.3] },
+  ],
+  squash: 0.9, budSpread: 0.13, budLen: 0.5, budSwell: 0.32, ringDur: 1.9,
+  sprite: [72, 180], alpha: 1, cycleS: 14, petalPhase: 0.55, ringPhase: 0.33,
+  deep: 0.28, midAt: 0.45, edgeMix: 0.42,
+  glass: {
+    baseLight: 0.38, tipMix: 0.5, paneLight: 0.1, paneDark: 0.3, paneShade: 0.12, innerAlpha: 0.32, innerW: 9,
+    leadAlpha: 0.78, leadW: 3.6, paneW: 2.2, spineTo: 0.14, cross: [[0.36, 0.03], [0.66, 0.035]], crossReach: 0.95,
+  },
+  budHalo: [0.05, 0.16], budGlowAlpha: 0.5,
+  coreStops: [[0, 1], [0.5, 0.95], [1, 0]], corePx: 64, coreGlowU: 1, coreGlowAlpha: 0.35, coreFlareSize: 0.5,
+  flicker: [[1.7, 0.05], [3.1, 0.03]],
+  stemGlowMix: 0.35, stemGlowAlpha: 0.32, stemGlowW: 0.3,
+  motes: 7, moteRU: [1.6, 2.05], moteHz: [0.08, 0.16], moteSizeU: [0.07, 0.12], moteAlpha: 0.75, moteFade: 1,
+  moteColor: '#FFE08A', moteTwinkle: 2, moteGrow: 0.5, moteDim: 0.5, breathe: [0.07, 0.02],
+  stillness: 0.3, swellGlow: 0.7,
+};
+
+// The classic parametric heart: x = a sin^3 t, y = b0 cos t - b1 cos 2t - b2 cos 3t - b3 cos 4t.
+const HEART_CURVE = { a: 16, b: [13, 5, 2, 1], width: 32, box: 34, center: 0.46, steps: 48 };
+
+// Floating hearts released by a tap.
+const HEARTS = {
+  life: 2.6, riseU: [0.9, 1.5], swayU: [0.15, 0.35], swayHz: [0.6, 1.1], spreadR: 0.35, startR: 0.3,
+  popS: 0.22, stagger: 0.055, fadeFrom: 0.6, wobble: 0.25, max: 60, px: 64,
+  highlight: [0.35, 0.3, 0.5], lightMix: 0.35, shadeMix: 0.25,
+};
+
+const SEED = {
+  appearS: 0.25, glowU: 0.8, glowAlpha: 0.6, coreU: 0.08, flashS: 0.35, flashAlpha: 0.5, flashGrow: 0.8,
+  sink: 1.4, trailW: 0.12, ringSquash: 0.34, ringW: 1.6, ringColor: '#FFE08A',
+};
+
+const FIREFLY = {
+  haloMul: 2.4, haloAlpha: 0.3, coreMul: 0.55, coreAlpha: 0.85, pulsePow: 1.5, yRange: [0.44, 0.86], ySquash: 0.6,
+  sync: { tau: 45, max: 0.92, lag: 0.07, attack: 0.09, decay: 0.55 },
+};
+const POLLEN = { yRange: [0.3, 0.86], hz: [0.03, 0.07], riseU: 0.12, riseMul: [0.5, 1], sizeU: [0.035, 0.07], alpha: 0.35 };
+
+const STORAGE = {
+  visits: 'ff.visits', gold: 'ff.goldSeen', seed: 'ff.seed', firstDay: 'ff.firstDay', lastDay: 'ff.lastDay',
+  planted: 'ff.planted', heartFound: 'ff.heartFound', sound: 'ff.sound', soundUsed: 'ff.soundUsed',
+};
+
+const PERF = { samples: 1200 };
+
+return { TUNE, TUNE_RANGES, PALETTE, TOD, SPRITE, WORLD, BEATS, WAKE, PREVIEW, MOTION, INPUT, HEART, GOLD, SHOOTING, LAYOUT, UI, SIZE, COUNTS, SHAPE, FANTASY, HEART_CURVE, HEARTS, SEED, FIREFLY, POLLEN, STORAGE, PERF };
+})();
+__m["util.js"] = (() => {
+// Small shared helpers: seeded randomness, easing, math, color.
+const { PALETTE, HEART_CURVE } = __m["config.js"];
+
+const TAU = Math.PI * 2;
+const GOLDEN = Math.PI * (3 - Math.sqrt(5));
+
+// Point on the heart curve in curve units; y grows downward, the notch is at t = 0.
+function heartXY(t) {
+  const { a, b } = HEART_CURVE;
+  const s = Math.sin(t);
+  return [a * s * s * s, -(b[0] * Math.cos(t) - b[1] * Math.cos(2 * t) - b[2] * Math.cos(3 * t) - b[3] * Math.cos(4 * t))];
+}
+
+function makeRng(seed) {
+  let s = seed >>> 0;
+  const next = () => {
+    s = (s + 0x6D2B79F5) >>> 0;
+    let t = s;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  return {
+    next,
+    range: (a, b) => a + (b - a) * next(),
+    int: (a, b) => a + Math.floor(next() * (b - a + 1)),
+    pick: (arr) => arr[Math.floor(next() * arr.length)],
+    chance: (p) => next() < p,
+    sign: () => (next() < 0.5 ? -1 : 1),
+    fork: () => makeRng(Math.floor(next() * 4294967296)),
+  };
+}
+
+const clamp = (x, a, b) => (x < a ? a : x > b ? b : x);
+const clamp01 = (x) => (x < 0 ? 0 : x > 1 ? 1 : x);
+const lerp = (a, b, t) => a + (b - a) * t;
+const invLerp = (a, b, x) => clamp01((x - a) / (b - a));
+const smooth = (x) => { const t = clamp01(x); return t * t * (3 - 2 * t); };
+const smoothstep = (a, b, x) => smooth((x - a) / (b - a));
+const mod = (x, m) => ((x % m) + m) % m;
+const hyp = Math.hypot;
+
+const easeInOutSine = (x) => -(Math.cos(Math.PI * clamp01(x)) - 1) / 2;
+const easeInQuad = (x) => { const t = clamp01(x); return t * t; };
+const easeInCubic = (x) => { const t = clamp01(x); return t * t * t; };
+const easeOutCubic = (x) => { const t = 1 - clamp01(x); return 1 - t * t * t; };
+const easeInOutCubic = (x) => {
+  const t = clamp01(x);
+  return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+};
+function easeOutBack(x, c1) {
+  const t = clamp01(x);
+  const c3 = c1 + 1;
+  return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+}
+
+// CSS style cubic-bezier(x1, y1, x2, y2) as a function of progress.
+function cubicBezier(x1, y1, x2, y2) {
+  const cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx;
+  const cy = 3 * y1, by = 3 * (y2 - y1) - cy, ay = 1 - cy - by;
+  const sx = (t) => ((ax * t + bx) * t + cx) * t;
+  const sy = (t) => ((ay * t + by) * t + cy) * t;
+  const dx = (t) => (3 * ax * t + 2 * bx) * t + cx;
+  const EPS = 1e-6;
+  return (x) => {
+    if (x <= 0) return 0;
+    if (x >= 1) return 1;
+    let t = x;
+    for (let i = 0; i < 8; i++) {
+      const e = sx(t) - x;
+      if (Math.abs(e) < EPS) return sy(t);
+      const d = dx(t);
+      if (Math.abs(d) < EPS) break;
+      t -= e / d;
+    }
+    let lo = 0, hi = 1;
+    t = x;
+    for (let i = 0; i < 24; i++) {
+      const v = sx(t);
+      if (Math.abs(v - x) < EPS) break;
+      if (v < x) lo = t; else hi = t;
+      t = (lo + hi) / 2;
+    }
+    return sy(t);
+  };
+}
+
+// Progress of a window [start, start + dur] at time t, 0..1.
+const win = (t, start, dur) => (dur <= 0 ? (t >= start ? 1 : 0) : clamp01((t - start) / dur));
+
+// ---- color ----
+const HEX_RE = /^#?([0-9a-f]{6})$/i;
+function hexToRgb(hex) {
+  const m = HEX_RE.exec(hex);
+  const n = m ? parseInt(m[1], 16) : 0;
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+const h2 = (v) => Math.round(clamp(v, 0, 255)).toString(16).padStart(2, '0');
+const rgbToHex = (r, g, b) => '#' + h2(r) + h2(g) + h2(b);
+
+function rgbToHsl(r, g, b) {
+  r /= 255; g /= 255; b /= 255;
+  const max = Math.max(r, g, b), min = Math.min(r, g, b);
+  const l = (max + min) / 2;
+  if (max === min) return [0, 0, l];
+  const d = max - min;
+  const s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+  let h;
+  if (max === r) h = (g - b) / d + (g < b ? 6 : 0);
+  else if (max === g) h = (b - r) / d + 2;
+  else h = (r - g) / d + 4;
+  return [h / 6, s, l];
+}
+function hslToRgb(h, s, l) {
+  if (s === 0) return [l * 255, l * 255, l * 255];
+  const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+  const p = 2 * l - q;
+  const f = (t) => {
+    t = mod(t, 1);
+    if (t < 1 / 6) return p + (q - p) * 6 * t;
+    if (t < 1 / 2) return q;
+    if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6;
+    return p;
+  };
+  return [f(h + 1 / 3) * 255, f(h) * 255, f(h - 1 / 3) * 255];
+}
+
+// Clamp a color to the brief's lightness ceiling.
+function safe(hex) {
+  const [r, g, b] = hexToRgb(hex);
+  const [h, s, l] = rgbToHsl(r, g, b);
+  if (l <= PALETTE.capLightness) return rgbToHex(r, g, b);
+  const [r2, g2, b2] = hslToRgb(h, s, PALETTE.capLightness);
+  return rgbToHex(r2, g2, b2);
+}
+function lightnessOf(r, g, b) { return rgbToHsl(r, g, b)[2]; }
+
+function mix(a, b, t) {
+  const A = hexToRgb(a), B = hexToRgb(b);
+  return safe(rgbToHex(lerp(A[0], B[0], t), lerp(A[1], B[1], t), lerp(A[2], B[2], t)));
+}
+const darker = (hex, t) => mix(hex, '#000000', t);
+function rgba(hex, a) {
+  const [r, g, b] = hexToRgb(safe(hex));
+  return `rgba(${r},${g},${b},${clamp01(a)})`;
+}
+
+return { TAU, GOLDEN, heartXY, makeRng, clamp, clamp01, lerp, invLerp, smooth, smoothstep, mod, hyp, easeInOutSine, easeInQuad, easeInCubic, easeOutCubic, easeInOutCubic, easeOutBack, cubicBezier, win, hexToRgb, rgbToHex, safe, lightnessOf, mix, darker, rgba };
+})();
+__m["clock.js"] = (() => {
+// App clock in seconds. Pauses completely while hidden and resumes exactly
+// where it left off. ?t freezes it.
+const { MOTION } = __m["config.js"];
+
+function makeClock(frozenAt) {
+  return { T: frozenAt === null ? 0 : frozenAt, frozen: frozenAt !== null, paused: false, last: null };
+}
+
+function tick(clock, nowMs) {
+  if (clock.paused || clock.last === null) {
+    clock.last = nowMs;
+    return 0;
+  }
+  const raw = (nowMs - clock.last) / 1000;
+  clock.last = nowMs;
+  if (clock.frozen) return 0;
+  const dt = Math.min(Math.max(raw, 0), MOTION.dtMax);
+  clock.T += dt;
+  return dt;
+}
+
+function pauseClock(clock) { clock.paused = true; }
+function resumeClock(clock) { clock.paused = false; clock.last = null; }
+
+return { makeClock, tick, pauseClock, resumeClock };
+})();
+__m["sprites.js"] = (() => {
+// Offscreen sprites prerendered once and drawn as cached images. Glows are
+// radial gradients baked here, then drawn with additive blending.
+const { SPRITE } = __m["config.js"];
+const { rgba, safe } = __m["util.js"];
+
+const glowCache = new Map();
+
+function makeCanvas(w, h) {
+  const c = document.createElement('canvas');
+  c.width = Math.max(1, Math.ceil(w));
+  c.height = Math.max(1, Math.ceil(h));
+  return c;
+}
+
+function radial(color, px, stops) {
+  const c = makeCanvas(px, px);
+  const g = c.getContext('2d');
+  const r = px / 2;
+  const grad = g.createRadialGradient(r, r, 0, r, r, r);
+  for (const [at, a] of stops) grad.addColorStop(at, rgba(color, a));
+  g.fillStyle = grad;
+  g.fillRect(0, 0, px, px);
+  return c;
+}
+
+function glow(color, px = SPRITE.glowPx) {
+  const key = `g${safe(color)}${px}`;
+  if (!glowCache.has(key)) glowCache.set(key, radial(color, px, SPRITE.glowStops));
+  return glowCache.get(key);
+}
+
+function starSprite(color) {
+  const key = `s${safe(color)}`;
+  if (!glowCache.has(key)) glowCache.set(key, radial(color, SPRITE.smallGlowPx, SPRITE.starStops));
+  return glowCache.get(key);
+}
+
+// A four point star: two thin crossed diamonds fading from a bright middle.
+function sparkleSprite(color) {
+  const key = `p${safe(color)}`;
+  if (glowCache.has(key)) return glowCache.get(key);
+  const px = SPRITE.sparklePx;
+  const c = makeCanvas(px, px);
+  const g = c.getContext('2d');
+  const m = px / 2;
+  const w = px * SPRITE.sparkleW;
+  const grad = g.createRadialGradient(m, m, 0, m, m, m);
+  for (const [at, a] of SPRITE.sparkleStops) grad.addColorStop(at, rgba(color, a));
+  g.fillStyle = grad;
+  g.beginPath();
+  g.moveTo(m, 0); g.lineTo(m + w, m); g.lineTo(m, px); g.lineTo(m - w, m); g.closePath();
+  g.moveTo(0, m); g.lineTo(m, m - w); g.lineTo(px, m); g.lineTo(m, m + w); g.closePath();
+  g.fill();
+  glowCache.set(key, c);
+  return c;
+}
+
+// A horizontal streak, bright at the right end, for shooting stars.
+function streakSprite(color) {
+  const key = `k${safe(color)}`;
+  if (glowCache.has(key)) return glowCache.get(key);
+  const [w, h] = SPRITE.streak;
+  const c = makeCanvas(w, h);
+  const g = c.getContext('2d');
+  const lin = g.createLinearGradient(0, 0, w, 0);
+  lin.addColorStop(0, rgba(color, 0));
+  lin.addColorStop(0.7, rgba(color, 0.35));
+  lin.addColorStop(1, rgba(color, 1));
+  const v = g.createLinearGradient(0, 0, 0, h);
+  g.fillStyle = lin;
+  g.fillRect(0, 0, w, h);
+  g.globalCompositeOperation = 'destination-in';
+  v.addColorStop(0, 'rgba(0,0,0,0)');
+  v.addColorStop(0.5, 'rgba(0,0,0,1)');
+  v.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = v;
+  g.fillRect(0, 0, w, h);
+  glowCache.set(key, c);
+  return c;
+}
+
+// Draw an image centered at (x, y) with rotation and scale, in CSS px.
+function place(ctx, dpr, x, y, rot, sx, sy) {
+  const c = Math.cos(rot), s = Math.sin(rot);
+  ctx.setTransform(dpr * c * sx, dpr * s * sx, -dpr * s * sy, dpr * c * sy, dpr * x, dpr * y);
+}
+
+function resetTransform(ctx, dpr) { ctx.setTransform(dpr, 0, 0, dpr, 0, 0); }
+
+function drawGlow(ctx, sprite, x, y, r, alpha) {
+  if (alpha <= 0.002 || r <= 0) return;
+  ctx.globalAlpha = alpha > 1 ? 1 : alpha;
+  ctx.drawImage(sprite, x - r, y - r, r * 2, r * 2);
+}
+
+// Per object cache for anything that has stopped changing. The draw function
+// renders centered on the origin within radius r (CSS px).
+function makeHeadCache() { return { canvas: null, key: null, pending: null, stable: 0, r: 0 }; }
+
+function cachedImage(cache, key, r, dpr, draw) {
+  if (cache.key === key && cache.canvas) return cache;
+  if (cache.pending !== key) { cache.pending = key; cache.stable = 0; return null; }
+  if (++cache.stable < SPRITE.stableFrames) return null;
+  const rr = r * SPRITE.cachePad;
+  const scale = dpr * SPRITE.cacheScale;
+  const px = Math.ceil(rr * 2 * scale);
+  if (!cache.canvas || cache.canvas.width !== px) cache.canvas = makeCanvas(px, px);
+  const g = cache.canvas.getContext('2d');
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  g.clearRect(0, 0, px, px);
+  g.setTransform(scale, 0, 0, scale, px / 2, px / 2);
+  draw(g);
+  cache.key = key;
+  cache.r = rr;
+  return cache;
+}
+
+function dropCache(cache) { cache.key = null; cache.pending = null; cache.stable = 0; }
+
+return { makeCanvas, glow, starSprite, sparkleSprite, streakSprite, place, resetTransform, drawGlow, makeHeadCache, cachedImage, dropCache };
+})();
+__m["sun-art.js"] = (() => {
+// Everything that is painted once: the sky and the land in three lights
+// (gray dawn, warm day, night), the sunflower heads at six stages of opening
+// in two colors (asleep and awake), Lil Sun's body and rays, the cloud, the
+// rainbow, her nightcap and the words. A frame only places these images.
+const { COLORS, SIZE, TEXT } = __m["sun-config.js"];
+const { makeCanvas } = __m["sprites.js"];
+const { rgba, mix, TAU, GOLDEN } = __m["util.js"];
+
+const STAGES = [0, 0.2, 0.4, 0.6, 0.8, 1];
+
+function ctx2(w, h, dpr) {
+  const c = makeCanvas(w * dpr, h * dpr);
+  const g = c.getContext('2d');
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { c, g };
+}
+
+// ---- the land: one shape, painted in each light ----
+function landShape(L) {
+  const { W, H } = L;
+  const e = (x) => (x - W / 2) / (W / 2);
+  return {
+    far: (x) => H * (0.548 + 0.06 * Math.exp(-((e(x) / 0.32) ** 2))) + Math.sin(x / W * 6.1 + 0.5) * H * 0.012 + Math.sin(x / W * 15) * H * 0.003,
+    hill: (x) => H * (SIZE.hillY + 0.085 * e(x) * e(x)) + Math.sin(x / W * 5.3 + 1) * H * 0.004,
+    ground: (x) => H * SIZE.groundY + Math.sin(x / W * 7.7 + 2) * H * 0.008 + Math.sin(x / W * 19 + 0.4) * H * 0.003,
+    mid: (x) => H * 0.745 + Math.sin(x / W * 11 + 1.3) * H * 0.006 + Math.sin(x / W * 23) * H * 0.003,
+    front: (x) => H * 0.912 + Math.sin(x / W * 13 + 0.7) * H * 0.006 + Math.sin(x / W * 31 + 2) * H * 0.003,
+  };
+}
+
+function fillUnder(g, W, H, f, top, bottom) {
+  const steps = Math.max(24, Math.ceil(W / 8));
+  g.beginPath();
+  g.moveTo(-2, H + 2);
+  for (let i = 0; i <= steps; i++) { const x = (i / steps) * (W + 4) - 2; g.lineTo(x, f(x)); }
+  g.lineTo(W + 2, H + 2);
+  g.closePath();
+  let y0 = H;
+  for (let i = 0; i <= 8; i++) y0 = Math.min(y0, f((i / 8) * W));
+  const grad = g.createLinearGradient(0, y0, 0, H);
+  grad.addColorStop(0, top);
+  grad.addColorStop(1, bottom);
+  g.fillStyle = grad;
+  g.fill();
+}
+
+function paintSky(L, pal, night, rng) {
+  const { W, H } = L;
+  const { c, g } = ctx2(W, H, 0.5);
+  const grad = g.createLinearGradient(0, 0, 0, H * 0.72);
+  grad.addColorStop(0, pal.top);
+  grad.addColorStop(0.55, pal.mid);
+  grad.addColorStop(1, pal.low);
+  g.fillStyle = grad;
+  g.fillRect(0, 0, W, H);
+  // a soft haze where the sky meets the hill
+  const hz = g.createRadialGradient(W / 2, H * 0.7, 0, W / 2, H * 0.7, Math.max(W, H) * 0.6);
+  hz.addColorStop(0, rgba(pal.low, 0.55));
+  hz.addColorStop(1, rgba(pal.low, 0));
+  g.fillStyle = hz;
+  g.fillRect(0, 0, W, H);
+  const img = g.getImageData(0, 0, c.width, c.height);
+  const d = img.data;
+  let sd = 991;
+  for (let i = 0; i < d.length; i += 4) { sd = (Math.imul(sd, 1664525) + 1013904223) >>> 0; const v = ((sd >>> 24) / 255 - 0.5) * 3; d[i] += v; d[i + 1] += v; d[i + 2] += v; }
+  g.putImageData(img, 0, 0);
+  if (night) {
+    const n = Math.round((W * H) / 2600);
+    for (let i = 0; i < n; i++) {
+      const y = rng.range(0, H * 0.62);
+      g.fillStyle = rgba('#F2EEFF', rng.range(0.25, 0.75) * (1 - y / (H * 0.7)));
+      g.beginPath();
+      g.arc(rng.range(0, W), y, rng.next() < 0.9 ? rng.range(0.5, 1.1) : rng.range(1.3, 2), 0, TAU);
+      g.fill();
+    }
+    const mx = W * 0.2, my = H * 0.12, mr = L.U * 0.36;
+    const mh = g.createRadialGradient(mx, my, mr * 0.8, mx, my, mr * 5);
+    mh.addColorStop(0, rgba(COLORS.moon, 0.22));
+    mh.addColorStop(1, rgba(COLORS.moon, 0));
+    g.fillStyle = mh;
+    g.fillRect(mx - mr * 5, my - mr * 5, mr * 10, mr * 10);
+    g.fillStyle = COLORS.moon;
+    g.beginPath();
+    g.arc(mx, my, mr, 0, TAU);
+    g.fill();
+    // a crescent: the night side of the moon
+    g.fillStyle = rgba(pal.top, 0.82);
+    g.beginPath();
+    g.arc(mx + mr * 0.42, my - mr * 0.18, mr * 0.9, 0, TAU);
+    g.fill();
+  }
+  return c;
+}
+
+function paintLand(L, pal, shape, rng) {
+  const { W, H, dpr } = L;
+  const y0 = Math.floor(H * 0.5);
+  const { c, g } = ctx2(W, H - y0, dpr);
+  g.translate(0, -y0);
+  fillUnder(g, W, H, shape.far, mix(pal.hillBack, pal.low, 0.25), pal.hillBack);
+  fillUnder(g, W, H, shape.hill, mix(pal.hill, pal.low, 0.18), pal.hill);
+  fillUnder(g, W, H, shape.ground, pal.ground, mix(pal.ground, '#000000', 0.08));
+  // little tufts of grass on the hill
+  g.strokeStyle = rgba(mix(pal.hill, '#000000', 0.18), 0.5);
+  g.lineCap = 'round';
+  g.lineWidth = Math.max(1, L.U * 0.03);
+  for (let i = 0; i < 70; i++) {
+    const x = rng.range(0, W), y0 = shape.hill(x) + rng.range(0.01, 0.1) * H;
+    if (y0 > shape.ground(x)) continue;
+    const h = L.U * rng.range(0.08, 0.18);
+    g.beginPath();
+    g.moveTo(x - h * 0.3, y0); g.lineTo(x - h * 0.5, y0 - h);
+    g.moveTo(x, y0); g.lineTo(x + h * 0.1, y0 - h * 1.2);
+    g.moveTo(x + h * 0.3, y0); g.lineTo(x + h * 0.6, y0 - h * 0.9);
+    g.stroke();
+  }
+  return { c, y0 };
+}
+
+// A band of ground laid over a row of stems, hiding where they go in.
+function paintLip(L, pal, f, dark, rng, top) {
+  const { W, H, dpr } = L;
+  const y0 = Math.floor(H * top);
+  const { c, g } = ctx2(W, H - y0, dpr);
+  g.translate(0, -y0);
+  const col = mix(pal.ground, '#000000', dark);
+  fillUnder(g, W, H, f, col, mix(col, '#000000', 0.12));
+  g.strokeStyle = col;
+  g.lineCap = 'round';
+  g.lineWidth = Math.max(1.2, L.U * 0.05);
+  for (let x = rng.range(0, 6); x < W; x += L.U * rng.range(0.12, 0.3)) {
+    const y0 = f(x) + 2, h = L.U * rng.range(0.12, 0.3);
+    g.beginPath();
+    g.moveTo(x, y0);
+    g.quadraticCurveTo(x + h * 0.1, y0 - h * 0.6, x + rng.range(-0.3, 0.3) * h, y0 - h);
+    g.stroke();
+  }
+  return { c, y0 };
+}
+
+// ---- sunflowers ----
+function petal(g, len, wid) {
+  g.beginPath();
+  g.moveTo(0, 0);
+  g.bezierCurveTo(wid * 0.95, -len * 0.22, wid * 0.8, -len * 0.86, 0, -len);
+  g.bezierCurveTo(-wid * 0.8, -len * 0.86, -wid * 0.95, -len * 0.22, 0, 0);
+}
+
+// One head at opening o, centered, radius R, in the awake or sleepy colors.
+function paintHead(R, dpr, o, awake) {
+  const S = R * 2.6;
+  const { c, g } = ctx2(S, S, dpr);
+  g.translate(S / 2, S / 2);
+  const P = awake ? COLORS.petal : COLORS.petalSleep;
+  const PD = awake ? COLORS.petalDeep : COLORS.petalSleepDeep;
+  const green = awake ? COLORS.stem : COLORS.stemSleep;
+  const greenD = awake ? COLORS.stemDark : mix(COLORS.stemSleep, '#000000', 0.2);
+  if (o === 0) {
+    // a closed bud, tip up: green sepals wrapped round a peek of petal
+    for (const [a, w] of [[-0.5, 0.16], [0.5, 0.16], [0, 0.18]]) {
+      g.save(); g.rotate(a * 0.7);
+      g.fillStyle = P;
+      petal(g, R * 0.78, R * w);
+      g.fill();
+      g.restore();
+    }
+    const bg = g.createLinearGradient(0, -R * 0.5, 0, R * 0.5);
+    bg.addColorStop(0, green);
+    bg.addColorStop(1, greenD);
+    g.fillStyle = bg;
+    g.beginPath();
+    g.ellipse(0, R * 0.04, R * 0.38, R * 0.48, 0, 0, TAU);
+    g.fill();
+    for (const a of [-0.75, -0.25, 0.25, 0.75]) {
+      g.save(); g.rotate(a); g.translate(0, R * 0.2);
+      g.fillStyle = mix(green, greenD, 0.3);
+      petal(g, R * 0.62, R * 0.17);
+      g.fill();
+      g.restore();
+    }
+    return c;
+  }
+  const len = R * (0.42 + 0.58 * o);
+  // pointed green sepals behind the petals
+  g.fillStyle = greenD;
+  for (let i = 0; i < 12; i++) {
+    g.save(); g.rotate((i / 12) * TAU + 0.13);
+    petal(g, len * 0.86, R * 0.12);
+    g.fill();
+    g.restore();
+  }
+  for (const [ring, k, off, col] of [[0, 1, 0, P], [1, 0.84, 0.5, mix(P, PD, 0.35)]]) {
+    const n = 13;
+    for (let i = 0; i < n; i++) {
+      g.save();
+      g.rotate(((i + off) / n) * TAU + ring * 0.07);
+      const pg = g.createLinearGradient(0, 0, 0, -len * k);
+      pg.addColorStop(0, PD);
+      pg.addColorStop(0.45, col);
+      pg.addColorStop(1, mix(col, '#FFF4D0', ring ? 0.05 : 0.18));
+      g.fillStyle = pg;
+      petal(g, len * k, R * (0.17 + 0.05 * o));
+      g.fill();
+      g.restore();
+    }
+  }
+  return c;
+}
+
+function paintDisc(R, dpr, awake) {
+  const S = R * 2.2;
+  const { c, g } = ctx2(S, S, dpr);
+  g.translate(S / 2, S / 2);
+  const d = awake ? COLORS.disc : mix(COLORS.disc, COLORS.petalSleepDeep, 0.45);
+  const rim = awake ? COLORS.discRim : mix(COLORS.discRim, COLORS.petalSleepDeep, 0.4);
+  const grad = g.createRadialGradient(-R * 0.2, -R * 0.25, R * 0.05, 0, 0, R);
+  grad.addColorStop(0, mix(d, COLORS.seed, 0.6));
+  grad.addColorStop(0.7, d);
+  grad.addColorStop(1, rim);
+  g.fillStyle = grad;
+  g.beginPath();
+  g.arc(0, 0, R, 0, TAU);
+  g.fill();
+  // seeds in the golden spiral, the way real sunflowers grow them
+  for (let i = 1; i < 90; i++) {
+    const rr = R * 0.92 * Math.sqrt(i / 90), a = i * GOLDEN;
+    g.fillStyle = rgba(i % 2 ? COLORS.seed : rim, 0.55);
+    g.beginPath();
+    g.arc(Math.cos(a) * rr, Math.sin(a) * rr, R * 0.045, 0, TAU);
+    g.fill();
+  }
+  return c;
+}
+
+function paintLeaf(len, dpr, awake) {
+  const { c, g } = ctx2(len * 1.1, len * 0.7, dpr);
+  g.translate(len * 0.04, len * 0.35);
+  const lg = g.createLinearGradient(0, -len * 0.3, 0, len * 0.3);
+  lg.addColorStop(0, awake ? COLORS.leaf : COLORS.leafSleep);
+  lg.addColorStop(1, awake ? COLORS.leafDark : mix(COLORS.leafSleep, '#000000', 0.2));
+  g.fillStyle = lg;
+  g.beginPath();
+  g.moveTo(0, 0);
+  g.bezierCurveTo(len * 0.2, -len * 0.34, len * 0.75, -len * 0.3, len, 0);
+  g.bezierCurveTo(len * 0.75, len * 0.26, len * 0.2, len * 0.3, 0, 0);
+  g.fill();
+  g.strokeStyle = rgba(awake ? '#9CD27E' : '#8A9A8C', 0.55);
+  g.lineWidth = Math.max(0.8, len * 0.025);
+  g.beginPath();
+  g.moveTo(len * 0.04, 0);
+  g.quadraticCurveTo(len * 0.5, -len * 0.04, len * 0.94, 0);
+  g.stroke();
+  return c;
+}
+
+function paintFlowers(R, dpr, leafLen) {
+  const heads = { awake: STAGES.map((o) => paintHead(R, dpr, o, true)), sleep: STAGES.map((o) => paintHead(R, dpr, o, false)) };
+  return {
+    R, heads,
+    disc: { awake: paintDisc(R * 0.36, dpr, true), sleep: paintDisc(R * 0.36, dpr, false) },
+    leaf: { awake: paintLeaf(leafLen, dpr, true), sleep: paintLeaf(leafLen, dpr, false) },
+    leafLen,
+  };
+}
+
+// ---- Lil Sun ----
+function paintSun(r, dpr) {
+  const S = r * 2.4;
+  const body = ctx2(S, S, dpr);
+  const g = body.g;
+  g.translate(S / 2, S / 2);
+  const C = COLORS.sun;
+  const grad = g.createRadialGradient(-r * 0.28, -r * 0.32, r * 0.05, 0, 0, r);
+  grad.addColorStop(0, C.center);
+  grad.addColorStop(0.62, C.body);
+  grad.addColorStop(1, C.rim);
+  g.fillStyle = grad;
+  g.beginPath();
+  g.arc(0, 0, r, 0, TAU);
+  g.fill();
+  // a soft light along the top edge, like the sheet's matte shine
+  const sh = g.createRadialGradient(-r * 0.3, -r * 0.45, 0, -r * 0.3, -r * 0.45, r * 0.6);
+  sh.addColorStop(0, rgba('#FFF2C8', 0.5));
+  sh.addColorStop(1, rgba('#FFF2C8', 0));
+  g.fillStyle = sh;
+  g.beginPath();
+  g.arc(0, 0, r, 0, TAU);
+  g.fill();
+  const ray = (col, rim) => {
+    // a gumdrop pointing along +x: narrow where it meets her, round at the end
+    const len = r * 0.7, wid = r * 0.52;
+    const { c, g: q } = ctx2(len * 1.2, wid * 1.2, dpr);
+    q.translate(len * 0.1, wid * 0.6);
+    const rg = q.createLinearGradient(0, 0, len, 0);
+    rg.addColorStop(0, rim);
+    rg.addColorStop(0.55, col);
+    rg.addColorStop(1, mix(col, '#FFF0C0', 0.3));
+    q.fillStyle = rg;
+    q.beginPath();
+    q.moveTo(0, 0);
+    q.bezierCurveTo(len * 0.1, -wid * 0.3, len * 0.45, -wid * 0.52, len * 0.72, -wid * 0.5);
+    q.bezierCurveTo(len * 1.02, -wid * 0.46, len * 1.02, wid * 0.46, len * 0.72, wid * 0.5);
+    q.bezierCurveTo(len * 0.45, wid * 0.52, len * 0.1, wid * 0.3, 0, 0);
+    q.fill();
+    return { c, len, wid };
+  };
+  const cheek = ctx2(r * 0.6, r * 0.6, dpr);
+  const cg = cheek.g.createRadialGradient(r * 0.3, r * 0.3, 0, r * 0.3, r * 0.3, r * 0.3);
+  cg.addColorStop(0, rgba(COLORS.face.cheek, 0.95));
+  cg.addColorStop(0.55, rgba(COLORS.face.cheek, 0.6));
+  cg.addColorStop(1, rgba(COLORS.face.cheek, 0));
+  cheek.g.fillStyle = cg;
+  cheek.g.fillRect(0, 0, r * 0.6, r * 0.6);
+  return { r, S, body: body.c, ray: ray(C.ray, C.rayRim), pink: ray(C.blushRay, mix(C.blushRay, '#E77F95', 0.5)), cheek: cheek.c, cap: paintCap(r, dpr) };
+}
+
+function paintCap(r, dpr) {
+  const S = r * 2.2;
+  const { c, g } = ctx2(S, S, dpr);
+  g.translate(S * 0.4, S * 0.62);
+  const C = COLORS.cap;
+  const cg = g.createLinearGradient(-r, 0, r, -r);
+  cg.addColorStop(0, C.capDark);
+  cg.addColorStop(1, C.cap);
+  g.fillStyle = cg;
+  g.beginPath();
+  g.moveTo(-r * 0.78, 0);
+  g.bezierCurveTo(-r * 0.6, -r * 0.95, r * 0.5, -r * 1.3, r * 1.05, -r * 0.55);
+  g.bezierCurveTo(r * 0.75, -r * 0.6, r * 0.55, -r * 0.4, r * 0.78, 0);
+  g.closePath();
+  g.fill();
+  g.fillStyle = C.pom;
+  g.beginPath();
+  g.ellipse(0, -r * 0.02, r * 0.86, r * 0.16, 0, 0, TAU);
+  g.fill();
+  g.beginPath();
+  g.arc(r * 1.08, -r * 0.5, r * 0.2, 0, TAU);
+  g.fill();
+  return { c, ox: S * 0.4, oy: S * 0.62, S };
+}
+
+// ---- the cloud ----
+const PUFFS = [[-0.3, 0.02, 0.25], [-0.06, -0.14, 0.31], [0.22, -0.06, 0.26], [0.4, 0.08, 0.18], [-0.46, 0.12, 0.15], [0.05, 0.1, 0.27]];
+
+function paintCloud(w, dpr, happy) {
+  const S = w * 1.15;
+  const { c, g } = ctx2(S, S * 0.7, dpr);
+  g.translate(S / 2, S * 0.36);
+  const C = COLORS.cloud;
+  const grad = g.createLinearGradient(0, -w * 0.45, 0, w * 0.25);
+  grad.addColorStop(0, happy ? C.happy : C.top);
+  grad.addColorStop(0.6, happy ? mix(C.happy, C.body, 0.4) : C.body);
+  grad.addColorStop(1, happy ? C.body : C.under);
+  g.fillStyle = grad;
+  g.beginPath();
+  for (const [x, y, rr] of PUFFS) { g.moveTo(x * w + rr * w, y * w); g.arc(x * w, y * w, rr * w, 0, TAU); }
+  g.roundRect ? g.roundRect(-w * 0.5, -w * 0.02, w, w * 0.24, w * 0.12) : g.rect(-w * 0.5, -w * 0.02, w, w * 0.24);
+  g.fill();
+  const hl = g.createRadialGradient(-w * 0.1, -w * 0.3, 0, -w * 0.1, -w * 0.3, w * 0.4);
+  hl.addColorStop(0, rgba('#EEF1FA', happy ? 0.5 : 0.28));
+  hl.addColorStop(1, rgba('#EEF1FA', 0));
+  g.globalCompositeOperation = 'source-atop';
+  g.fillStyle = hl;
+  g.fillRect(-w, -w, w * 2, w * 2);
+  return { c, S, h: S * 0.7, oy: S * 0.36 };
+}
+
+function paintRainbow(R, dpr) {
+  const { c, g } = ctx2(R * 2.1, R * 1.06, dpr);
+  g.translate(R * 1.05, R * 1.05);
+  const bands = COLORS.rainbow;
+  const bw = R * 0.055;
+  g.lineWidth = bw * 1.25;
+  bands.forEach((col, i) => {
+    g.strokeStyle = rgba(col, 0.75);
+    g.beginPath();
+    g.arc(0, 0, R - i * bw, Math.PI, TAU);
+    g.stroke();
+  });
+  // soften the ends into the hill
+  g.globalCompositeOperation = 'destination-out';
+  const f = g.createLinearGradient(0, -R * 0.35, 0, 0);
+  f.addColorStop(0, 'rgba(0,0,0,0)');
+  f.addColorStop(1, 'rgba(0,0,0,1)');
+  g.fillStyle = f;
+  g.fillRect(-R * 1.1, -R * 0.35, R * 2.2, R * 0.36);
+  return { c, R };
+}
+
+// ---- the words ----
+function paintWords(L, text, color) {
+  const px = Math.max(20, Math.round(L.U * TEXT.sizeU));
+  const m = makeCanvas(4, 4).getContext('2d');
+  m.font = `${px}px ${TEXT.script}`;
+  let size = px;
+  const w0 = m.measureText(text).width;
+  if (w0 > L.W * 0.86) size = Math.floor(px * (L.W * 0.86) / w0);
+  m.font = `${size}px ${TEXT.script}`;
+  const w = Math.ceil(m.measureText(text).width) + size;
+  const h = Math.ceil(size * 1.8);
+  const { c, g } = ctx2(w, h, L.dpr);
+  g.font = `${size}px ${TEXT.script}`;
+  g.textBaseline = 'middle';
+  g.textAlign = 'center';
+  g.fillStyle = color;
+  g.fillText(text, w / 2, h * 0.52);
+  return { c, w, h, size };
+}
+
+return { STAGES, landShape, paintSky, paintLand, paintLip, paintFlowers, paintSun, paintCloud, paintRainbow, paintWords };
+})();
+__m["sun-field.js"] = (() => {
+// The sunflowers. Each one is a stem, two leaves and a head. Asleep, the stem
+// hooks over and the bud hangs down, gray. Awake, the stem stands, the head
+// opens gold and turns to follow Lil Sun wherever she goes, the way young
+// sunflowers really follow the sun across the sky.
+const { FIELD, SIZE, COLORS } = __m["sun-config.js"];
+const { STAGES } = __m["sun-art.js"];
+const { lerp, clamp, clamp01, smooth, easeOutBack, mix } = __m["util.js"];
+
+function buildField(L, rng) {
+  // flowers are sized to the height on wide screens, so they never crowd the sky
+  const { W, H } = L;
+  const U = Math.min(L.U, H / 18);
+  const flowers = [];
+  const runtX = W * SIZE.runtX;
+  const row = (cfg, back, mid) => {
+    const gap = U * FIELD.spacingU * (back ? 1 : mid ? 1.3 : 1.12);
+    const n = Math.max(4, Math.floor((W * 0.92) / gap));
+    const x0 = (W - (n - 1) * gap) / 2 + (back ? 0 : mid ? gap * 0.25 : gap * 0.5);
+    for (let i = 0; i < n; i++) {
+      const x = x0 + i * gap + rng.range(-0.18, 0.18) * gap;
+      const R = U * rng.range(cfg.rU[0], cfg.rU[1]), Ls = U * rng.range(cfg.hU[0], cfg.hU[1]);
+      // every head stays on screen, leaning toward her or hanging asleep
+      const m = R * 1.08 + Ls * 0.07;
+      if (x < m || x > W - m) continue;
+      // leave the hilltop clear for her to peek over, and room around the runt
+      if (back && Math.abs(x - W / 2) < U * 1.25) continue;
+      if (!back && !mid && Math.abs(x - runtX) < U * 1.05) continue;
+      if (mid && Math.abs(x - runtX) < U * 0.6) continue;
+      const by = H * cfg.y + rng.range(-0.01, 0.01) * H;
+      flowers.push({
+        x, by, back, mid: !!mid,
+        Ls, R,
+        // asleep, they hang toward the middle, never off the edge
+        side: x < W / 2 ? 1 : -1,
+        phase: rng.range(0, 6.28), hz: rng.range(0.5, 0.8), tilt: rng.range(-0.22, 0.22),
+        b: 0, bv: 0, w: 0, hx: x, hy: by, rot: 0,
+      });
+    }
+  };
+  row(FIELD.backRow, true);
+  row(FIELD.midRow, false, true);
+  row(FIELD.frontRow, false);
+  // waking order: from the middle outward, like warmth spreading
+  const order = flowers.slice().sort((a, b) => Math.abs(a.x - W / 2) - Math.abs(b.x - W / 2) + (a.back ? -0.3 : 0.3) * U);
+  order.forEach((f, i) => { f.order = i; });
+  const runt = {
+    x: runtX, by: H * FIELD.frontRow.y, back: false, runt: true,
+    Ls: U * 2.15, R: U * SIZE.runtU, side: 1, phase: 1.3, hz: 0.7, droop: 1.45, tilt: 0,
+    b: 0, bv: 0, w: 0, hx: runtX, hy: 0, rot: 0, order: flowers.length,
+  };
+  flowers.push(runt);
+  const n = flowers.length - 1;
+  return { flowers, runt, n, maxR: Math.max(...flowers.map((f) => f.R)) };
+}
+
+// Where the stem goes for a lean of theta (0 up, + to the right).
+function stemPts(f, theta, sway) {
+  const L = f.Ls;
+  const s = Math.sin(theta), c = Math.cos(theta);
+  const p1x = f.x + sway * 0.4, p1y = f.by - L * 0.5;
+  const p2x = f.x + sway + s * L * 0.15, p2y = f.by - L * 0.85;
+  const p3x = f.x + sway * 1.3 + s * L * 0.42, p3y = f.by - L * 0.62 - c * L * 0.42;
+  return [f.x, f.by, p1x, p1y, p2x, p2y, p3x, p3y];
+}
+
+function bez(p, t) {
+  const u = 1 - t;
+  const a = u * u * u, b = 3 * u * u * t, c = 3 * u * t * t, d = t * t * t;
+  return [a * p[0] + b * p[2] + c * p[4] + d * p[6], a * p[1] + b * p[3] + c * p[5] + d * p[7]];
+}
+
+// Update every flower's pose for this moment; wakeOf(f) gives its 0..1 wakefulness.
+function poseField(field, T, sun, H, wakeOf, dt) {
+  for (const f of field.flowers) {
+    const w = wakeOf(f);
+    f.w = w;
+    // a tap's bounce: a spring on the head's tilt
+    f.bv += (-140 * f.b - 7 * f.bv) * dt;
+    f.b += f.bv * dt;
+    const up = clamp01(w / 0.6);
+    const open = clamp01((w - 0.4) / 0.6);
+    f.open = open;
+    const dx = sun.x - f.hx, dy = sun.y - f.hy;
+    const lean = clamp(dx / (H * 0.45), -1, 1) * FIELD.lean;
+    const theta = lerp(f.side * (f.droop || FIELD.droop), lean, easeOutBack(up, 1.2)) + Math.sin(T * f.hz + f.phase) * 0.035 * (0.3 + up) + f.b;
+    const sway = Math.sin(T * f.hz * 0.8 + f.phase) * f.Ls * 0.012;
+    f.pts = stemPts(f, theta, sway);
+    const p = f.pts;
+    const tx = p[6] - p[4], ty = p[7] - p[5];
+    const tang = Math.atan2(tx, -ty);
+    const reach = f.R * (0.15 + 0.2 * open);
+    f.hx = p[6] + Math.sin(tang) * reach;
+    f.hy = p[7] - Math.cos(tang) * reach;
+    const d = Math.hypot(dx, dy) || 1;
+    f.nx = dx / d; f.ny = dy / d;
+    f.face = smooth((w - 0.5) / 0.5);
+    f.rot = tang * (1 - open * 0.8) + f.nx * 0.14 * f.face + f.b * 0.6 + (f.tilt || 0) * open;
+  }
+}
+
+function drawLeaf(ctx, dpr, art, x, y, ang, len, flip, c) {
+  const k = len / art.leafLen;
+  const lw = art.leafLen * 1.1 * k, lh = art.leafLen * 0.7 * k;
+  const ca = Math.cos(ang), sa = Math.sin(ang), fl = flip ? -1 : 1;
+  ctx.setTransform(dpr * ca, dpr * sa, -dpr * sa * fl, dpr * ca * fl, dpr * x, dpr * y);
+  if (c < 1) { ctx.globalAlpha = 1; ctx.drawImage(art.leaf.sleep, -art.leafLen * 0.04 * k, -lh / 2, lw, lh); }
+  if (c > 0) { ctx.globalAlpha = c; ctx.drawImage(art.leaf.awake, -art.leafLen * 0.04 * k, -lh / 2, lw, lh); }
+  ctx.globalAlpha = 1;
+}
+
+function drawHead(ctx, dpr, art, f) {
+  const c = smooth(f.w);
+  const o = f.open;
+  const sc = f.R / art.R;
+  const sx = (1 - 0.32 * Math.abs(f.nx) * f.face) * sc;
+  const sy = (1 - 0.3 * Math.max(0, -f.ny) * f.face) * sc;
+  const ca = Math.cos(f.rot), sa = Math.sin(f.rot);
+  ctx.setTransform(dpr * ca * sx, dpr * sa * sx, -dpr * sa * sy, dpr * ca * sy, dpr * f.hx, dpr * f.hy);
+  const S = art.R * 2.6;
+  const at = o * (STAGES.length - 1);
+  const i0 = Math.floor(at), i1 = Math.min(STAGES.length - 1, i0 + 1), fr = at - i0;
+  const put = (set, a) => {
+    if (a <= 0.004) return;
+    if (fr < 0.02 || i0 === i1) { ctx.globalAlpha = a; ctx.drawImage(set[i0], -S / 2, -S / 2, S, S); return; }
+    ctx.globalAlpha = a; ctx.drawImage(set[i0], -S / 2, -S / 2, S, S);
+    ctx.globalAlpha = a * fr; ctx.drawImage(set[i1], -S / 2, -S / 2, S, S);
+  };
+  if (c < 0.996) put(art.heads.sleep, 1);
+  put(art.heads.awake, c);
+  if (o > 0.15) {
+    // the dark middle, slid toward her so the head reads as turned
+    const dk = (0.45 + 0.55 * o);
+    const DS = art.R * 0.36 * 2.2 * dk;
+    const ox = (f.nx * 0.2 * f.face) * art.R, oy = (f.ny * 0.17 * f.face) * art.R;
+    const a = smooth((o - 0.15) / 0.3);
+    if (c < 0.996) { ctx.globalAlpha = a; ctx.drawImage(art.disc.sleep, ox - DS / 2, oy - DS / 2, DS, DS); }
+    ctx.globalAlpha = a * c;
+    ctx.drawImage(art.disc.awake, ox - DS / 2, oy - DS / 2, DS, DS);
+  }
+  ctx.globalAlpha = 1;
+}
+
+function drawFlower(ctx, dpr, art, f) {
+  const c = smooth(f.w);
+  const p = f.pts;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.strokeStyle = mix(COLORS.stemSleep, COLORS.stem, c);
+  ctx.lineCap = 'round';
+  ctx.lineWidth = Math.max(2, f.R * 0.17);
+  ctx.beginPath();
+  ctx.moveTo(p[0], p[1]);
+  ctx.bezierCurveTo(p[2], p[3], p[4], p[5], p[6], p[7]);
+  ctx.stroke();
+  const up = clamp01(f.w / 0.6);
+  for (const [t, sd] of [[0.3, -f.side || -1], [0.5, f.side || 1]]) {
+    const [lx, ly] = bez(p, t);
+    const ang = sd > 0 ? lerp(0.7, -0.45, up) : lerp(Math.PI - 0.7, Math.PI + 0.45, up);
+    drawLeaf(ctx, dpr, art, lx, ly, ang, f.R * 1.15, sd < 0, c);
+  }
+  drawHead(ctx, dpr, art, f);
+}
+
+function headBox(f) {
+  const r = f.R * (0.55 + 0.5 * f.open);
+  return { x0: f.hx - r, y0: f.hy - r, x1: f.hx + r, y1: f.hy + r, back: f.back, runt: !!f.runt };
+}
+
+function hitFlower(field, x, y) {
+  let best = null, bd = Infinity;
+  for (const f of field.flowers) {
+    const d = Math.hypot(x - f.hx, y - f.hy);
+    if (d < f.R * 1.15 && d < bd) { bd = d; best = f; }
+  }
+  return best;
+}
+
+function bounce(f, dir) { f.bv += (dir || (Math.random() < 0.5 ? -1 : 1)) * 3.2; }
+
+return { buildField, poseField, drawFlower, headBox, hitFlower, bounce };
+})();
+__m["sun-char.js"] = (() => {
+// Lil Sun herself: a round body, eight gumdrop rays that act like arms, two dot
+// eyes and pink cheeks. Everything is drawn in her own coordinates, so squash,
+// stretch and tilt bend the whole of her at once. Poses blend ray by ray.
+const { COLORS } = __m["sun-config.js"];
+const { glow } = __m["sprites.js"];
+const { lerp, clamp01, TAU } = __m["util.js"];
+
+const N = 8;
+const BASE = Array.from({ length: N }, (_, i) => -Math.PI / 2 + (i * TAU) / N);
+const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+
+function ray(da = 0, len = 1, dist = 1) { return { da, len, dist, f: 0, fx: 0, fy: 0, frot: 0 }; }
+
+// Two rays crossed in front of her tummy (pout) or tucked shyly (blush).
+function crossed(rays, y, tilt, len) {
+  for (const [i, s] of [[3, 1], [5, -1]]) {
+    Object.assign(rays[i], { f: 1, fx: s * 0.2, fy: y, frot: s > 0 ? Math.PI - tilt : tilt, len });
+  }
+  return rays;
+}
+
+function pose(name, k = {}) {
+  switch (name) {
+    case 'stretch':
+      return BASE.map((a) => { const u = wrap(a + Math.PI / 2); return ray(-u * 0.32, 1.28 - Math.abs(u) * 0.12, 1.06); });
+    case 'droop':
+      return BASE.map((a) => ray(0.32 * Math.sin(Math.PI / 2 - a), 0.82, 0.96));
+    case 'proud':
+      return BASE.map((a) => ray(0, 1.22, 1.08));
+    case 'pout':
+      return crossed(BASE.map((a) => ray(0, 0.92, 1)), 0.56, 0.42, 0.95);
+    case 'tuck':
+      return BASE.map((a) => ray(0.18 * Math.sin(Math.PI / 2 - a), 0.78, 0.95));
+    case 'boop': {
+      const rays = BASE.map(() => ray(0, 0.95, 1));
+      const i = 2;
+      rays[i].da = wrap((k.at || 0) - BASE[i]);
+      rays[i].len = k.reach || 1.9;
+      rays[i].dist = 1.05;
+      return rays;
+    }
+    case 'windup': {
+      const rays = BASE.map(() => ray(0, 0.92, 0.98));
+      rays[2].da = wrap((k.at || 0) - BASE[2]) * 0.5 - 0.3;
+      rays[2].len = 0.7;
+      return rays;
+    }
+    case 'wave': {
+      const rays = BASE.map(() => ray(0, 1, 1));
+      rays[1].da = Math.sin((k.t || 0) * 9) * 0.45 - 0.15;
+      rays[1].len = 1.3;
+      return rays;
+    }
+    case 'curious': {
+      const rays = BASE.map(() => ray(0, 1, 1));
+      rays[1].da = -0.25; rays[1].len = 1.25;
+      return rays;
+    }
+    default:
+      return BASE.map(() => ray());
+  }
+}
+
+function blendPose(A, B, t) {
+  if (t <= 0) return A;
+  if (t >= 1) return B;
+  return A.map((a, i) => {
+    const b = B[i];
+    return { da: lerp(a.da, b.da, t), len: lerp(a.len, b.len, t), dist: lerp(a.dist, b.dist, t), f: lerp(a.f, b.f, t), fx: lerp(a.fx, b.fx, t), fy: lerp(a.fy, b.fy, t), frot: lerp(a.frot, b.frot, t) };
+  });
+}
+
+function drawRay(ctx, art, R, i, r, wig, pink) {
+  const a = BASE[i] + R.da + Math.sin(wig * 2.1 + i * 1.3) * 0.05;
+  const len = R.len * (1 + Math.sin(wig * 2.7 + i) * 0.035);
+  const d = r * 0.8 * R.dist;
+  // where an ordinary ray sits, and where a crossed one sits
+  const nx = Math.cos(a) * d, ny = Math.sin(a) * d;
+  const fx = R.fx * r, fy = R.fy * r;
+  const x = lerp(nx, fx, R.f), y = lerp(ny, fy, R.f);
+  const rot = lerp(a, R.frot, R.f);
+  const sp = art.ray;
+  const sc = (r / art.r) * len;
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(rot);
+  const dw = sp.len * 1.2 * sc, dh = sp.wid * 1.2 * (r / art.r) * (0.92 + 0.08 * len);
+  if (pink < 1) { ctx.globalAlpha = 1; ctx.drawImage(sp.c, -sp.len * 0.1 * sc, -dh / 2, dw, dh); }
+  if (pink > 0) { ctx.globalAlpha = pink; ctx.drawImage(art.pink.c, -sp.len * 0.1 * sc, -dh / 2, dw, dh); ctx.globalAlpha = 1; }
+  ctx.restore();
+}
+
+function eye(ctx, kind, x, y, er, blink, side) {
+  const C = COLORS.face;
+  ctx.fillStyle = C.eye;
+  ctx.strokeStyle = C.eye;
+  ctx.lineCap = 'round';
+  ctx.lineWidth = er * 0.75;
+  if (kind === 'happy') {
+    // ^ ^ : eyes shut in a smile
+    ctx.beginPath();
+    ctx.arc(x, y + er * 0.6, er * 1.15, Math.PI * 1.15, Math.PI * 1.85);
+    ctx.stroke();
+  } else if (kind === 'sleep') {
+    ctx.beginPath();
+    ctx.arc(x, y - er * 0.5, er * 1.15, Math.PI * 0.15, Math.PI * 0.85);
+    ctx.stroke();
+  } else {
+    const open = 1 - blink;
+    if (open < 0.2) {
+      ctx.beginPath();
+      ctx.moveTo(x - er, y); ctx.lineTo(x + er, y);
+      ctx.stroke();
+    } else {
+      ctx.beginPath();
+      ctx.ellipse(x, y, er, er * (kind === 'wide' ? 1.25 : 1.1) * open, 0, 0, TAU);
+      ctx.fill();
+      // a tiny glint keeps her eyes alive
+      ctx.fillStyle = 'rgba(255,240,220,0.85)';
+      ctx.beginPath();
+      ctx.arc(x - er * 0.32, y - er * 0.38 * open, er * 0.3, 0, TAU);
+      ctx.fill();
+      ctx.fillStyle = C.eye;
+      if (kind === 'pout') {
+        // a cross little lid, slanting down toward the middle
+        ctx.lineWidth = er * 0.6;
+        ctx.beginPath();
+        ctx.moveTo(x - side * er * 1.3, y - er * 1.7);
+        ctx.lineTo(x + side * er * 1.1, y - er * 1.05);
+        ctx.stroke();
+      }
+    }
+  }
+}
+
+// s: { x, y, r, sx, sy, rot, rays, wig, eye, blink, lx, ly, mouth, cheek, pink, cap, glow, warm }
+function drawSun(ctx, dpr, art, s, haloOnly) {
+  const r = s.r;
+  // the warm light around her, additive
+  if (s.glow > 0) {
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.globalCompositeOperation = 'lighter';
+    const halo = glow(COLORS.sun.halo);
+    const gr = r * (3.2 + s.glowSize * 2.2);
+    ctx.globalAlpha = clamp01(s.glow);
+    ctx.drawImage(halo, s.x - gr, s.y - gr, gr * 2, gr * 2);
+    ctx.globalAlpha = clamp01(s.glow * 0.6);
+    ctx.drawImage(halo, s.x - r * 1.7, s.y - r * 1.7, r * 3.4, r * 3.4);
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = 'source-over';
+  }
+  if (haloOnly) return;
+  ctx.setTransform(dpr, 0, 0, dpr, dpr * s.x, dpr * s.y);
+  ctx.rotate(s.rot || 0);
+  ctx.scale(s.sx || 1, s.sy || 1);
+  const rays = s.rays;
+  for (let i = 0; i < N; i++) if (rays[i].f < 0.5) drawRay(ctx, art, rays[i], i, r, s.wig, s.pink);
+  const S = art.S * (r / art.r);
+  ctx.drawImage(art.body, -S / 2, -S / 2, S, S);
+  // the face, looking where she looks
+  const lx = (s.lx || 0) * r * 0.13, ly = (s.ly || 0) * r * 0.1;
+  const er = r * 0.095;
+  const ex = r * 0.3, ey = -r * 0.04;
+  const ch = r * 0.3 * (1 + (s.cheek || 0) * 0.35);
+  ctx.globalAlpha = 0.75 + (s.cheek || 0) * 0.25;
+  for (const sd of [-1, 1]) ctx.drawImage(art.cheek, sd * r * 0.47 - ch + lx * 0.5, r * 0.2 - ch * 0.75 + ly * 0.5, ch * 2, ch * 1.5);
+  ctx.globalAlpha = 1;
+  eye(ctx, s.eye, -ex + lx, ey + ly, er, s.blink || 0, -1);
+  eye(ctx, s.eye, ex + lx, ey + ly, er, s.blink || 0, 1);
+  if (s.mouth === 'smile') {
+    ctx.strokeStyle = COLORS.face.mouth;
+    ctx.lineWidth = er * 0.6;
+    ctx.beginPath();
+    ctx.arc(lx, r * 0.12 + ly, r * 0.1, Math.PI * 0.2, Math.PI * 0.8);
+    ctx.stroke();
+  } else if (s.mouth === 'o') {
+    const o = s.mouthOpen === undefined ? 1 : s.mouthOpen;
+    ctx.fillStyle = COLORS.face.mouth;
+    ctx.beginPath();
+    ctx.ellipse(lx, r * 0.24 + ly, r * 0.1, r * 0.13 * o + r * 0.02, 0, 0, TAU);
+    ctx.fill();
+    ctx.fillStyle = COLORS.face.tongue;
+    ctx.beginPath();
+    ctx.ellipse(lx, r * 0.29 + ly + r * 0.04 * (1 - o), r * 0.065, r * 0.05 * o, 0, 0, TAU);
+    ctx.fill();
+  } else if (s.mouth === 'giggle') {
+    ctx.fillStyle = COLORS.face.mouth;
+    ctx.beginPath();
+    ctx.arc(lx, r * 0.15 + ly, r * 0.11, 0, Math.PI);
+    ctx.fill();
+  }
+  for (let i = 0; i < N; i++) if (rays[i].f >= 0.5) drawRay(ctx, art, rays[i], i, r, s.wig, s.pink);
+  if (s.cap > 0) {
+    const cp = art.cap, k = (r / art.r) * s.cap;
+    ctx.save();
+    ctx.translate(-r * 0.05, -r * 0.62);
+    ctx.rotate(-0.22);
+    ctx.scale(k, k);
+    ctx.drawImage(cp.c, -cp.ox, -cp.oy, cp.S, cp.S);
+    ctx.restore();
+  }
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+
+// A friendly default: neutral, eyes open, looking at us.
+function sunState(r) {
+  return { x: 0, y: 0, r, sx: 1, sy: 1, rot: 0, rays: pose('neutral'), wig: 0, eye: 'dot', blink: 0, lx: 0, ly: 0, mouth: null, cheek: 0, pink: 0, cap: 0, glow: 0.35, glowSize: 0 };
+}
+
+return { pose, blendPose, drawSun, sunState };
+})();
+__m["sun-story.js"] = (() => {
+// The story as a pure function of the clock: where Lil Sun is, what her face
+// and rays are doing, where the cloud is, how warm the world has become and
+// how awake each flower is. A frozen frame is always the same frame.
+const { STORY } = __m["sun-config.js"];
+const { pose, blendPose } = __m["sun-char.js"];
+const { clamp01, lerp, smooth, easeInOutSine, easeOutCubic, easeInQuad, easeOutBack } = __m["util.js"];
+
+const k = (T, a, d) => clamp01((T - a) / d);
+const bump = (T, at, w) => Math.exp(-((T - at) * (T - at)) / (2 * w * w));
+// a squash that springs back: 0 at rest, positive squashed
+const springBack = (T, at, amp) => (T < at ? 0 : amp * Math.exp(-(T - at) * 6) * Math.cos((T - at) * 16));
+
+function storyAt(T, G) {
+  const S = STORY;
+  const r = G.r;
+  const hill = G.hillTop, cx = G.cx;
+  const sky = G.sky;
+  const out = {
+    x: cx, y: hill + r * 1.8, r, sx: 1, sy: 1, rot: 0,
+    rays: pose('neutral'), wig: T, eye: 'dot', blink: 0, lx: 0, ly: 0, mouth: null, cheek: 0, pink: 0, cap: 0,
+    glow: 0.25, glowSize: 0, behindHill: true,
+  };
+  let A = 'neutral', B = 'neutral', bt = 0, kb = {};
+
+  // ---- the peek ----
+  const pk = easeOutCubic(k(T, S.peek[0], S.peek[1]));
+  out.y = lerp(hill + r * 1.8, hill - r * 0.28, pk) + Math.sin(T * 2.4) * r * 0.03 * pk;
+  out.blink = Math.max(bump(T, S.blink[0], 0.06), bump(T, S.blink[1], 0.06)) * 1.2;
+  if (T >= S.lookL - 0.2 && T < S.hop) {
+    const l = smooth((T - S.lookL) / 0.25) - smooth((T - S.lookR) / 0.3) * 2 + smooth((T - S.lookFront) / 0.25);
+    out.lx = l; out.rot = -l * 0.08;
+    if (T > S.lookR - 0.1) { A = 'neutral'; B = 'curious'; bt = smooth((T - S.lookR) / 0.3) * (1 - smooth((T - S.lookFront) / 0.3)); }
+  }
+  // ---- the hop: squash, up, down, land ----
+  const sit = hill - r * 0.98;
+  if (T >= S.hop) {
+    out.behindHill = T < S.hop + 0.4;
+    const ant = k(T, S.hop, 0.25);
+    if (T < S.hop + 0.25) {
+      out.y = hill - r * 0.28 + ant * r * 0.12;
+      out.sy = 1 - 0.2 * smooth(ant); out.sx = 1 / Math.sqrt(out.sy);
+      out.eye = 'happy';
+    } else if (T < S.hopTop) {
+      const u = easeOutCubic(k(T, S.hop + 0.25, S.hopTop - S.hop - 0.25));
+      out.y = lerp(hill - r * 0.16, hill - r * 3.0, u);
+      out.sy = lerp(1.24, 1.02, u); out.sx = 1 / Math.sqrt(out.sy);
+      A = 'neutral'; B = 'stretch'; bt = 1 - u * 0.6;
+      out.eye = 'wide';
+    } else if (T < S.hopLand) {
+      const u = easeInQuad(k(T, S.hopTop, S.hopLand - S.hopTop));
+      out.y = lerp(hill - r * 3.0, sit, u);
+      out.sy = lerp(1, 1.12, u); out.sx = 1 / Math.sqrt(out.sy);
+      out.eye = 'wide';
+    } else {
+      out.y = sit;
+      const q = springBack(T, S.hopLand, 0.22);
+      out.sy = 1 - q; out.sx = 1 / Math.sqrt(out.sy);
+      out.y = sit + q * r * 0.6;
+    }
+  }
+  // ---- the yawn ----
+  if (T >= S.yawn[0] && T < S.rise[0] + 0.3) {
+    const u = k(T, S.yawn[0], S.yawn[1]);
+    const inY = smooth(u / 0.25) * (1 - smooth((u - 0.75) / 0.25));
+    A = 'neutral'; B = 'stretch'; bt = inY;
+    out.sy *= 1 + inY * 0.08; out.sx /= Math.sqrt(1 + inY * 0.08);
+    out.eye = inY > 0.15 ? 'happy' : 'dot';
+    out.mouth = inY > 0.15 ? 'o' : null;
+    out.mouthOpen = inY;
+    out.rot = Math.sin(u * Math.PI * 2) * 0.05 * inY;
+    out.blink = Math.max(out.blink, bump(T, S.yawn[0] + S.yawn[1] + 0.25, 0.07) * 1.2);
+  }
+  // ---- up into the sky ----
+  if (T >= S.rise[0]) {
+    const u = easeInOutSine(k(T, S.rise[0], S.rise[1]));
+    out.x = lerp(cx, sky.x, u) + Math.sin(u * Math.PI) * r * 0.6;
+    out.y = lerp(sit, sky.y, u) + Math.sin(T * 1.6) * r * 0.05 * u;
+    out.ly = -0.6 * Math.sin(u * Math.PI);
+    if (u > 0.98) out.blink = Math.max(out.blink, bump(T, S.rise[0] + S.rise[1] + 0.4, 0.06) * 1.2);
+  }
+  // ---- the grumpy cloud ----
+  const cloud = { x: G.W + G.cloudW, y: sky.y + r * 0.1, sx: 1, sy: 1, happy: 0, eye: 'dot', mouth: 'frown', lx: -1, rain: 0, on: false };
+  if (T >= S.cloudIn[0]) {
+    cloud.on = true;
+    const u = easeOutCubic(k(T, S.cloudIn[0], S.cloudIn[1]));
+    cloud.x = lerp(G.W + G.cloudW * 0.7, sky.x + r * 0.15, u);
+    cloud.y = sky.y + r * 0.1 + Math.sin(T * 1.3) * r * 0.05;
+    // she sees it coming
+    if (T < S.peekOut) { out.lx = smooth((T - S.cloudIn[0] - 0.3) / 0.4); out.eye = T > S.cloudIn[0] + 1.2 ? 'wide' : 'dot'; }
+  }
+  if (T >= S.peekOut && T < S.shine[0] + S.shine[1]) {
+    const u = easeOutCubic(k(T, S.peekOut, 0.6));
+    const back = easeInOutSine(k(T, S.shine[0], S.shine[1]));
+    out.x = lerp(sky.x, sky.x - G.cloudW * 0.5 - r * 0.45, u * (1 - back));
+    out.y = sky.y + r * 0.25 * u * (1 - back) + Math.sin(T * 1.6) * r * 0.05;
+    out.rot = -0.2 * u * (1 - back);
+    out.lx = 1 * (1 - back);
+  }
+  // pout: crossed rays, cross little lids, a huff
+  if (T >= S.pout[0] && T < S.boop - 0.4) {
+    const u = smooth(k(T, S.pout[0], 0.35));
+    A = 'neutral'; B = 'pout'; bt = u;
+    out.eye = 'pout';
+    out.cheek = 0.5 * u;
+    const h = springBack(T, S.pout[0] + 0.5, 0.12);
+    out.sy = 1 - h; out.sx = 1 / Math.sqrt(out.sy);
+    out.y -= Math.max(0, h) * r * 0.5;
+  }
+  // the boop
+  const at = Math.atan2(cloud.y - out.y, cloud.x - out.x);
+  if (T >= S.boop - 0.4 && T < S.boop + 0.7) {
+    const wind = smooth(k(T, S.boop - 0.4, 0.3));
+    const hit = smooth(k(T, S.boop - 0.06, 0.08));
+    const back = smooth(k(T, S.boop + 0.15, 0.45));
+    if (hit < 1 || back === 0) { A = 'pout'; B = 'windup'; bt = wind; kb = { at }; }
+    if (hit > 0) { A = 'windup'; B = 'boop'; bt = hit * (1 - back); kb = { at, reach: 1.95 }; }
+    out.eye = hit > 0 ? 'wide' : 'pout';
+    out.rot += -0.12 * wind * (1 - hit) + 0.1 * hit * (1 - back);
+    out.x += -r * 0.15 * wind * (1 - hit) + r * 0.12 * hit * (1 - back);
+  }
+  if (T >= S.boop) {
+    const q = springBack(T, S.boop, 0.16);
+    cloud.sx = 1 - q * 0.7; cloud.sy = 1 + q;
+  }
+  // the cloud giggles, rains a little, and floats off friends
+  if (T >= S.giggle[0]) {
+    const g = k(T, S.giggle[0], S.giggle[1]);
+    cloud.happy = smooth(g * 2);
+    cloud.eye = T < S.giggle[0] + S.giggle[1] + 0.8 ? 'happy' : 'dot';
+    cloud.mouth = T < S.giggle[0] + S.giggle[1] ? 'giggle' : 'smile';
+    cloud.lx = lerp(-1, 0, smooth(g));
+    const wob = (1 - g) * 0.06;
+    cloud.sx *= 1 + Math.sin(T * 34) * wob; cloud.sy *= 1 - Math.sin(T * 34) * wob;
+    if (T < S.boop + 1.6) { out.eye = T > S.giggle[0] + 0.25 ? 'happy' : 'wide'; out.mouth = T > S.giggle[0] + 0.25 ? 'giggle' : null; out.cheek = 0.4; }
+  }
+  if (T >= S.rain[0]) cloud.rain = smooth(k(T, S.rain[0], 0.4)) * (1 - smooth(k(T, S.rain[0] + S.rain[1] - 0.5, 0.5)));
+  if (T >= S.cloudOut[0]) {
+    const u = easeInOutSine(k(T, S.cloudOut[0], S.cloudOut[1]));
+    cloud.x = lerp(sky.x + r * 0.15, -G.cloudW * 0.8, u);
+    cloud.y = sky.y + r * 0.1 - u * r * 1.6;
+    if (u >= 1) cloud.on = false;
+  }
+  const rainbow = smooth(k(T, S.rainbow[0], S.rainbow[1])) * 0.42;
+  // ---- she shines ----
+  let warm = 0.22 * smooth(k(T, S.rise[0], S.rise[1])) * (1 - 0.65 * smooth(k(T, S.cloudIn[0] + 0.8, 1.2)));
+  if (T >= S.shine[0]) {
+    const u = k(T, S.shine[0], S.shine[1]);
+    warm = lerp(warm, 1, smooth(k(T, S.shine[0], 4.4)));
+    if (T < S.notice) {
+      A = 'neutral'; B = 'proud'; bt = smooth(u / 0.4);
+      out.eye = u < 0.7 ? 'happy' : 'dot'; out.mouth = u < 0.7 ? 'smile' : null;
+      out.glowSize = smooth(u) * 0.5;
+      const s = springBack(T, S.shine[0] + 0.1, -0.1);
+      out.sy *= 1 - s; out.sx *= 1 / Math.sqrt(1 - s);
+      // after that she watches the flowers wake around her
+      if (u >= 0.7) {
+        const wf = G.wakingAt ? G.wakingAt(T) : null;
+        if (wf) { out.lx = clamp01(Math.abs(wf.hx - out.x) / (G.W * 0.3)) * Math.sign(wf.hx - out.x); out.ly = 0.8; }
+      }
+    }
+  }
+  out.glow = 0.24 + warm * 0.1;
+  // ---- one is still asleep ----
+  const runt = G.runtUp;
+  const above = { x: runt.x + r * 0.35, y: runt.y - G.runtR * 0.8 - r * 1.35 };
+  if (T >= S.notice && T < S.up[0] + S.up[1]) {
+    const lookAt = (px, py) => { const d = Math.hypot(px - out.x, py - out.y) || 1; out.lx = (px - out.x) / d; out.ly = (py - out.y) / d; };
+    out.glowSize = 0.5;
+    const dn = easeInOutSine(k(T, S.down[0], S.down[1]));
+    const upk = easeInOutSine(k(T, S.up[0], S.up[1]));
+    const pos = upk > 0 ? upk : 0;
+    out.x = lerp(lerp(sky.x, above.x, dn), sky.x, pos);
+    out.y = lerp(lerp(sky.y, above.y, dn), sky.y, pos) + Math.sin(T * 1.7) * r * 0.05;
+    lookAt(runt.x, runt.y + G.runtR * 1.5);
+    A = 'neutral'; B = 'curious'; bt = smooth(k(T, S.notice, 0.4)) * (1 - smooth(k(T, S.down[0], 0.6)));
+    out.rot = 0.12 * smooth(k(T, S.notice, 0.4)) * (1 - dn);
+    if (T < S.notice + 0.3) out.blink = bump(T, S.notice + 0.15, 0.06) * 1.2;
+    // two warm heartbeats of light
+    if (T >= S.glow[0] && T < S.hold) {
+      const beat = S.glow[0];
+      const pulse = bump(T, beat + 0.2, 0.09) + 0.75 * bump(T, beat + 0.55, 0.09) + bump(T, beat + 1.3, 0.09) + 0.75 * bump(T, beat + 1.65, 0.09);
+      out.eye = 'happy'; out.cheek = 0.7; out.mouth = null;
+      out.glow += pulse * 0.26 + 0.08;
+      out.glowSize = 0.5 + pulse * 0.8 + smooth(k(T, S.glow[0], 0.6)) * 0.4;
+      out.sx *= 1 + pulse * 0.07; out.sy *= 1 + pulse * 0.07;
+      A = 'neutral'; B = 'proud'; bt = 0.4 + pulse * 0.6;
+    }
+    if (T >= S.hold && T < S.up[0]) { out.eye = 'dot'; out.mouth = 'smile'; out.cheek = 0.6; out.wig = T * 2; out.glowSize = 0.6; }
+    if (T >= S.up[0]) { out.mouth = 'smile'; out.ly = -0.5 * (1 - upk); out.lx = 0; out.cheek = 0.4; }
+  }
+  // ---- everyone is looking at her ----
+  if (T >= S.blush[0] - 0.4) {
+    const t = T - S.blush[0];
+    out.x = sky.x; out.y = sky.y + Math.sin(T * 1.6) * r * 0.05;
+    out.glowSize = 0.6;
+    if (t < 0.75) {
+      out.lx = t < 0.0 ? 0 : t < 0.35 ? -1 : 1; out.ly = 0.7; out.eye = 'wide';
+      out.blink = bump(T, S.blush[0] - 0.25, 0.06) * 1.2;
+    } else {
+      const u = smooth((t - 0.75) / 0.5);
+      out.eye = 'happy'; out.mouth = 'smile';
+      out.cheek = u; out.pink = u * 0.9;
+      A = 'neutral'; B = 'tuck'; bt = u;
+      out.rot = Math.sin(t * 2.2) * 0.06 * u;
+      const s = springBack(T, S.blush[0] + 0.8, 0.12);
+      out.sy *= 1 - s; out.sx *= 1 / Math.sqrt(1 - s);
+    }
+  }
+  out.rays = blendPose(pose(A, kb), pose(B, kb), bt);
+  if (T > S.peek[0] + S.peek[1] + 1 && out.eye === 'dot') {
+    // the odd blink, so she never looks painted
+    const ph = (T * 0.31 + 0.2) % 1;
+    out.blink = Math.max(out.blink, ph > 0.97 ? Math.sin((ph - 0.97) / 0.03 * Math.PI) * 1.2 : 0);
+  }
+  out.warm = warm;
+  return { sun: out, cloud, rainbow, warm };
+}
+
+// How awake a flower is at time T in the story.
+function storyWake(f, T, field) {
+  const S = STORY;
+  if (f.runt) {
+    const lift = k(T, S.runtLift[0], S.runtLift[1]);
+    const tremble = lift > 0 && lift < 1 ? Math.sin(T * 40) * 0.03 * (1 - lift) : 0;
+    const open = easeOutBack(k(T, S.runtOpen[0], S.runtOpen[1]), 1.5);
+    return clamp01(0.55 * smooth(lift) + tremble + 0.45 * open);
+  }
+  const stagger = Math.min(S.wake[1], 4.2 / Math.max(1, field.n));
+  const at = S.wake[0] + f.order * stagger;
+  return easeOutBack(k(T, at, S.wake[2]), 0.9) > 1 ? 1 : Math.max(0, easeOutBack(k(T, at, S.wake[2]), 0.9));
+}
+
+function wakeStartOf(f, field) {
+  const stagger = Math.min(STORY.wake[1], 4.2 / Math.max(1, field.n));
+  return STORY.wake[0] + f.order * stagger;
+}
+
+return { storyAt, storyWake, wakeStartOf };
+})();
+__m["sun-scene.js"] = (() => {
+// The world around her: sky and land blended between gray dawn, warm day and
+// night; the rainbow; the cloud with its little face; rain; sparkles; the
+// sleepy z's; and the words. All of it places images painted once.
+const { COLORS, SIZE, LIVE } = __m["sun-config.js"];
+const { paintSky, paintLand, paintLip, paintCloud, paintRainbow, paintWords, landShape } = __m["sun-art.js"];
+const { sparkleSprite } = __m["sprites.js"];
+const { makeRng, rgba, clamp01, smooth, TAU } = __m["util.js"];
+
+function buildWorld(L, seed, name) {
+  const shape = landShape(L);
+  const world = { shape, light: {}, L, seed };
+  const paint = (k) => {
+    const pal = COLORS[k];
+    const rng = makeRng(seed ^ 0x51);
+    world.light[k] = {
+      sky: paintSky(L, pal, k === 'night', makeRng(seed ^ 0x77)),
+      land: paintLand(L, pal, shape, rng),
+      mid: paintLip(L, pal, shape.mid, 0.04, makeRng(seed ^ 0x3a), 0.71),
+      front: paintLip(L, pal, shape.front, 0.12, makeRng(seed ^ 0x3b), 0.88),
+    };
+  };
+  world.ensure = (k) => { if (!world.light[k]) paint(k); return world.light[k]; };
+  world.ensure('dawn');
+  world.ensure('day');
+  const cw = L.U * SIZE.cloudU * 2;
+  world.cloud = { w: cw, gray: paintCloud(cw, L.dpr, false), happy: paintCloud(cw, L.dpr, true) };
+  const rbR = Math.min(Math.max(L.W * 0.46, L.H * 0.24), L.H * 0.42);
+  world.rainbow = { ...paintRainbow(rbR, L.dpr), cx: L.W * 0.2, cy: shape.far(L.W * 0.2) + L.H * 0.05 };
+  const text = name ? `hi ${name} :)` : 'hi :)';
+  world.words = { day: paintWords(L, text, COLORS.words), night: paintWords(L, text, COLORS.wordsNight), text };
+  return world;
+}
+
+// Draw one layer of the world in a blend of lights: w is warmth, n is night.
+function layer(ctx, dpr, world, which, w, n) {
+  const L = world.L;
+  const put = (k, a) => {
+    if (a <= 0.003) return;
+    const lt = world.ensure(k);
+    const img = lt[which];
+    ctx.globalAlpha = a;
+    if (which === 'sky') ctx.drawImage(img, 0, 0, L.W, L.H);
+    else ctx.drawImage(img.c, 0, img.y0, L.W, L.H - img.y0);
+  };
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  if (n < 1) {
+    if (w < 1) put('dawn', 1);
+    put('day', w < 1 ? w : 1);
+  }
+  if (n > 0) put('night', n);
+  ctx.globalAlpha = 1;
+}
+
+const drawSky = (ctx, dpr, world, w, n) => layer(ctx, dpr, world, 'sky', w, n);
+const drawLand = (ctx, dpr, world, w, n) => layer(ctx, dpr, world, 'land', w, n);
+const drawMid = (ctx, dpr, world, w, n) => layer(ctx, dpr, world, 'mid', w, n);
+const drawFront = (ctx, dpr, world, w, n) => layer(ctx, dpr, world, 'front', w, n);
+
+function drawRainbow(ctx, dpr, world, a) {
+  if (a <= 0.003) return;
+  const rb = world.rainbow;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.globalAlpha = a;
+  ctx.drawImage(rb.c, rb.cx - rb.R * 1.05, rb.cy - rb.R * 1.05, rb.R * 2.1, rb.R * 1.06);
+  ctx.globalAlpha = 1;
+}
+
+function cloudFace(ctx, c, w) {
+  const C = COLORS.face;
+  const er = w * 0.028;
+  const lx = (c.lx || 0) * w * 0.03;
+  ctx.fillStyle = '#4A4A66';
+  ctx.strokeStyle = '#4A4A66';
+  ctx.lineCap = 'round';
+  ctx.lineWidth = er * 0.8;
+  for (const sd of [-1, 1]) {
+    const x = sd * w * 0.11 + lx, y = w * 0.04;
+    ctx.beginPath();
+    if (c.eye === 'happy') { ctx.arc(x, y + er * 0.6, er * 1.2, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke(); }
+    else { ctx.arc(x, y, er, 0, TAU); ctx.fill(); }
+  }
+  // grumpy brows until it giggles
+  if (c.happy < 0.5) {
+    ctx.globalAlpha = 1 - c.happy * 2;
+    for (const sd of [-1, 1]) {
+      ctx.beginPath();
+      ctx.moveTo(sd * w * 0.16 + lx, -w * 0.005);
+      ctx.lineTo(sd * w * 0.07 + lx, w * 0.012);
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+  }
+  const my = w * 0.105;
+  ctx.beginPath();
+  if (c.mouth === 'frown') { ctx.arc(lx, my + w * 0.03, w * 0.035, Math.PI * 1.2, Math.PI * 1.8); ctx.stroke(); }
+  else if (c.mouth === 'giggle') { ctx.arc(lx, my - w * 0.008, w * 0.035, 0, Math.PI); ctx.fill(); }
+  else { ctx.arc(lx, my - w * 0.015, w * 0.03, Math.PI * 0.2, Math.PI * 0.8); ctx.stroke(); }
+  if (c.happy > 0) {
+    ctx.globalAlpha = c.happy * 0.55;
+    ctx.fillStyle = C.cheek;
+    for (const sd of [-1, 1]) { ctx.beginPath(); ctx.ellipse(sd * w * 0.19 + lx, w * 0.085, w * 0.035, w * 0.022, 0, 0, TAU); ctx.fill(); }
+    ctx.globalAlpha = 1;
+  }
+}
+
+function drawCloud(ctx, dpr, world, c, T) {
+  if (!c.on) return;
+  const cl = world.cloud, w = cl.w;
+  ctx.setTransform(dpr * c.sx, 0, 0, dpr * c.sy, dpr * c.x, dpr * c.y);
+  const img = cl.gray;
+  ctx.drawImage(img.c, -img.S / 2, -img.oy, img.S, img.h);
+  if (c.happy > 0) { ctx.globalAlpha = c.happy; ctx.drawImage(cl.happy.c, -img.S / 2, -img.oy, img.S, img.h); ctx.globalAlpha = 1; }
+  cloudFace(ctx, c, w);
+  if (c.rain > 0) {
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.strokeStyle = COLORS.cloud.drop;
+    ctx.lineWidth = Math.max(1.5, w * 0.018);
+    ctx.lineCap = 'round';
+    const fall = Math.max(world.L.U * 2.6, world.shape.hill(c.x) - c.y);
+    for (let i = 0; i < 38; i++) {
+      const fx = ((i * 0.6180339) % 1) - 0.5;
+      const ph = (T * 1.1 + i * 0.37) % 1;
+      const x = c.x + fx * w * 0.8, y = c.y + w * 0.2 + ph * fall;
+      ctx.globalAlpha = c.rain * (1 - ph * 0.6) * 0.9;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(x - w * 0.01, y + w * 0.09);
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+  }
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+
+function cloudBox(world, c) {
+  const w = world.cloud.w;
+  return { x0: c.x - w * 0.55, y0: c.y - w * 0.46, x1: c.x + w * 0.55, y1: c.y + w * 0.24 };
+}
+
+// ---- sparkles ----
+function makeSparkles() { return []; }
+function addSparkles(list, x, y, n, U, T, rng) {
+  for (let i = 0; i < n; i++) {
+    if (list.length >= LIVE.sparkles) list.shift();
+    const a = rng.range(0, TAU), sp = rng.range(0.3, 1.1) * U;
+    list.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - U * 0.4, t0: T + rng.range(0, 0.15), life: rng.range(0.9, 1.5), s: U * rng.range(0.16, 0.3), rot: rng.range(0, 3) });
+  }
+}
+function drawSparkles(ctx, dpr, list, T) {
+  if (!list.length) return;
+  const sp = sparkleSprite(COLORS.sparkle);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.globalCompositeOperation = 'lighter';
+  for (let i = list.length - 1; i >= 0; i--) {
+    const p = list[i];
+    const u = (T - p.t0) / p.life;
+    if (u > 1 || u < -0.5) { if (u > 1 || u < -0.5) list.splice(i, 1); continue; }
+    if (u < 0) continue;
+    const x = p.x + p.vx * u, y = p.y + p.vy * u + u * u * p.s * 2;
+    const s = p.s * (u < 0.2 ? u / 0.2 : 1 - (u - 0.2) * 0.6);
+    ctx.globalAlpha = clamp01((1 - u) * 1.2) * 0.9;
+    ctx.drawImage(sp, x - s, y - s, s * 2, s * 2);
+  }
+  ctx.globalAlpha = 1;
+  ctx.globalCompositeOperation = 'source-over';
+}
+
+// ---- z z z ----
+function drawZs(ctx, dpr, s, T, a, font) {
+  if (a <= 0.01) return;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.fillStyle = COLORS.cap.pom;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  for (let i = 0; i < 3; i++) {
+    const u = (T * 0.32 + i / 3) % 1;
+    const px = s.r * (0.45 + u * 0.4);
+    ctx.font = `${Math.round(px)}px ${font}`;
+    ctx.globalAlpha = a * smooth(u / 0.2) * (1 - smooth((u - 0.6) / 0.4)) * 0.8;
+    ctx.fillText('z', s.x + s.r * (1.1 + u * 0.9) + Math.sin(u * 6 + i) * s.r * 0.15, s.y - s.r * (0.9 + u * 1.6));
+  }
+  ctx.globalAlpha = 1;
+}
+
+function drawWords(ctx, dpr, world, x, y, reveal, n, alpha) {
+  if (reveal <= 0 || alpha <= 0) return;
+  const W = world.words;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const d = W.day;
+  const cut = d.w * smooth(reveal);
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(x - d.w / 2, y - d.h / 2, cut, d.h);
+  ctx.clip();
+  if (n < 1) { ctx.globalAlpha = alpha * (1 - n); ctx.drawImage(d.c, x - d.w / 2, y - d.h / 2, d.w, d.h); }
+  if (n > 0) { ctx.globalAlpha = alpha * n; ctx.drawImage(W.night.c, x - d.w / 2, y - d.h / 2, d.w, d.h); }
+  ctx.restore();
+  ctx.globalAlpha = 1;
+}
+
+function veil(ctx, dpr, L, color, a, y0) {
+  if (a <= 0.003) return;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  if (y0) {
+    // fade in over a band, never a hard edge
+    const g = ctx.createLinearGradient(0, y0 - L.H * 0.1, 0, y0 + L.H * 0.06);
+    g.addColorStop(0, rgba(color, 0));
+    g.addColorStop(1, rgba(color, a));
+    ctx.fillStyle = g;
+    ctx.fillRect(0, y0 - L.H * 0.1, L.W, L.H - y0 + L.H * 0.1);
+    return;
+  }
+  ctx.fillStyle = rgba(color, a);
+  ctx.fillRect(0, y0 || 0, L.W, L.H - (y0 || 0));
+}
+
+
+return { buildWorld, drawSky, drawLand, drawMid, drawFront, drawRainbow, drawCloud, cloudBox, makeSparkles, addSparkles, drawSparkles, drawZs, drawWords, veil };
+})();
+__m["config-music.js"] = (() => {
+// The music: a lullaby at 72 bpm in 3/4, C major, synthesized in the page.
+// Notes are MIDI numbers. Bar positions and lengths are in beats; cue times
+// are seconds from the cue's start. Gains are peak voice gains; none exceeds
+// the 0.12 ceiling.
+
+const MUSIC = {
+  bpm: 72, beatsPerBar: 3, lookahead: 0.25, latency: 0.04, sync: 0.08, smooth: 0.05, cueBars: 4, seedMix: 0x5a5a, barCache: 8,
+  master: 0.85, fadeIn: 3, fadeOut: 1.2, closeFade: 6, dry: 1, wet: 0.34, highpass: 90,
+  comp: { threshold: -20, knee: 12, ratio: 5, attack: 0.006, release: 0.28 },
+  voiceMax: 0.12,
+  // bars of the show: the full intro cue, the heart finale bars, then the lullaby
+  introBars: 8, finaleBars: 3, wakeBars: 2,
+};
+
+const REVERB = {
+  seconds: 2.8, tau: 0.62, pre: 0.018, bright: 0.55, dark: 0.08, norm: 0.3, seed: [3, 7],
+  early: [[11, 0.35], [19, 0.28], [29, 0.22], [41, 0.17], [53, 0.12], [67, 0.08]],
+};
+
+const VOICES = {
+  piano: {
+    // harmonic amplitudes for the felt piano's wave, from the fundamental up
+    wave: [1, 0.55, 0.3, 0.17, 0.1, 0.06, 0.035, 0.02],
+    gain: 0.11, detune: [-3, 3], attack: 0.006, sustain: 0.38, fastTau: 0.09, fastHold: 0.12,
+    tau: [1.5, 0.55], tauRange: [36, 96], release: 0.14,
+    cut: [4, 9], cutMax: 7000, cutEnd: 2.2, cutFloor: 380, cutTau: 0.35, q: 0.5,
+    hammer: 0.22, hammerMul: 3, hammerQ: 1.1, hammerTau: 0.012, hammerLen: 0.05, send: 0.8,
+  },
+  box: {
+    gain: 0.075, attack: 0.002, detuneCents: 5, send: 1,
+    parts: [[1, 1, 1.9], [2, 0.12, 0.5], [5.4, 0.22, 0.09]],   // [ratio, gain, decay seconds]
+  },
+  harp: {
+    wave: [1, 0.42, 0.22, 0.13, 0.08, 0.05, 0.03, 0.02, 0.012, 0.008],
+    gain: 0.06, attack: 0.003, tau: 0.55, cut: 8, cutEnd: 2, cutTau: 0.12, send: 0.9,
+  },
+  celesta: {
+    gain: 0.07, attack: 0.002, send: 1,
+    parts: [[1, 1, 1.6], [4, 0.16, 0.25], [2, 0.1, 0.7]],
+  },
+  strings: {
+    gain: 0.012, detune: 7, cut: 1300, q: 0.4, attack: 1.4, release: 1.6, vibHz: 4.6, vibCents: 5, send: 1.2,
+  },
+};
+
+// Chord voicings: [bass, then three tones above it for the rocking accompaniment].
+const CHORDS = {
+  C: [48, 55, 60, 64], GB: [47, 55, 62, 67], Am: [45, 52, 60, 64], EmG: [43, 52, 59, 64],
+  F: [41, 53, 57, 60], CE: [52, 55, 60, 67], Dm7: [50, 57, 60, 65], G: [43, 55, 59, 62],
+  CG: [43, 52, 55, 60], G7: [43, 53, 59, 62], Fmaj7: [53, 57, 60, 64], Em7: [52, 55, 59, 62],
+  Gsus: [43, 55, 60, 62], Am7: [45, 55, 60, 64],
+};
+
+// Pentatonic tones of each chord's color, for harp runs and tap-along notes.
+const SCALE = [0, 2, 4, 7, 9];
+
+// The rocking accompaniment: six eighths per bar, as [beat, voicing index, beats, velocity].
+const ROCK = [[0, 0, 3, 0.62], [0.5, 1, 1.5, 0.36], [1, 2, 1.5, 0.4], [1.5, 3, 1.5, 0.42], [2, 2, 1, 0.37], [2.5, 1, 1, 0.34]];
+
+// The lullaby, 32 bars: A, A', B, A''. Each bar is [chord, melody], melody as
+// [beat, note, beats, velocity]. The last eighth of a bar may carry the pickup
+// into the next. Built on a short-long "heartbeat" figure.
+const A1 = [
+  ['C', [[0, 76, 1.5, 0.8], [1.5, 74, 0.5, 0.6], [2, 72, 1, 0.7]]],
+  ['GB', [[0, 74, 2, 0.74], [2.5, 67, 0.5, 0.55]]],
+  ['Am', [[0, 72, 1.5, 0.78], [1.5, 71, 0.5, 0.58], [2, 69, 1, 0.68]]],
+  ['EmG', [[0, 71, 2, 0.7], [2, 67, 1, 0.55]]],
+  ['F', [[0, 69, 0.5, 0.6], [0.5, 72, 0.5, 0.66], [1, 77, 2, 0.86]]],
+  ['CE', [[0, 76, 1.5, 0.78], [1.5, 74, 0.5, 0.6], [2, 72, 1, 0.7]]],
+  ['Dm7', [[0, 74, 1.5, 0.74], [1.5, 76, 0.5, 0.62], [2, 77, 1, 0.76]]],
+  ['G', [[0, 74, 2.5, 0.72], [2.5, 67, 0.5, 0.55]]],
+];
+const A2 = A1.slice(0, 4).concat([
+  ['F', [[0, 69, 0.5, 0.6], [0.5, 72, 0.5, 0.66], [1, 77, 1.5, 0.86], [2.5, 76, 0.5, 0.6]]],
+  ['CG', [[0, 76, 1, 0.72], [1, 74, 1, 0.64], [2, 72, 1, 0.66]]],
+  ['G7', [[0, 77, 1.5, 0.76], [1.5, 76, 0.5, 0.6], [2, 74, 1, 0.66]]],
+]);
+const B = [
+  ['Fmaj7', [[0, 84, 1.5, 0.8], [1.5, 83, 0.5, 0.62], [2, 81, 1, 0.72]]],
+  ['G', [[0, 83, 2, 0.74], [2.5, 74, 0.5, 0.55]]],
+  ['Em7', [[0, 83, 1.5, 0.78], [1.5, 81, 0.5, 0.6], [2, 79, 1, 0.68]]],
+  ['Am', [[0, 81, 2, 0.72], [2.5, 72, 0.5, 0.55]]],
+  ['Dm7', [[0, 81, 1.5, 0.78], [1.5, 79, 0.5, 0.6], [2, 77, 1, 0.68]]],
+  ['Em7', [[0, 79, 1.5, 0.74], [1.5, 76, 0.5, 0.58], [2, 74, 1, 0.64]]],
+  ['Fmaj7', [[0, 72, 1, 0.62], [1, 76, 1, 0.68], [2, 81, 1, 0.74]]],
+  ['Gsus', [[0, 79, 2, 0.7], [2.5, 67, 0.5, 0.55]]],
+];
+const LULLABY = [
+  ...A1,
+  ...A2, ['C', [[0, 72, 2, 0.72], [2.5, 76, 0.5, 0.58]]],
+  ...B,
+  ...A2, ['C', [[0, 72, 2, 0.7], [2.5, 67, 0.5, 0.52]]],
+];
+
+// How each pass through the lullaby is arranged, cycling: melody voice (or none),
+// accompaniment level, strings, and whether the music box doubles or echoes.
+const PASS = { stringsVel: 0.8, boxVel: 0.8, boxPan: 0.2, echoBeats: 1, phrase: 8, harpAt: 1.5, harpBeats: 1.25, harpBase: 72, harpVel: 0.2 };
+const PASSES = [
+  { ...PASS, melody: 'piano', rock: 1, strings: 'B', box: 'double-last', boxVel: 0.45 },
+  { ...PASS, melody: 'box', rock: 0.85, strings: 'B', box: 'none' },
+  { ...PASS, melody: 'none', rock: 0.8, strings: 'none', box: 'echo', boxVel: 0.55 },
+  { ...PASS, melody: 'piano', rock: 0.95, strings: 'all', box: 'harp-ends', stringsVel: 0.6 },
+];
+
+// Where the B section and the last A sit in the 32 bars.
+const FORM = { bSection: [16, 24], lastSection: 24 };
+
+// The intro, scored to the beat sheet. [seconds, voice, notes, seconds long, velocity, pan]
+const INTRO = {
+  chords: ['C', 'C', 'Fmaj7', 'Am7', 'Gsus', 'C', 'GB', 'Am'],      // one per bar of the intro
+  events: [
+    [0.833, 'box', [88], 1.5, 0.4, 0],
+    [1.25, 'harp', [86], 1, 0.34, -0.1], [1.667, 'harp', [84], 1, 0.32, 0], [2.083, 'harp', [81], 1, 0.3, 0.1],
+    [2.5, 'piano', [48, 55, 64], 4, 0.6, 0], [2.5, 'strings', [60, 64, 67], 7.3, 0.7, 0],
+    [2.917, 'harp', [67], 1, 0.3, -0.4], [3.333, 'harp', [72], 1, 0.32, -0.2], [3.75, 'harp', [76], 1, 0.34, 0],
+    [4.167, 'harp', [79], 1, 0.36, 0.2], [4.583, 'harp', [84], 1, 0.38, 0.4],
+    [5, 'piano', [53, 60, 69], 2.5, 0.42, 0], [7.5, 'piano', [45, 52, 60], 2.5, 0.42, 0],
+    [10, 'piano', [43, 60, 62], 2, 0.4, 0], [10, 'strings', [55, 60, 62, 67], 2, 1.2, 0],
+    [12.083, 'piano', [67], 0.5, 0.52, 0],
+    [12.5, 'strings', [60, 64, 67], 7.5, 0.6, 0],
+    [12.917, 'box', [91], 1, 0.26, 0.3], [13.333, 'box', [96], 1, 0.24, -0.3],
+    [14.167, 'harp', [60, 64, 67, 72], 2, 0.34, 0],
+  ],
+  // theme bars 1 to 3 as the fantasy flower opens, bars 6 to 8 of the show, piano doubled by music box
+  themeFrom: 5, themeBars: 3, themeBoxUp: 12, themeBox: 0.55,
+  shimmer: { from: 10, to: 11.9, step: 0.2083, notes: [86, 91], vel: [0.1, 0.3] },
+  climb: { from: 10, dur: 1.4, notes: [67, 69, 71, 74, 76, 79, 81, 83, 86], vel: 0.26 },
+  exhale: { from: 15, dur: 1.6, notes: [96, 93, 91, 88, 86, 84, 81, 79, 76, 74, 72], vel: 0.28, pan: [-0.7, 0.7] },
+  rosePhrase: [76, 79, 81, 84, 86], roseVel: 0.66,
+  favPhrase: [88, 86, 84, 81, 79, 76, 74, 72, 69, 67, 64], favVel: 0.34,
+  wildNotes: [84, 86, 88, 91, 93, 96], wildVel: 0.16, wildEvery: 2,
+  blossomNotes: [77, 79, 81, 84, 86, 89, 91, 93], blossomVel: 0.18, blossomEvery: 3,
+  rockFrom: 5, rockVel: 0.6,
+};
+
+// The two bars before the lullaby on a return visit.
+const WAKE_CUE = {
+  chords: ['C', 'GB'],
+  events: [[0, 'strings', [60, 64, 67], 5, 0.5, 0]],
+  chime: { times: [0.2, 0.6, 1.0, 1.5, 2.0, 2.4], notes: [79, 84, 86, 88, 91, 96], vel: 0.2 },
+  newFlower: { at: 3.4, notes: [91, 96, 100], step: 0.1, vel: 0.26 },
+  rockFrom: 1, rockVel: 0.5,
+};
+
+// The heart's own cue, seconds from release. Heartbeats sit on the global beat grid.
+const HEART_CUE = {
+  shimmer: { notes: [79, 84, 88, 91, 96, 100], step: 0.1, vel: [0.14, 0.34] },
+  bloom: { notes: [72, 76, 79, 84], roll: 0.04, vel: 0.55, strings: 5.2, stringsBase: 72, stringsVel: 0.9 },
+  fly: { from: 0.6, dur: 1.2, notes: [72, 74, 76, 79, 81, 84, 86, 88, 91, 93, 96], vel: 0.24, pan: [-0.5, 0.5] },
+  lub: [48, 60], dub: [55, 67], lubVel: 0.58, dubVel: 0.38, dubAt: 0.28,
+  motif: { notes: [[0, 79, 0.5], [0.5, 88, 1.5], [2, 86, 0.5], [2.5, 84, 1]], vel: 0.42 },
+  fade: { from: 5.3, step: 0.3, notes: [96, 93, 91, 88, 86, 84], vel: [0.36, 0.12], chord: [48, 55, 64], chordAt: 6.1, chordVel: 0.36 },
+  finaleChords: ['F', 'CE', 'G'], finaleRock: 0.55,
+};
+
+// Tap-along: which voice and register answers each touch.
+const TAPS = {
+  rose: { voice: 'piano', octave: 72, vel: 0.5 }, flower: { voice: 'box', octave: 84, vel: 0.34 },
+  fantasy: { voice: 'box', octave: 84, step: 0.09, vel: 0.34 },
+  gold: { notes: [[0, 79, 0.2], [0.16, 88, 0.9], [0.5, 96, 0.6]], vel: 0.42 },
+  shake: { octave: 91, n: 3, step: 0.07, vel: 0.24 }, plant: { voice: 'piano', octave: 60, vel: 0.34 },
+  star: { n: 7, top: 96, dur: 0.6, vel: 0.22 },
+};
+
+// Asleep, then the sleep timer's goodbye.
+const SLEEP_MUSIC = { rock: 0.62, close: { chord: [48, 55, 64, 72], roll: 0.06, vel: 0.4, box: [88, 91, 96], step: 0.45, boxVel: 0.22 } };
+
+return { MUSIC, REVERB, VOICES, CHORDS, SCALE, ROCK, LULLABY, PASSES, FORM, INTRO, WAKE_CUE, HEART_CUE, TAPS, SLEEP_MUSIC };
+})();
+__m["synth.js"] = (() => {
+// The instruments, all synthesized: a felt piano, a music box, a soft harp,
+// a celesta and warm strings, through a generated room reverb and a gentle
+// limiter. Every voice schedules itself at an exact audio time and cleans up.
+const { MUSIC, REVERB, VOICES } = __m["config-music.js"];
+const { clamp, lerp } = __m["util.js"];
+
+const mtof = (m) => 440 * Math.pow(2, (m - 69) / 12);
+
+function periodic(ctx, amps) {
+  const real = new Float32Array(amps.length + 1);
+  const imag = new Float32Array(amps.length + 1);
+  amps.forEach((a, i) => { imag[i + 1] = a; });
+  return ctx.createPeriodicWave(real, imag);
+}
+
+// A small room: decaying noise that darkens as it fades, after a few early reflections.
+function roomImpulse(ctx) {
+  const R = REVERB;
+  const rate = ctx.sampleRate;
+  const len = Math.floor(rate * R.seconds);
+  const buf = ctx.createBuffer(2, len, rate);
+  for (let c = 0; c < 2; c++) {
+    const d = buf.getChannelData(c);
+    let s = R.seed[c];
+    let lp = 0;
+    let peak = 0;
+    for (let i = 0; i < len; i++) {
+      s = (Math.imul(s, 1664525) + 1013904223) >>> 0;
+      const n = s / 2147483648 - 1;
+      const t = i / rate;
+      lp += lerp(R.bright, R.dark, t / R.seconds) * (n - lp);
+      d[i] = t < R.pre ? 0 : lp * Math.exp(-t / R.tau);
+      peak = Math.max(peak, Math.abs(d[i]));
+    }
+    for (const [ms, g] of R.early) d[Math.floor((ms / 1000) * rate)] += g * peak;
+    for (let i = 0; i < len; i++) d[i] *= R.norm / peak;
+  }
+  return buf;
+}
+
+// Pass a context to render offline; by default a live one is made.
+function makeSynth(given) {
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!given && !AC) return null;
+  const ctx = given || new AC();
+  const master = ctx.createGain();
+  master.gain.value = 0;
+  const hp = ctx.createBiquadFilter();
+  hp.type = 'highpass';
+  hp.frequency.value = MUSIC.highpass;
+  const comp = ctx.createDynamicsCompressor();
+  const C = MUSIC.comp;
+  comp.threshold.value = C.threshold;
+  comp.knee.value = C.knee;
+  comp.ratio.value = C.ratio;
+  comp.attack.value = C.attack;
+  comp.release.value = C.release;
+  master.connect(hp);
+  hp.connect(comp);
+  comp.connect(ctx.destination);
+  const dry = ctx.createGain();
+  dry.gain.value = MUSIC.dry;
+  dry.connect(master);
+  const send = ctx.createGain();
+  const verb = ctx.createConvolver();
+  verb.buffer = roomImpulse(ctx);
+  const wet = ctx.createGain();
+  wet.gain.value = MUSIC.wet;
+  send.connect(verb);
+  verb.connect(wet);
+  wet.connect(master);
+  const noise = ctx.createBuffer(1, Math.floor(ctx.sampleRate * VOICES.piano.hammerLen), ctx.sampleRate);
+  const nd = noise.getChannelData(0);
+  let ns = 1;
+  for (let i = 0; i < nd.length; i++) { ns = (Math.imul(ns, 1664525) + 1013904223) >>> 0; nd[i] = ns / 2147483648 - 1; }
+  const waves = { piano: periodic(ctx, VOICES.piano.wave), harp: periodic(ctx, VOICES.harp.wave) };
+  const syn = { ctx, master, dry, send, noise, waves, count: 0 };
+
+  // A voice's output: its own gain, a pan, then dry and reverb.
+  syn.out = (pan, sendAmt) => {
+    const g = ctx.createGain();
+    let node = g;
+    if (ctx.createStereoPanner && pan) {
+      const p = ctx.createStereoPanner();
+      p.pan.value = clamp(pan, -1, 1);
+      g.connect(p);
+      node = p;
+    }
+    node.connect(dry);
+    const s = ctx.createGain();
+    s.gain.value = sendAmt;
+    node.connect(s);
+    s.connect(send);
+    return g;
+  };
+  return syn;
+}
+
+const peakOf = (v, gain) => Math.min(gain * clamp(v, 0, 1), MUSIC.voiceMax);
+
+// Felt piano: two gently detuned strings, a lowpass that closes as the note
+// fades (the felt), a quick drop after the strike, a soft hammer.
+function piano(syn, t, midi, vel, dur, pan) {
+  const P = VOICES.piano;
+  const { ctx } = syn;
+  const f = mtof(midi);
+  const peak = peakOf(vel, P.gain);
+  const out = syn.out(pan, P.send);
+  const lp = ctx.createBiquadFilter();
+  lp.type = 'lowpass';
+  lp.Q.value = P.q;
+  lp.frequency.setValueAtTime(Math.min(P.cutMax, f * lerp(P.cut[0], P.cut[1], vel)), t);
+  lp.frequency.setTargetAtTime(Math.max(P.cutFloor, f * P.cutEnd), t + P.attack, P.cutTau);
+  const env = ctx.createGain();
+  const tau = lerp(P.tau[0], P.tau[1], clamp((midi - P.tauRange[0]) / (P.tauRange[1] - P.tauRange[0]), 0, 1));
+  const slowAt = t + P.attack + P.fastHold;
+  const end = t + Math.max(dur, P.attack + P.fastHold);
+  env.gain.setValueAtTime(0, t);
+  env.gain.linearRampToValueAtTime(peak, t + P.attack);
+  env.gain.setTargetAtTime(peak * P.sustain, t + P.attack, P.fastTau);
+  env.gain.setTargetAtTime(0, slowAt, tau);
+  env.gain.setTargetAtTime(0, end, P.release);
+  lp.connect(env);
+  env.connect(out);
+  const stop = end + P.release * 8;
+  for (const det of P.detune) {
+    const o = ctx.createOscillator();
+    o.setPeriodicWave(syn.waves.piano);
+    o.frequency.value = f;
+    o.detune.value = det;
+    o.connect(lp);
+    o.start(t);
+    o.stop(stop);
+  }
+  const n = ctx.createBufferSource();
+  n.buffer = syn.noise;
+  const bp = ctx.createBiquadFilter();
+  bp.type = 'bandpass';
+  bp.frequency.value = Math.min(P.cutMax, f * P.hammerMul);
+  bp.Q.value = P.hammerQ;
+  const ng = ctx.createGain();
+  ng.gain.setValueAtTime(peak * P.hammer, t);
+  ng.gain.setTargetAtTime(0, t, P.hammerTau);
+  n.connect(bp);
+  bp.connect(ng);
+  ng.connect(out);
+  n.start(t);
+  syn.count++;
+}
+
+// Sine partials with their own decays: the music box and the celesta.
+function bell(syn, spec, t, midi, vel, pan, cents) {
+  const { ctx } = syn;
+  const f = mtof(midi) * Math.pow(2, (cents || 0) / 1200);
+  const peak = Math.min(spec.gain * clamp(vel, 0, 1), MUSIC.voiceMax);
+  const out = syn.out(pan, spec.send);
+  const sum = spec.parts.reduce((a, p) => a + p[1], 0);
+  for (const [ratio, g, decay] of spec.parts) {
+    const o = ctx.createOscillator();
+    o.frequency.value = f * ratio;
+    const e = ctx.createGain();
+    e.gain.setValueAtTime(0, t);
+    e.gain.linearRampToValueAtTime((peak * g) / sum, t + spec.attack);
+    e.gain.setTargetAtTime(0, t + spec.attack, decay / 3);
+    o.connect(e);
+    e.connect(out);
+    o.start(t);
+    o.stop(t + spec.attack + decay * 3);
+  }
+  syn.count++;
+}
+
+const musicBox = (syn, t, midi, vel, pan, cents) => bell(syn, VOICES.box, t, midi, vel, pan, cents);
+const celesta = (syn, t, midi, vel, pan) => bell(syn, VOICES.celesta, t, midi, vel, pan, 0);
+
+// A soft plucked string: bright at the pluck, mellowing fast.
+function harp(syn, t, midi, vel, pan) {
+  const H = VOICES.harp;
+  const { ctx } = syn;
+  const f = mtof(midi);
+  const out = syn.out(pan, H.send);
+  const o = ctx.createOscillator();
+  o.setPeriodicWave(syn.waves.harp);
+  o.frequency.value = f;
+  const lp = ctx.createBiquadFilter();
+  lp.type = 'lowpass';
+  lp.frequency.setValueAtTime(Math.min(VOICES.piano.cutMax, f * H.cut), t);
+  lp.frequency.setTargetAtTime(f * H.cutEnd, t, H.cutTau);
+  const e = ctx.createGain();
+  e.gain.setValueAtTime(0, t);
+  e.gain.linearRampToValueAtTime(Math.min(H.gain * clamp(vel, 0, 1), MUSIC.voiceMax), t + H.attack);
+  e.gain.setTargetAtTime(0, t + H.attack, H.tau);
+  o.connect(lp);
+  lp.connect(e);
+  e.connect(out);
+  o.start(t);
+  o.stop(t + H.attack + H.tau * 8);
+  syn.count++;
+}
+
+// Warm strings under a chord: detuned saws through a lowpass, with a slow vibrato.
+function strings(syn, t, notes, vel, dur) {
+  const S = VOICES.strings;
+  const { ctx } = syn;
+  const out = syn.out(0, S.send);
+  const lp = ctx.createBiquadFilter();
+  lp.type = 'lowpass';
+  lp.frequency.value = S.cut;
+  lp.Q.value = S.q;
+  const e = ctx.createGain();
+  const peak = Math.min(S.gain * clamp(vel, 0, 2), MUSIC.voiceMax);
+  e.gain.setValueAtTime(0, t);
+  e.gain.linearRampToValueAtTime(peak, t + Math.min(S.attack, dur / 2));
+  e.gain.setValueAtTime(peak, t + Math.max(dur, S.attack));
+  e.gain.linearRampToValueAtTime(0, t + Math.max(dur, S.attack) + S.release);
+  lp.connect(e);
+  e.connect(out);
+  const lfo = ctx.createOscillator();
+  lfo.frequency.value = S.vibHz;
+  const depth = ctx.createGain();
+  depth.gain.value = S.vibCents;
+  lfo.connect(depth);
+  const stop = t + Math.max(dur, S.attack) + S.release + 0.1;
+  for (const m of notes) {
+    for (const side of [-1, 1]) {
+      const o = ctx.createOscillator();
+      o.type = 'sawtooth';
+      o.frequency.value = mtof(m);
+      o.detune.value = side * S.detune;
+      depth.connect(o.detune);
+      o.connect(lp);
+      o.start(t);
+      o.stop(stop);
+    }
+  }
+  lfo.start(t);
+  lfo.stop(stop);
+  syn.count++;
+}
+
+return { mtof, makeSynth, piano, musicBox, celesta, harp, strings };
+})();
+__m["sun-music.js"] = (() => {
+// Lil Sun's music, off until she turns it on: a music box tune at 72 bpm in
+// 3/4 over a rocking felt piano, following the story clock so turning sound
+// on joins it already playing. Every beat of the story has its own little
+// sound: the peek, the hop, the yawn, the grumpy cloud, the boop, the giggle,
+// the rain, each flower waking, two heartbeats for the runt, and the blush.
+const { STORY } = __m["sun-config.js"];
+const { MUSIC } = __m["config-music.js"];
+const { makeSynth, piano, musicBox, harp, strings, celesta } = __m["synth.js"];
+const { wakeStartOf } = __m["sun-story.js"];
+
+const BEAT = 60 / STORY.bpm;
+const BAR = BEAT * STORY.beatsPerBar;
+const GAIN = 0.85, FADE = 3;
+
+// eight bars, [beat, midi, beats]: sunrise up, a little sigh, home
+const TUNE = [
+  [[0, 72, 1], [1, 76, 1], [2, 79, 1]],
+  [[0, 81, 2], [2, 79, 1]],
+  [[0, 77, 1], [1, 76, 1], [2, 74, 1]],
+  [[0, 76, 3]],
+  [[0, 72, 1], [1, 76, 1], [2, 79, 1]],
+  [[0, 84, 2], [2, 81, 1]],
+  [[0, 79, 1], [1, 77, 1], [2, 74, 1]],
+  [[0, 72, 3]],
+];
+const CH = { C: [48, 55, 64], Am: [45, 52, 60], F: [41, 53, 57], G: [43, 50, 59], Em: [40, 52, 59] };
+const PROG = ['C', 'Am', 'F', 'G', 'C', 'Am', 'F', 'C'];
+const chordOf = (b, T0) => {
+  // under the cloud the harmony goes a little gray
+  if (T0 >= STORY.cloudIn[0] && T0 < STORY.boop) return CH[b % 2 ? 'Em' : 'Am'];
+  return CH[PROG[b % 8]];
+};
+const chordAt = (T) => { const b = Math.max(0, Math.floor(T / BAR)); return chordOf(b, b * BAR); };
+const MEL0 = Math.ceil(STORY.blush[0] / BAR);
+
+function barNotes(b, sleepy) {
+  const t0 = b * BAR;
+  const out = [];
+  if (b < 1) return out;
+  const c = chordOf(b, t0);
+  // quiet while the runt is coaxed awake: just the heartbeat
+  const hush = t0 >= STORY.notice - 0.5 && t0 < STORY.runtOpen[0];
+  if (!hush) {
+    const vel = sleepy ? 0.16 : t0 < STORY.shine[0] ? 0.17 : 0.22;
+    const arp = [c[0], c[1] + 12, c[2], c[1] + 12, c[2], c[1] + 12];
+    arp.forEach((m, i) => out.push({ t: t0 + i * BEAT * 0.5, v: 'piano', n: [m], vel: i === 0 ? vel * 1.25 : vel, dur: BEAT * 1.4, pan: i % 2 ? 0.15 : -0.15 }));
+  }
+  if (b >= MEL0 && !sleepy && Math.floor((b - MEL0) / 8) % 2 === 0) {
+    for (const [beat, m, len] of TUNE[(b - MEL0) % 8]) out.push({ t: t0 + beat * BEAT, v: 'box', n: [m + 12], vel: 0.42, dur: len * BEAT, pan: 0.05 });
+  }
+  return out;
+}
+
+function buildCues(app) {
+  const S = STORY;
+  const cues = [];
+  const add = (t, v, n, vel, pan, dur) => cues.push({ t, v, n, vel, pan: pan || 0, dur: dur || 2 });
+  add(S.peek[0] + 0.5, 'celesta', [79], 0.4);
+  add(S.blink[0], 'box', [91], 0.18);
+  add(S.blink[1], 'box', [91], 0.18);
+  add(S.lookL, 'harp', [74], 0.25, -0.4);
+  add(S.lookR, 'harp', [76], 0.25, 0.4);
+  [67, 72, 76, 79].forEach((m, i) => add(S.hop + 0.25 + i * 0.06, 'harp', [m], 0.4));
+  add(S.hopLand, 'piano', [55, 60], 0.3, 0, 1.5);
+  [84, 79, 76, 72].forEach((m, i) => add(S.yawn[0] + 0.2 + i * 0.32, 'celesta', [m], 0.3));
+  [60, 64, 67, 72, 76].forEach((m, i) => add(S.rise[0] + i * BEAT * 0.5, 'harp', [m], 0.32, -0.3 + i * 0.15));
+  add(S.cloudIn[0] + 0.3, 'piano', [45, 57], 0.32, 0.4, 3);
+  add(S.cloudIn[0] + 1.4, 'piano', [44, 56], 0.26, 0.4, 3);
+  add(S.pout[0] + 0.5, 'box', [74], 0.3);
+  add(S.pout[0] + 0.7, 'box', [71], 0.3);
+  add(S.boop, 'box', [96], 0.5, 0.2);
+  [88, 91, 88, 91, 93, 96].forEach((m, i) => add(S.giggle[0] + 0.05 + i * 0.09, 'box', [m], 0.28, 0.3));
+  const drops = [79, 84, 76, 88, 81, 79, 86, 84, 76, 91, 81, 88];
+  drops.forEach((m, i) => add(S.rain[0] + 0.2 + i * 0.19, 'harp', [m], 0.22, ((i * 37) % 10) / 10 - 0.5));
+  [60, 64, 67, 72, 76, 79, 84, 88, 91, 96].forEach((m, i) => add(S.rainbow[0] + i * 0.11, 'harp', [m], 0.3, -0.6 + i * 0.12));
+  add(S.shine[0], 'strings', [48, 55, 64, 67], 0.55, 0, 5);
+  const pent = [72, 74, 76, 79, 81, 84, 86, 88];
+  for (const f of app.field.flowers) {
+    if (f.runt) continue;
+    add(wakeStartOf(f, app.field) + 0.7, 'box', [pent[f.order % pent.length]], 0.26, (f.x / app.L.W - 0.5) * 1.2);
+  }
+  add(S.notice + 0.1, 'celesta', [76], 0.3);
+  [79, 76, 72].forEach((m, i) => add(S.down[0] + i * 0.4, 'harp', [m], 0.28));
+  const g = S.glow[0];
+  for (const [t, m] of [[0.2, 48], [0.55, 55], [1.3, 48], [1.65, 55]]) add(g + t, 'piano', [m, m + 12], 0.34, 0, 1.2);
+  [72, 76, 79, 84].forEach((m, i) => add(S.runtOpen[0] + i * 0.07, 'celesta', [m], 0.42));
+  add(S.runtOpen[0] + 0.3, 'box', [96], 0.3);
+  [67, 72, 76, 79, 84].forEach((m, i) => add(S.up[0] + i * BEAT * 0.5, 'harp', [m], 0.3, -0.3 + i * 0.15));
+  add(S.blush[0] + 0.75, 'box', [88, 91], 0.32);
+  [84, 88].forEach((m, i) => add(S.words[0] + i * 0.3, 'celesta', [m], 0.32));
+  cues.sort((a, b) => a.t - b.t);
+  return cues;
+}
+
+const VOICE = {
+  piano: (s, t, e) => e.n.forEach((n) => piano(s, t, n, e.vel, e.dur, e.pan)),
+  box: (s, t, e) => e.n.forEach((n) => musicBox(s, t, n, e.vel, e.pan, 0)),
+  harp: (s, t, e) => e.n.forEach((n) => harp(s, t, n, e.vel, e.pan)),
+  celesta: (s, t, e) => e.n.forEach((n) => celesta(s, t, n, e.vel, e.pan)),
+  strings: (s, t, e) => strings(s, t, e.n, e.vel, e.dur),
+};
+
+function makeMusic() { return { syn: null, on: false, offset: 0, schedTo: 0, notes: 0, resync: true }; }
+
+function setSound(app, want) {
+  const m = app.music;
+  m.on = want;
+  if (want && !m.syn) {
+    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { /* not on this phone */ }
+    m.syn = makeSynth();
+    if (!m.syn) { m.on = false; return; }
+  }
+  if (!m.syn) return;
+  const ctx = m.syn.ctx, g = m.syn.master.gain, now = ctx.currentTime;
+  g.cancelScheduledValues(now);
+  g.setValueAtTime(g.value, now);
+  if (want) {
+    if (ctx.state !== 'running') ctx.resume().catch(() => {});
+    g.linearRampToValueAtTime(GAIN * MUSIC.master, now + FADE);
+    m.resync = true;
+  } else {
+    g.linearRampToValueAtTime(0, now + 0.6);
+  }
+}
+
+function updateMusic(app, T, playing, sleepy) {
+  const m = app.music;
+  if (!m.on || !m.syn || !playing) { m.resync = true; return; }
+  const ctx = m.syn.ctx;
+  if (m.resync) { m.offset = ctx.currentTime - T; m.schedTo = T; m.resync = false; }
+  const to = T + MUSIC.lookahead;
+  if (to <= m.schedTo) return;
+  const from = m.schedTo;
+  const play = (e) => {
+    if (e.t < from || e.t >= to) return;
+    VOICE[e.v](m.syn, Math.max(ctx.currentTime, e.t + m.offset + MUSIC.latency), e);
+    m.notes++;
+  };
+  for (let b = Math.floor(from / BAR); b <= Math.floor(to / BAR); b++) barNotes(b, sleepy).forEach(play);
+  for (const e of app.cues) { if (e.t >= to) break; play(e); }
+  m.schedTo = to;
+}
+
+// Little sounds for touches, from the chord that is playing.
+function touchSound(app, T, kind, x) {
+  const m = app.music;
+  if (!m.on || !m.syn) return;
+  const t = m.syn.ctx.currentTime + 0.01;
+  const c = chordAt(T);
+  const pan = (x / app.L.W - 0.5) * 1.2;
+  if (kind === 'flower') musicBox(m.syn, t, c[1 + Math.floor(Math.random() * 2)] + 24, 0.32, pan, 0);
+  else if (kind === 'sun') [88, 91, 96].forEach((n, i) => musicBox(m.syn, t + i * 0.08, n, 0.26, pan, 0));
+  else if (kind === 'cloud') [79, 84, 76, 88, 81, 86].forEach((n, i) => harp(m.syn, t + 0.3 + i * 0.2, n, 0.2, pan));
+  else if (kind === 'drag') harp(m.syn, t, c[Math.floor(Math.random() * 3)] + 24, 0.16, pan);
+  else if (kind === 'peek') celesta(m.syn, t, 84, 0.22, pan);
+  else harp(m.syn, t, c[Math.floor(Math.random() * 3)] + 24, 0.22, pan);
+  m.notes++;
+}
+
+return { chordAt, buildCues, makeMusic, setSound, updateMusic, touchSound };
+})();
+__m["fav-config.js"] = (() => {
+// My favorite flowers: every number that shapes the piece. Sizes are head
+// radii for the 3D models and flower units U (min of W/9, H/12) for the scene;
+// times are seconds from load; colors hex, nothing above 95% lightness.
+
+// ---- the words ----
+const WORDS = {
+  open: ['These are my favorite flowers.', 'I thought I would share them with you,'],
+  close: 'I hope you enjoyed the show.',
+  maxName: 32,
+  color: '#F4E7DA', glow: '#FFB8CF', glowAlpha: 0.42, nameColor: '#FFE3C2',
+  serif: '"Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Baskerville, Georgia, serif',
+  script: '"Snell Roundhand", "Savoye LET", "Apple Chancery", "Segoe Script", "Lucida Handwriting", "Dancing Script", cursive',
+  sizeU: 0.42, nameSizeU: 0.95, maxWidth: 0.88, lineGap: 1.5, nameGap: 1.35, topAt: 0.15, topLand: 0.12,
+  closeSizeU: 0.62, writeSpeed: 15, feather: 0.12, spark: 0.5, glowScale: 6,
+};
+
+// ---- the show, seconds from load ----
+const SHOW = {
+  fadeIn: 1.6,
+  line: [1.4, 4.0], lineDur: [2.2, 2.6], name: 6.9, nameDur: 1.6,
+  bouquet: 7.4,               // the first stems
+  hush: [19.4, 20.4],         // the field holds still before the flood
+  flood: 20.4,                // the first wave of the flood
+  wavePeriod: 2.55, waveSpread: 2.6, grow: 1.1, open: 1.5,
+  closeAt: 44.6, closeDur: 2.8,
+  live: 48,
+  gust: [17.7, 1.0, 1.3, 0.055], // start, travel time across the field, bow time, bow as a share of stem length
+  first: { stemAt: 1.0, grow: 5.6, bloomAt: 6.6, open: 2.6, rU: 0.86, y: 0.5 }, // the one rose that grows while the words are written
+  bpm: 72, beatsPerBar: 3,
+};
+
+// ---- the bouquet: the first field, live and swaying ----
+// band: head height range as a fraction of H. at: when this section blooms. gap: stagger.
+const BOUQUET = {
+  span: 0.86, spanLand: 0.62, baseSpread: 0.75, ground: 0.92,
+  sections: [
+    { species: 'cosmos', n: 7, band: [0.4, 0.55], rU: [0.5, 0.6], grow: 2.2, at: 9.0, gap: 0.21, start: 7.4, stemGap: 0.14 },
+    { species: 'tulip', n: 6, band: [0.52, 0.7], rU: [0.52, 0.6], grow: 2.0, at: 10.4, gap: 0.42, start: 7.9, stemGap: 0.2 },
+    { species: 'daffodil', n: 6, band: [0.58, 0.76], rU: [0.52, 0.6], grow: 2.0, at: 12.5, gap: 0.42, start: 8.4, stemGap: 0.2 },
+    { species: 'rose', n: 12, band: [0.42, 0.68], rU: [0.66, 0.76], grow: 2.4, at: 14.6, gap: 0.4167, start: 8.0, stemGap: 0.16 },
+    { species: 'daisy', n: 10, band: [0.7, 0.85], rU: [0.42, 0.5], grow: 1.6, at: 17.2, gap: 0.14, start: 9.2, stemGap: 0.1 },
+  ],
+  open: 2.2, minGap: 1.35, tries: 40,
+  sway: { hz: [0.2, 0.36], amp: [0.012, 0.022], phaseX: 0.004 },
+  tilt: 0.12, size: 0.08,
+};
+
+// ---- the flood: waves that come closer and closer until nothing else is left ----
+// f runs 0 to 1 across the waves; r is the head radius in U.
+const FLOOD = {
+  waves: 9,
+  r: [0.55, 2.45], rPow: 1.35,
+  top: [0.5, -0.12], bottom: [1.02, 1.15], topPow: 0.8,
+  cell: 1.42, jitter: 0.42,
+  clearing: { from: 0.6, rx: 0.42, ry: 0.13, y: 0.5, keep: 0, stemsFrom: 0.85 },
+  mix: { rose: 0.27, tulip: 0.19, daffodil: 0.17, cosmos: 0.19, daisy: 0.18 },
+  leafChance: [0.5, 0.9], leafU: [0.7, 1.4],
+  dark: [0, 0.32],            // closer waves sit a little deeper in shadow
+  fronds: [8, 18],            // foliage sprays per wave that rise with it
+  frondU: [1.6, 4.2],
+  stemW: 0.042, rot: 0.35, flip: 0.5, size: 0.14,
+};
+
+// ---- the camera: it sinks toward her name through the flood, then tips back ----
+// so she ends up lying in the flowers looking up at the sky.
+const CAMERA = {
+  push: [20.4, 41.2], zoom: 0.14,          // slow push in toward the words while the flood rises
+  turn: [40.8, 44.2],                        // the tilt up to the sky
+  fieldDrop: 1.15, skyDrop: 0.55, lensDrop: 1.7, // how far each depth slides down the screen during the tilt, in H
+  lookFrom: 1.3, lookRise: 0.08,            // the sky above arrives a little large and from above, then settles (the zoom always covers the rise)
+};
+
+// ---- depth of field: the flood falls out of focus behind its front ----
+const DEPTH = {
+  blur: 2.4,        // each wave that passes blurs everything behind it once more (downscale factor)
+  settle: 1.3,      // seconds for a wave to slip out of focus
+  lens: { n: 8, from: 31.5, gap: 1.05, rU: [2.1, 3.4], rise: 2.6, dark: 0.22, alpha: 0.92, px: 30 },
+  keep: { padU: 0.55, rx: 0.6, ry: 0.85 }, // the clear sky kept around her name
+};
+
+// ---- the last shot: lying in the flowers, looking up ----
+const LOOK = {
+  win: { y: 0.5, rx: 0.37, ry: 0.2, rxLand: 0.27, ryLand: 0.3 }, // the window of sky, as a share of W and H
+  back: { cell: 0.72, rU: [0.62, 1.0], rho: [0.98, 1.75], dark: 0.4 },
+  front: { cell: 1.15, rU: [1.15, 2.3], rho: [1.55, 3.4], dark: 0.18 },
+  stemW: [0.05, 0.2], leafChance: 0.35,
+  mix: { rose: 0.36, cosmos: 0.34, daisy: 0.3 }, // seen from below, only the flowers that face her read well
+  moon: { x: 0.16, y: -0.42, rU: 0.3 },     // in window radii from its center
+  breathe: { hz: 0.09, back: 0.01, front: 0.016, scale: 0.008 },
+};
+
+// ---- head templates for the flood: a few renders shared by many flowers ----
+const TEMPLATE = {
+  variants: { rose: 6, tulip: 5, daffodil: 4, cosmos: 5, daisy: 4 },
+  opens: [0.4, 0.72, 1], rPx: 58, budget: 6,
+};
+
+// ---- colors ----
+const COLORS = {
+  roses: { crimson: '#B3122E', crimson2: '#A30F2A', crimson3: '#C21A38', blush: '#F29BB2', coral: '#FF8A6B', lavender: '#B79CE8', peach: '#F7C39B', ivory: '#EFD9C8' },
+  dozen: ['crimson', 'crimson2', 'crimson3'],
+  floodRoses: ['crimson', 'crimson2', 'blush', 'coral', 'lavender', 'peach', 'ivory'],
+  tulips: ['#C82648', '#E8739A', '#8E3A92', '#F0873A', '#F2C64B', '#E5A2C9'],
+  sky: { zenith: '#07061A', mid: '#16103A', low: '#3A1A4A', horizon: '#7A2F5C' },
+  hills: '#1A1230', ground: '#0C0814', grass: ['#0F1A1C', '#16302A'],
+  stem: '#2F5E34', stemRim: '#7E9F86',
+  moon: '#E9D8C8', moonHalo: '#F3D2DE',
+  scrim: '#07061A',
+  petals: ['#F29BB2', '#E86A92', '#FFE3EC', '#B3122E', '#F2C64B'],
+  firefly: '#FFE08A',
+};
+
+// ---- the 3D tulip ----
+const TULIP3D = {
+  outer: { turn: 0, ring: 0.08, z: 0, len: 1.22, wid: 0.58, open: [0.04, 0.5], curl: -0.2, cup: [1.35, 1.0] },
+  inner: { turn: Math.PI / 3, ring: 0.06, z: 0.02, len: 1.12, wid: 0.56, open: [0.0, 0.3], curl: -0.12, cup: [1.45, 1.1] },
+  shape: { base: 0.42, peak: 0.6, rise: 0.8, blunt: 0.75, tipW: 0 },
+  curlPow: 2.2, budLen: 0.8, delay: 0.2, strips: 3, ao: 0.72, contact: 0.14, veins: 0.12,
+  jitter: { az: 0.08, len: 0.05, open: 0.06 },
+  hip: { z: -0.04, rad: 0.11, bias: -1 },
+  shade: { deep: 0.4, edge: 0.22, edgeTo: '#FFF1E4', base: 0.15, baseTo: '#E8C860', baseMix: 0.28 },
+  pose: { pitch: [0.38, 0.75], yaw: [-0.6, 0.6] },
+};
+
+// ---- the 3D daffodil ----
+const DAFFODIL3D = {
+  tepals: {
+    ring: 0.08, lift: 0.015, len: 0.82, innerLen: 0.93, wid: 0.3, budLen: 0.55, open: [0.25, 1.42], curl: 0.12, cup: [0.4, 0.15],
+    shape: { base: 0.32, peak: 0.5, rise: 0.8, blunt: 0.62, tipW: 0 }, strips: 2, ao: 0.78, contact: 0.12, veins: 0.1, delay: 0.25,
+  },
+  corona: {
+    n: 12, ring: 0.1, z: 0.03, len: 0.78, wid: 0.09, budLen: 0.45, open: [0.02, 0.16], curl: 1.0, curlPow: 5, cup: [0.5, 0.3],
+    shape: { base: 0.85, peak: 0.85, rise: 0.8, blunt: 0.3, tipW: 1 }, teeth: 2, teethDepth: 0.07, strips: 2, ao: 0.6, contact: 0.1, delay: 0.3, bias: 0.04,
+  },
+  colors: [
+    { tepal: '#F4DC72', corona: '#F2A93B', lip: '#FFCF7A' },
+    { tepal: '#F7E7A8', corona: '#F2C44A', lip: '#FFE08A' },
+    { tepal: '#F3E8D2', corona: '#EE9A44', lip: '#FFC98A' },
+    { tepal: '#F6D85C', corona: '#F0C040', lip: '#FFE27A' },
+  ],
+  tepalDeep: 0.3, tepalEdge: 0.25, coronaDeep: 0.35, edgeTo: '#FFF6DE',
+  jitter: { az: 0.05, len: 0.06, open: 0.08 }, delay: 0.25,
+  hip: { z: -0.2, rad: 0.1, bias: -1 },
+  stamens: { n: 6, len: 0.3, spread: 0.18, dot: 0.04 },
+  pose: { pitch: [0.85, 1.3], yaw: [-0.7, 0.7] },
+};
+
+// ---- the music ----
+const SCORE = {
+  chords: [[48, 55, 64], [45, 52, 60], [41, 48, 57], [43, 50, 59]], // C, Am, F, G (root, fifth, third above)
+  melody: [76, 74, 72, 74, 76, 76, 76, 74, 74, 76, 79, 79, 76, 74, 72, 74, 76, 76, 76, 74, 74, 76, 74, 72],
+  bloom: [72, 74, 76, 79, 81, 84, 86, 88],
+  gain: 0.85, fadeIn: 2.5, accVel: 0.32, melVel: 0.42, bloomVel: 0.3,
+};
+
+// ---- after the show ----
+const LIVE = {
+  tapR: [0.9, 1.5], petals: 28, petalFall: [0.3, 0.55], fireflies: 16,
+};
+
+return { WORDS, SHOW, BOUQUET, FLOOD, CAMERA, DEPTH, LOOK, TEMPLATE, COLORS, TULIP3D, DAFFODIL3D, SCORE, LIVE };
+})();
+__m["fav-name.js"] = (() => {
+// Her name travels in the link's hash (never sent to any server), encoded so
+// the link looks clean. A plain #to=Name works too.
+const { WORDS } = __m["fav-config.js"];
+
+const OK = /^[\p{L}\p{M}][\p{L}\p{M}\s.'’\-]*$/u;
+
+function clean(s) {
+  if (typeof s !== 'string') return null;
+  const t = s.normalize('NFC').replace(/\s+/g, ' ').trim().slice(0, WORDS.maxName);
+  return t && OK.test(t) ? t : null;
+}
+
+function encodeName(name) {
+  const bytes = new TextEncoder().encode(name);
+  let bin = '';
+  for (const b of bytes) bin += String.fromCharCode(b);
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+function decodeB64(h) {
+  try {
+    const b = h.replace(/-/g, '+').replace(/_/g, '/');
+    const bin = atob(b + '==='.slice((b.length + 3) % 4));
+    const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
+    return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+  } catch (e) { return null; }
+}
+
+function readName(hash) {
+  const h = (hash || '').replace(/^#/, '');
+  if (!h) return null;
+  if (/^to=/i.test(h)) {
+    try { return clean(decodeURIComponent(h.slice(3).replace(/\+/g, ' '))); } catch (e) { return null; }
+  }
+  return clean(decodeB64(h));
+}
+
+function linkFor(name, base) {
+  return `${base}#${encodeName(name)}`;
+}
+
+return { encodeName, readName, linkFor };
+})();
+__m["wakelock.js"] = (() => {
+// Keep the screen on while she is watching; let it go once the field has slept
+// for a while, so a phone left on the pillow can still turn itself off.
+function makeWakeLock() {
+  return { sentinel: null, want: false, pending: false, state: 'none' };
+}
+
+function holdAwake(app, want) {
+  const w = app.wake;
+  w.want = want;
+  const api = typeof navigator !== 'undefined' ? navigator.wakeLock : null;
+  if (!api || typeof api.request !== 'function') { w.state = 'unsupported'; return; }
+  if (want) {
+    if (w.sentinel || w.pending || document.visibilityState !== 'visible') return;
+    w.pending = true;
+    let req;
+    try { req = api.request('screen'); } catch (e) { w.pending = false; w.state = 'denied'; return; }
+    req.then((s) => {
+      w.pending = false;
+      w.sentinel = s;
+      w.state = 'held';
+      s.addEventListener('release', () => { if (w.sentinel === s) w.sentinel = null; w.state = 'released'; });
+      if (!w.want) holdAwake(app, false);
+    }).catch(() => { w.pending = false; w.state = 'denied'; });
+  } else if (w.sentinel) {
+    const s = w.sentinel;
+    w.sentinel = null;
+    w.state = 'released';
+    s.release().catch(() => { /* already released */ });
+  }
+}
+
+return { makeWakeLock, holdAwake };
+})();
+__m["testhooks.js"] = (() => {
+// Frame time stats and, with ?test only, window.__ff for the harness.
+const { PERF } = __m["config.js"];
+
+function makeStats() {
+  return { dt: new Float32Array(PERF.samples), work: new Float32Array(PERF.samples), n: 0, i: 0, last: null };
+}
+
+function recordFrame(stats, now, work) {
+  if (stats.last !== null) {
+    stats.dt[stats.i] = now - stats.last;
+    stats.work[stats.i] = work;
+    stats.i = (stats.i + 1) % PERF.samples;
+    stats.n = Math.min(stats.n + 1, PERF.samples);
+  }
+  stats.last = now;
+}
+
+function pct(arr, n, p) {
+  if (!n) return 0;
+  const a = Array.from(arr.subarray(0, n)).sort((x, y) => x - y);
+  return a[Math.min(n - 1, Math.floor(p * (n - 1) + 0.5))];
+}
+
+function frameSummary(stats) {
+  const n = stats.n;
+  return {
+    count: n,
+    median: pct(stats.dt, n, 0.5), p95: pct(stats.dt, n, 0.95),
+    workMedian: pct(stats.work, n, 0.5), workP95: pct(stats.work, n, 0.95),
+  };
+}
+
+function resetStats(stats) { stats.n = 0; stats.i = 0; stats.last = null; }
+
+// extra is a map of getters and functions added by later modules.
+function installTestHooks(app, extra) {
+  if (!app.params.test) return;
+  const api = {
+    get state() { return app.state; },
+    get showTime() { return app.s; },
+    get mode() { return app.show.mode; },
+    get tod() { return app.tod; },
+    get layout() { return app.L; },
+    frames: () => frameSummary(app.stats),
+    resetFrames: () => resetStats(app.stats),
+  };
+  for (const [k, d] of Object.entries(Object.getOwnPropertyDescriptors(extra))) Object.defineProperty(api, k, d);
+  window.__ff = api;
+}
+
+return { makeStats, recordFrame, frameSummary, resetStats, installTestHooks };
+})();
+__m["sun-main.js"] = (() => {
+// Lil Sun. Boot, layout, the clock, the frame and her touch.
+// Order of a frame, back to front: the sky, the rainbow, Lil Sun while she is
+// still behind the hill, the land, the back row of sunflowers, a band of
+// ground, the front row and the runt, the front ground, Lil Sun, the cloud and
+// its rain, sparkles, the z's, the words.
+const { STORY, SIZE, COLORS, LIVE, TEXT } = __m["sun-config.js"];
+const { makeRng, clamp, clamp01, smooth, lerp, easeOutBack, easeInOutSine } = __m["util.js"];
+const { makeClock, tick, pauseClock, resumeClock } = __m["clock.js"];
+const { paintFlowers, paintSun } = __m["sun-art.js"];
+const { buildField, poseField, drawFlower, headBox, hitFlower, bounce } = __m["sun-field.js"];
+const { pose, blendPose, drawSun, sunState } = __m["sun-char.js"];
+const { storyAt, storyWake, wakeStartOf } = __m["sun-story.js"];
+const { buildWorld, drawSky, drawLand, drawMid, drawFront, drawRainbow, drawCloud, cloudBox, makeSparkles, addSparkles, drawSparkles, drawZs, drawWords, veil } = __m["sun-scene.js"];
+const { makeMusic, setSound, updateMusic, buildCues, touchSound } = __m["sun-music.js"];
+const { readName } = __m["fav-name.js"];
+const { makeWakeLock, holdAwake } = __m["wakelock.js"];
+const { makeStats, recordFrame, frameSummary } = __m["testhooks.js"];
+
+const q = new URLSearchParams(location.search);
+const num = (k) => (q.has(k) && Number.isFinite(parseFloat(q.get(k))) ? parseFloat(q.get(k)) : null);
+const params = { t: num('t'), seed: num('seed'), from: num('from'), test: q.has('test'), full: q.has('full'), preview: q.has('preview'), tod: q.get('tod'), name: q.get('name') };
+const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const KEY = 'lilsun.visits';
+
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d', { alpha: false });
+
+const app = {
+  params, reduced,
+  seed: params.seed !== null ? params.seed >>> 0 : (Math.random() * 4294967296) >>> 0,
+  name: params.name || readName(location.hash),
+  clock: makeClock(params.t), state: 'STORY', start: 0,
+  L: null, dpr: 1, G: null, music: makeMusic(), wake: makeWakeLock(), stats: makeStats(),
+  sparkles: makeSparkles(), needsLayout: true,
+  live: { fx: 0.5, fy: SIZE.skyY, x: 0, y: 0, vx: 0, vy: 0, drag: null, touchT: 0, giggleAt: -99, peekAt: -99, wokeAt: -99, cloudTapAt: -99, look: null, lastNote: 0, taps: 0, bounces: 0 },
+  night: false, nightFrom: null, dayFrom: null, lastT: 0,
+};
+const fxRng = makeRng(app.seed ^ 0xabc);
+
+// ---- her clock: night is for sleeping ----
+function readNight() {
+  if (params.tod === 'night') return true;
+  if (params.tod === 'day') return false;
+  const h = new Date().getHours();
+  return h >= 21 || h < 6;
+}
+app.night = readNight();
+
+// ---- visits: the first plays it all, later ones join near the end ----
+let visits = 0;
+try { visits = parseInt(localStorage.getItem(KEY) || '0', 10) || 0; localStorage.setItem(KEY, String(visits + 1)); } catch (e) { /* storage blocked: every visit is a first */ }
+if (params.t === null) {
+  if (reduced || params.preview) app.clock.T = STORY.live + 2;
+  else if (params.from !== null) app.clock.T = params.from;
+  else if (visits > 0 && !params.full) app.clock.T = STORY.returnAt;
+  app.start = app.clock.T;
+}
+
+// ---- layout ----
+function layout() {
+  const W = window.innerWidth, H = window.innerHeight;
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  app.dpr = dpr;
+  const U = Math.min(W / 9, H / 12);
+  const L = { W, H, dpr, U, portrait: H >= W };
+  app.L = L;
+  canvas.width = Math.round(W * dpr);
+  canvas.height = Math.round(H * dpr);
+  const r = Math.min(U, H / 14) * SIZE.sunU;
+  app.world = buildWorld(L, app.seed, app.name);
+  app.field = buildField(L, makeRng(app.seed ^ 0x5f1));
+  app.art = paintFlowers(app.field.maxR, dpr, app.field.maxR * 1.2);
+  app.sunArt = paintSun(r * 1.25, dpr);
+  const sh = app.world.shape;
+  const runt = app.field.runt;
+  const G = {
+    W, H, U, r, cx: W / 2, hillTop: sh.hill(W / 2),
+    sky: { x: W / 2, y: H * (L.portrait ? SIZE.skyY : SIZE.skyYLand) },
+    cloudW: app.world.cloud.w,
+    runtUp: { x: runt.x, y: runt.by - runt.Ls * 1.04 - runt.R * 0.35 }, runtR: runt.R,
+  };
+  const byOrder = app.field.flowers.filter((f) => !f.runt).sort((a, b) => a.order - b.order);
+  G.wakingAt = (T) => { let cur = null; for (const f of byOrder) { if (wakeStartOf(f, app.field) <= T) cur = f; else break; } return cur; };
+  // the words sit between her and the tallest flowers
+  const tallest = Math.min(...app.field.flowers.map((f) => f.by - f.Ls * 1.04 - f.R * 1.5));
+  const ww = app.world.words.day;
+  G.words = { x: W / 2, y: clamp((G.sky.y + r * 2.1 + tallest - ww.h * 0.3) / 2, G.sky.y + r * 1.9 + ww.h * 0.5, tallest - ww.h * 0.5) };
+  app.G = G;
+  const lv = app.live;
+  lv.x = lv.fx * W; lv.y = lv.fy * H;
+  if (!lv.placed) { lv.x = G.sky.x; lv.y = G.sky.y; }
+  app.cues = buildCues(app);
+  for (const f of app.field.flowers) { f.hx = f.x; f.hy = f.by - f.Ls; }
+  app.music.resync = true;
+}
+
+// ---- night: after the story, at night, she yawns, puts on her cap and sleeps ----
+function napAt(T) {
+  if (app.state !== 'LIVE' && T < STORY.live) return 0;
+  if (app.nightFrom !== null) return clamp01((T - app.nightFrom) / STORY.night[1]);
+  if (app.dayFrom !== null) return 1 - clamp01((T - app.dayFrom) / 3);
+  return 0;
+}
+
+// ---- Lil Sun after the story: where you put her, alive ----
+function liveSun(T, base, dt) {
+  const { G } = app;
+  const lv = app.live;
+  const t = T - STORY.live;
+  const s = sunState(G.r);
+  Object.assign(s, { x: lv.x, y: lv.y, wig: T, glow: base.glow, glowSize: 0.6 });
+  // the blush lingers a moment after the story ends, then she is just happy
+  const after = smooth((t - 1.6) / 1.2);
+  if (after < 1) {
+    Object.assign(s, { eye: base.eye, mouth: base.mouth, cheek: base.cheek, pink: base.pink * (1 - after), rays: blendPose(base.rays, pose('neutral'), after), rot: base.rot * (1 - after) });
+    if (after > 0.5) { s.eye = 'dot'; s.mouth = null; }
+  } else {
+    s.cheek = 0.35;
+  }
+  s.y += Math.sin(T * 1.6) * G.r * 0.05;
+  // she looks at your finger, or around at her flowers
+  if (lv.look && T - lv.look.t < 1.6) {
+    const d = Math.hypot(lv.look.x - s.x, lv.look.y - s.y) || 1;
+    s.lx = (lv.look.x - s.x) / d; s.ly = (lv.look.y - s.y) / d;
+  } else if (after >= 1) {
+    s.lx = Math.sin(T * 0.37) * 0.6; s.ly = 0.35 + Math.sin(T * 0.23) * 0.3;
+  }
+  if (s.eye === 'dot') {
+    const ph = (T * 0.29 + 0.4) % 1;
+    s.blink = ph > 0.965 ? Math.sin((ph - 0.965) / 0.035 * Math.PI) * 1.2 : 0;
+    if (T - lv.wokeAt < 0.4) s.blink = 1 - (T - lv.wokeAt) / 0.4;
+  }
+  // carried around: she loves it
+  const speed = Math.hypot(lv.vx, lv.vy);
+  if (lv.drag && lv.drag.moving) {
+    s.eye = 'happy'; s.mouth = 'giggle'; s.cheek = 0.7;
+    s.rays = blendPose(pose('neutral'), pose('stretch'), 0.6);
+    const st = clamp(speed / (G.U * 18), 0, 0.22);
+    s.sy = 1 + st; s.sx = 1 / Math.sqrt(s.sy);
+    s.rot = clamp(lv.vx / (G.U * 40), -0.35, 0.35);
+  }
+  // a tap on her: a giggle and a hop
+  const gg = T - lv.giggleAt;
+  if (gg >= 0 && gg < 1.3) {
+    s.eye = 'happy'; s.mouth = 'giggle'; s.cheek = 0.8;
+    const h = Math.sin(Math.min(1, gg / 0.5) * Math.PI);
+    s.y -= h * G.r * 0.7;
+    s.sy *= 1 + h * 0.1 - (gg > 0.5 && gg < 0.75 ? 0.12 : 0); s.sx = 1 / Math.sqrt(s.sy);
+    s.rays = blendPose(s.rays, pose('proud'), Math.sin(Math.min(1, gg / 1.3) * Math.PI));
+    s.rot = Math.sin(gg * 12) * 0.08 * (1 - gg / 1.3);
+  }
+  // left alone a long while, she dozes
+  const idle = T - lv.touchT;
+  const doze = app.clock.frozen ? 0 : smooth((idle - LIVE.dozeAfter) / 2);
+  lv.doze = doze;
+  if (doze > 0 && !lv.drag && gg > 1.3) {
+    s.eye = doze > 0.5 ? 'sleep' : 'dot'; s.blink = doze;
+    s.rays = blendPose(s.rays, pose('droop'), doze);
+    s.y += Math.sin(T * 0.9) * G.r * 0.08 * doze;
+    s.mouth = null;
+  }
+  // night: yawn, cap, down to the hill, asleep
+  const nap = napAt(T);
+  app.nap = nap;
+  if (nap > 0) {
+    const yawn = Math.sin(clamp01(nap / 0.22) * Math.PI);
+    const sit = { x: G.cx, y: G.hillTop - G.r * 0.95 };
+    const dn = easeInOutSine((nap - 0.3) / 0.4);
+    s.x = lerp(s.x, sit.x, dn); s.y = lerp(s.y, sit.y, dn) + Math.sin(T * 1.2) * G.r * 0.03 * (1 - dn);
+    s.cap = easeOutBack(clamp01((nap - 0.2) / 0.1), 1.6);
+    if (nap < 0.3) {
+      s.rays = blendPose(s.rays, pose('stretch'), yawn);
+      if (yawn > 0.15) { s.eye = 'happy'; s.mouth = 'o'; s.mouthOpen = yawn; }
+    } else {
+      s.rays = blendPose(s.rays, pose('droop'), smooth((nap - 0.3) / 0.5));
+      s.eye = nap > 0.72 ? 'sleep' : 'dot';
+      s.blink = smooth((nap - 0.55) / 0.17);
+      s.mouth = null; s.lx = 0; s.ly = 0.3;
+    }
+    const breathe = Math.sin(T * 1.1) * 0.025 * smooth((nap - 0.7) / 0.3);
+    s.sy *= 1 + breathe; s.sx *= 1 - breathe * 0.5;
+    s.glow = lerp(s.glow, 0.34, smooth(nap));
+    // a tap at night: one sleepy peek and a smile, then back to sleep
+    const pk = T - lv.peekAt;
+    if (nap >= 1 && pk >= 0 && pk < 1.8) {
+      s.eye = 'dot'; s.blink = 0.55 + 0.45 * smooth((pk - 1.3) / 0.5); s.mouth = 'smile'; s.cheek = 0.8;
+      s.rays = blendPose(s.rays, pose('neutral'), Math.sin(Math.min(1, pk / 1.8) * Math.PI) * 0.7);
+    }
+  }
+  return s;
+}
+
+// ---- the frame ----
+function draw(T, dt) {
+  const { L, dpr, G, world, field } = app;
+  const st = storyAt(T, G);
+  const live = T >= STORY.live;
+  let sun = live ? liveSun(T, st.sun, dt) : st.sun;
+  let cloud = st.cloud;
+  if (!live) app.nap = 0;
+  const nap = live ? app.nap : 0;
+  const night = smooth(nap / 0.6);
+  let rainbow = st.rainbow;
+  if (live) {
+    const lt = T - STORY.live;
+    rainbow *= 1 - smooth(lt / 20);
+    // the cloud is a friend now, drifting by; a tap makes it giggle and rain
+    const ct = T - app.live.cloudTapAt;
+    const span = L.W + world.cloud.w * 2;
+    const drift = (lt - 10) * LIVE.cloudSpeed * L.W;
+    if (drift > 0) {
+      cloud = { on: true, x: -world.cloud.w + (drift % span), y: G.sky.y - G.r * 2.6 + Math.sin(T * 0.7) * G.r * 0.1, sx: 1, sy: 1, happy: 1, eye: 'dot', mouth: 'smile', lx: 0, rain: 0 };
+      if (ct >= 0 && ct < 3) {
+        cloud.eye = ct < 1.2 ? 'happy' : 'dot'; cloud.mouth = ct < 1.2 ? 'giggle' : 'smile';
+        const wob = Math.max(0, 1 - ct) * 0.06;
+        cloud.sx = 1 + Math.sin(T * 34) * wob; cloud.sy = 1 - Math.sin(T * 34) * wob;
+        cloud.rain = smooth(ct / 0.3) * (1 - smooth((ct - 2.4) / 0.6));
+      }
+      if (ct >= 0 && ct < 30) rainbow = Math.max(rainbow, 0.5 * smooth(ct / 1.5) * (1 - smooth((ct - 12) / 18)));
+    }
+    if (night > 0.5) cloud = { ...cloud, on: false };
+  }
+  app.frameSun = sun; app.frameCloud = cloud; app.frameRain = cloud.rain;
+  const warm = live ? 1 : st.warm;
+  const sleep = smooth((nap - 0.3) / 0.6);
+  poseField(field, T, sun, L.H, (f) => storyWake(f, T, field) * (1 - sleep * 0.86), dt);
+
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  drawSky(ctx, dpr, world, warm, night);
+  drawRainbow(ctx, dpr, world, rainbow * (1 - night));
+  if (sun.behindHill) drawSun(ctx, dpr, app.sunArt, sun);
+  drawLand(ctx, dpr, world, warm, night);
+  for (const f of field.flowers) if (f.back) drawFlower(ctx, dpr, app.art, f);
+  drawMid(ctx, dpr, world, warm, night);
+  for (const f of field.flowers) if (f.mid) drawFlower(ctx, dpr, app.art, f);
+  for (const f of field.flowers) if (!f.back && !f.mid) drawFlower(ctx, dpr, app.art, f);
+  drawFront(ctx, dpr, world, warm, night);
+  veil(ctx, dpr, L, COLORS.night.top, night * 0.3, L.H * 0.5);
+  if (!sun.behindHill) drawSun(ctx, dpr, app.sunArt, sun);
+  drawCloud(ctx, dpr, world, cloud, T);
+  drawSparkles(ctx, dpr, app.sparkles, T);
+  drawZs(ctx, dpr, sun, T, live ? smooth((nap - 0.8) / 0.2) + app.live.doze * 0.8 : 0, TEXT.script);
+  if (!params.preview) {
+    const rv = clamp01((T - STORY.words[0]) / STORY.words[1]);
+    drawWords(ctx, dpr, world, G.words.x, G.words.y, rv, night, 1);
+  }
+  // late at night everything is a little dimmer, and it opens from dark
+  const dim = app.night ? 0.16 * (1 - night) : 0;
+  veil(ctx, dpr, L, COLORS.night.top, dim);
+  const fade = 1 - smooth((T - app.start) / STORY.fadeIn);
+  veil(ctx, dpr, L, '#000000', fade);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+
+let lastNow = null;
+function frame(now) {
+  requestAnimationFrame(frame);
+  if (app.needsLayout) { app.needsLayout = false; layout(); }
+  const t0 = performance.now();
+  const T0 = app.clock.T;
+  tick(app.clock, now);
+  const T = app.clock.T;
+  const dt = Math.min(0.05, Math.max(0, lastNow === null ? 0 : (now - lastNow) / 1000));
+  lastNow = now;
+  if (T < app.lastT - 0.001) { app.sparkles.length = 0; }
+  // the runt's first bloom gets a spray of sparkles
+  if (T0 < STORY.runtOpen[0] + 0.15 && T >= STORY.runtOpen[0] + 0.15) addSparkles(app.sparkles, app.G.runtUp.x, app.G.runtUp.y, 12, app.L.U, T, fxRng);
+  app.lastT = T;
+  stepLive(T, dt);
+  draw(T, dt);
+  if (app.state === 'STORY' && T >= STORY.live) enterLive(T);
+  updateMusic(app, T, !app.clock.paused && !app.clock.frozen, app.nap > 0.5);
+  recordFrame(app.stats, now, performance.now() - t0);
+}
+
+function enterLive(T) {
+  app.state = 'LIVE';
+  app.live.touchT = T;
+  document.getElementById('rep').classList.add('on');
+  if (app.night && app.nightFrom === null) app.nightFrom = STORY.night[0];
+}
+
+// she follows a dragging finger with a soft lag
+function stepLive(T, dt) {
+  const lv = app.live, G = app.G;
+  if (!G || T < STORY.live) return;
+  if (lv.drag && lv.drag.moving) {
+    const k = 1 - Math.exp(-LIVE.follow * dt);
+    const tx = clamp(lv.drag.tx, G.r * 1.7, G.W - G.r * 1.7);
+    const ty = clamp(lv.drag.ty, Math.max(G.r * 1.8, 70 + G.r), G.hillTop - G.r * 1.3);
+    const nx = lerp(lv.x, tx, k), ny = lerp(lv.y, ty, k);
+    if (dt > 0) { lv.vx = (nx - lv.x) / dt; lv.vy = (ny - lv.y) / dt; }
+    lv.x = nx; lv.y = ny;
+    lv.fx = lv.x / G.W; lv.fy = lv.y / G.H; lv.placed = true;
+    if (T - lv.lastNote > 0.28 && Math.hypot(lv.vx, lv.vy) > G.U * 2) { touchSound(app, T, 'drag', lv.x); lv.lastNote = T; }
+  } else { lv.vx *= 0.8; lv.vy *= 0.8; }
+}
+
+// ---- touch ----
+let down = null;
+const sunHit = (x, y) => { const s = app.frameSun; return s && Math.hypot(x - s.x, y - s.y) < s.r * LIVE.grab; };
+canvas.addEventListener('pointerdown', (e) => {
+  if (down) return;
+  const T = app.clock.T;
+  down = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now() };
+  const lv = app.live;
+  if (app.state === 'LIVE') {
+    if (lv.doze > 0.3) lv.wokeAt = T;
+    lv.touchT = T;
+    lv.look = { x: e.clientX, y: e.clientY, t: T };
+    if (app.nap < 0.05 && sunHit(e.clientX, e.clientY)) lv.drag = { tx: e.clientX, ty: e.clientY, moving: false };
+    holdAwake(app, app.nap < 1);
+  }
+});
+canvas.addEventListener('pointermove', (e) => {
+  if (!down || e.pointerId !== down.id) return;
+  const lv = app.live;
+  if (app.state === 'LIVE') { lv.look = { x: e.clientX, y: e.clientY, t: app.clock.T }; lv.touchT = app.clock.T; }
+  if (lv.drag) {
+    lv.drag.tx = e.clientX; lv.drag.ty = e.clientY;
+    if (Math.hypot(e.clientX - down.x, e.clientY - down.y) >= 8) lv.drag.moving = true;
+  }
+});
+function endTouch(e, cancel) {
+  if (!down || e.pointerId !== down.id) return;
+  const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y), held = performance.now() - down.t;
+  const wasDrag = app.live.drag && app.live.drag.moving;
+  down = null;
+  app.live.drag = null;
+  if (cancel || wasDrag || moved >= 10 || held >= 500) return;
+  tap(e.clientX, e.clientY);
+}
+canvas.addEventListener('pointerup', (e) => endTouch(e, false));
+canvas.addEventListener('pointercancel', (e) => endTouch(e, true));
+canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+document.addEventListener('gesturestart', (e) => e.preventDefault());
+
+function tap(x, y) {
+  const T = app.clock.T, lv = app.live, U = app.L.U;
+  lv.taps++;
+  if (app.music.want && !app.music.on) { setSound(app, true); paintSnd(); snd.classList.remove('invite'); }
+  const f = hitFlower(app.field, x, y);
+  if (app.state === 'LIVE') {
+    if (sunHit(x, y)) {
+      if (app.nap >= 1) { lv.peekAt = T; touchSound(app, T, 'peek', x); }
+      else if (app.nap < 0.05) { lv.giggleAt = T; touchSound(app, T, 'sun', x); addSparkles(app.sparkles, app.frameSun.x, app.frameSun.y, 6, U, T, fxRng); }
+      return;
+    }
+    const c = app.frameCloud;
+    if (c && c.on) {
+      const b = cloudBox(app.world, c);
+      if (x > b.x0 && x < b.x1 && y > b.y0 && y < b.y1) { lv.cloudTapAt = T; touchSound(app, T, 'cloud', x); return; }
+    }
+  }
+  if (f && f.w > 0.5) {
+    bounce(f, x < f.hx ? 1 : -1);
+    lv.bounces++;
+    addSparkles(app.sparkles, f.hx, f.hy - f.R * 0.4, 4, U, T, fxRng);
+    touchSound(app, T, 'flower', x);
+    return;
+  }
+  if (app.state === 'LIVE') { addSparkles(app.sparkles, x, y, 5, U, T, fxRng); touchSound(app, T, 'sky', x); }
+}
+
+// ---- buttons ----
+const snd = document.getElementById('snd'), rep = document.getElementById('rep');
+const SND_KEY = 'lilsun.sound';
+try { app.music.want = localStorage.getItem(SND_KEY) === 'on'; } catch (e) { app.music.want = false; }
+const paintSnd = () => {
+  snd.setAttribute('aria-pressed', app.music.on ? 'true' : 'false');
+  snd.setAttribute('aria-label', app.music.on ? 'Turn sound off' : 'Turn sound on');
+};
+snd.addEventListener('click', () => {
+  setSound(app, !app.music.on);
+  app.music.want = app.music.on;
+  try { localStorage.setItem(SND_KEY, app.music.on ? 'on' : 'off'); } catch (e) { /* fine */ }
+  snd.classList.remove('invite');
+  paintSnd();
+});
+rep.addEventListener('click', () => {
+  rep.blur();
+  rep.classList.remove('on');
+  app.clock.T = 0; app.clock.last = null; app.start = 0;
+  app.state = 'STORY';
+  app.nightFrom = null; app.dayFrom = null;
+  app.live.placed = false; app.live.x = app.G.sky.x; app.live.y = app.G.sky.y; app.live.fx = 0.5; app.live.fy = app.G.sky.y / app.G.H;
+  app.sparkles.length = 0;
+  app.music.resync = true;
+  holdAwake(app, true);
+});
+if (!params.preview) snd.classList.add('on', 'invite');
+
+// ---- the world outside ----
+const onResize = () => { app.needsLayout = true; };
+window.addEventListener('resize', onResize);
+window.addEventListener('orientationchange', onResize);
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) pauseClock(app.clock); else resumeClock(app.clock);
+  lastNow = null;
+  app.music.resync = true;
+  if (app.music.syn) { if (document.hidden) app.music.syn.ctx.suspend().catch(() => {}); else if (app.music.on) app.music.syn.ctx.resume().catch(() => {}); }
+  if (!document.hidden && app.wake.want) { app.wake.sentinel = null; holdAwake(app, true); }
+});
+window.addEventListener('hashchange', () => { const n = readName(location.hash); if (n && n !== app.name) { app.name = n; app.needsLayout = true; } });
+setInterval(() => {
+  const n = readNight();
+  if (n === app.night) return;
+  app.night = n;
+  const T = app.clock.T;
+  if (app.state !== 'LIVE') return;
+  if (n) { app.nightFrom = T; app.dayFrom = null; } else { app.dayFrom = T; app.nightFrom = null; app.live.wokeAt = T; }
+}, 60000);
+setInterval(() => { if (app.state === 'LIVE' && app.nap >= 1 && app.wake.want) holdAwake(app, false); }, 5000);
+
+if (params.test) {
+  window.__sun = {
+    get state() { return app.state; }, get T() { return app.clock.T; }, get name() { return app.name; }, get L() { return app.L; },
+    get sun() { const s = app.frameSun; return s && { x: s.x, y: s.y, r: s.r, eye: s.eye, cap: s.cap }; },
+    get sunBox() { const s = app.frameSun; const R = s.r * 1.75; return { x0: s.x - R, y0: s.y - R, x1: s.x + R, y1: s.y + R }; },
+    get cloud() { const c = app.frameCloud; return c && c.on ? { ...cloudBox(app.world, c), x: c.x, y: c.y, rain: c.rain } : null; },
+    get heads() { return app.field.flowers.map(headBox); },
+    get flowers() { return app.field.flowers.map((f) => ({ x: f.hx, y: f.hy, R: f.R, w: f.w, nx: f.nx, back: f.back, runt: !!f.runt })); },
+    get awake() { return app.field.flowers.filter((f) => f.w > 0.95).length; },
+    get runt() { return app.field.runt.w; }, get count() { return app.field.flowers.length; },
+    get taps() { return app.live.taps; }, get bounces() { return app.live.bounces; }, get dragging() { return !!(app.live.drag && app.live.drag.moving); },
+    get nap() { return app.nap || 0; }, get doze() { return app.live.doze || 0; }, get night() { return app.night; },
+    get notes() { return app.music.notes; }, get sound() { return app.music.on; }, get wake() { return app.wake.state; },
+    get frames() { return frameSummary(app.stats); }, get start() { return app.start; },
+    get wordsBox() { const w = app.world.words.day, g = app.G.words; return { x0: g.x - w.w / 2, y0: g.y - w.h / 2, x1: g.x + w.w / 2, y1: g.y + w.h / 2, text: app.world.words.text }; },
+    patch(x, y, w, h) {
+      const d = ctx.getImageData(Math.round(x * app.dpr), Math.round(y * app.dpr), Math.max(1, Math.round(w * app.dpr)), Math.max(1, Math.round(h * app.dpr))).data;
+      let r = 0, g = 0, b = 0; const n = d.length / 4;
+      for (let i = 0; i < d.length; i += 4) { r += d[i]; g += d[i + 1]; b += d[i + 2]; }
+      return [r / n, g / n, b / n];
+    },
+    resetStats() { app.stats.n = 0; app.stats.i = 0; app.stats.last = null; },
+    idle(s) { app.live.touchT = app.clock.T - s; },
+  };
+}
+
+holdAwake(app, true);
+layout();
+app.needsLayout = false;
+requestAnimationFrame(frame);
+
+return {  };
+})();
+})();</script>
+</body>
+</html>
