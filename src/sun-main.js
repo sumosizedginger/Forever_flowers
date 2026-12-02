@@ -10,7 +10,7 @@ import { paintFlowers, paintSun } from './sun-art.js';
 import { buildField, poseField, drawFlower, headBox, hitFlower, bounce } from './sun-field.js';
 import { pose, blendPose, drawSun, sunState } from './sun-char.js';
 import { storyAt, storyWake, wakeStartOf, stirs, storyNod } from './sun-story.js';
-import { buildWorld, drawSky, drawLand, drawMid, drawFront, drawRainbow, drawCloud, cloudBox, makeSparkles, addSparkles, drawSparkles, drawZs, drawWords, veil } from './sun-scene.js';
+import { buildWorld, makeWords, drawSky, drawLand, drawMid, drawFront, drawRainbow, drawCloud, cloudBox, makeSparkles, addSparkles, drawSparkles, drawZs, drawWords, wordsEnd, veil, drawTwinkles, drawShooting, drawHint, hintBox } from './sun-scene.js';
 import { makeMusic, setSound, updateMusic, buildCues, touchSound } from './sun-music.js';
 import { readName } from './fav-name.js';
 import { makeWakeLock, holdAwake } from './wakelock.js';
@@ -21,6 +21,7 @@ const num = (k) => (q.has(k) && Number.isFinite(parseFloat(q.get(k))) ? parseFlo
 const params = { t: num('t'), seed: num('seed'), from: num('from'), test: q.has('test'), full: q.has('full'), preview: q.has('preview'), tod: q.get('tod'), name: q.get('name') };
 const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const KEY = 'lilsun.visits';
+const PLAYED_KEY = 'lilsun.played';
 
 const canvas = document.getElementById('c');
 const ctx = canvas.getContext('2d', { alpha: false });
@@ -51,6 +52,8 @@ app.night = readNight();
 // opening never spoils the ending on the next one.
 let visits = 0;
 try { visits = parseInt(localStorage.getItem(KEY) || '0', 10) || 0; } catch (e) { /* storage blocked: every visit is a first */ }
+try { app.played = localStorage.getItem(PLAYED_KEY) === '1'; } catch (e) { app.played = false; }
+app.hintGoneAt = -99; app.shooting = [];
 function countVisit() {
   if (app.counted) return;
   app.counted = true;
@@ -92,6 +95,8 @@ function layout() {
   G.wakingAt = (T) => { let cur = null; for (const f of byOrder) { if (wakeStartOf(f, app.field) <= T) cur = f; else break; } return cur; };
   // the words sit between her and the tallest flowers
   const tallest = Math.min(...app.field.flowers.map((f) => f.by - f.Ls * 1.04 - f.R * 1.5));
+  const room = tallest - (G.sky.y + r * 1.9);
+  for (let s = 0.92; app.world.words.day.h > room * 0.96 && s > 0.5; s *= 0.92) app.world.words = makeWords(L, app.name, s);
   const ww = app.world.words.day;
   G.words = { x: W / 2, y: clamp((G.sky.y + r * 2.1 + tallest - ww.h * 0.3) / 2, G.sky.y + r * 1.9 + ww.h * 0.5, tallest - ww.h * 0.5) };
   app.G = G;
@@ -276,11 +281,21 @@ function draw(T, dt) {
   app.frameSun = sun; app.frameCloud = cloud;
   const warm = live ? 1 : st.warm;
   const sleep = smooth((nap - 0.3) / 0.6);
-  for (const f of field.flowers) f.nod = live ? 0 : storyNod(f, T, G.cx, G.W);
+  for (const f of field.flowers) {
+    f.nod = live ? 0 : storyNod(f, T, G.cx, G.W);
+    // carried close, a flower lifts and opens a little toward her
+    let near = 0;
+    if (live) { const d = Math.hypot(sun.x - f.hx, sun.y - f.hy); near = clamp01(1 - (d - f.R) / (G.r * 3.2)) * (1 - smooth((nap - 0.2) / 0.4)); }
+    f.perk = (f.perk || 0) + (near - (f.perk || 0)) * (1 - Math.exp(-5 * dt));
+    if (f.perk > 0.6 && !f.perked) { f.perked = true; addSparkles(app.sparkles, f.hx, f.hy - f.R * 0.6, 2, L.U * 0.5, T, fxRng); }
+    else if (f.perk < 0.25) f.perked = false;
+  }
   poseField(field, T, sun, L.H, (f) => storyWake(f, T, field) * (1 - sleep * 0.86), dt);
 
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   drawSky(ctx, dpr, world, warm, night);
+  drawTwinkles(ctx, dpr, world, T, night);
+  drawShooting(ctx, dpr, app.shooting, T, night);
   drawRainbow(ctx, dpr, world, rainbow * (1 - night));
   if (sun.behindHill) drawSun(ctx, dpr, app.sunArt, sun);
   drawLand(ctx, dpr, world, warm, night);
@@ -300,6 +315,14 @@ function draw(T, dt) {
   drawSparkles(ctx, dpr, app.sparkles, T);
   if (live && app.invite && !params.preview) drawNote(T, night);
   drawZs(ctx, dpr, sun, T, live ? smooth((nap - 0.8) / 0.2) + app.live.doze * 0.8 : 0, TEXT.script);
+  // the little how-to note, until she starts playing
+  {
+    const want = live && !params.preview && !app.played && nap < 0.3;
+    const a0 = want ? smooth((T - STORY.live - 1.2) / 1) : 0;
+    app.hintA = app.hintGoneAt > -50 ? Math.min(app.hintA || 0, 1 - smooth((T - app.hintGoneAt) / 0.6)) : a0;
+    if (app.hintGoneAt > -50 && !app.played) app.hintA = 0;
+    drawHint(ctx, dpr, world, app.hintA, app.night ? 1 : 0);
+  }
   if (!params.preview) {
     const rv = clamp01((T - STORY.words[0]) / STORY.words[1]);
     drawWords(ctx, dpr, world, G.words.x, G.words.y, rv, night, 1);
@@ -328,7 +351,10 @@ function frame(now) {
   for (const b of stirs()) if (T0 < b && T >= b) addSparkles(app.sparkles, app.G.runtUp.x, app.G.runtUp.y + app.G.runtR * 0.6, 3, app.L.U * 0.6, T, fxRng);
   // the greeting has landed: say it for screen readers, and count the visit
   const said = STORY.words[0] + STORY.words[1];
-  if (T >= said && !app.spoken && !params.preview) { app.spoken = true; say.textContent = app.name ? 'hi ' + app.name + ' :)' : 'hi :)'; }
+  if (T >= said && !app.spoken && !params.preview) {
+    app.spoken = true; say.textContent = app.world.words.text;
+    if (T - said < 0.5) { const e = wordsEnd(app.world, app.G.words.x, app.G.words.y); addSparkles(app.sparkles, e.x, e.y, 6, app.L.U * 0.7, T, fxRng); }
+  }
   if (T >= said && !app.clock.frozen && !params.preview) countVisit();
   app.lastT = T;
   stepLive(T, dt);
@@ -452,6 +478,8 @@ canvas.addEventListener('pointerdown', (e) => {
     const onHer = sunHit(e.clientX, e.clientY);
     if (onHer) lv.drag = { tx: e.clientX, ty: e.clientY, moving: false };
     // asleep, only she can be woken, and only by carrying her
+    // she's playing: the how-to note goes, and stays gone on later visits
+    if (!app.played) { app.played = true; app.hintGoneAt = T; try { localStorage.setItem(PLAYED_KEY, '1'); } catch (err) { /* fine */ } }
     if (!asleep()) {
       if (lv.doze > 0.3) lv.wokeAt = T;
       lv.touchT = T;
@@ -519,7 +547,17 @@ function tap(x, y) {
     touchSound(app, T, 'flower', x);
     return;
   }
-  if (app.state === 'LIVE') { addSparkles(app.sparkles, x, y, 5, U, T, fxRng); if (!asleep()) touchSound(app, T, 'sky', x); }
+  if (app.state === 'LIVE') {
+    if (app.nightSky > 0.5 && y < app.G.hillTop) {
+      const dir = x > app.L.W / 2 ? -1 : 1;
+      app.shooting.push({ x, y, dx: dir * app.L.W * 0.42, dy: app.L.H * 0.14, t0: T, dur: 1.0, k: Math.max(0.8, app.L.U / 45) });
+      if (app.shooting.length > 4) app.shooting.shift();
+      lv.stars = (lv.stars || 0) + 1;
+      if (!asleep()) touchSound(app, T, 'star', x);
+      return;
+    }
+    addSparkles(app.sparkles, x, y, 5, U, T, fxRng); if (!asleep()) touchSound(app, T, 'sky', x);
+  }
 }
 
 // ---- buttons ----
@@ -548,7 +586,7 @@ rep.addEventListener('click', () => {
   app.nightFrom = null; app.dayFrom = null;
   app.live.placed = false; app.live.x = app.G.sky.x; app.live.y = app.G.sky.y; app.live.fx = 0.5; app.live.fy = app.G.sky.y / app.G.H;
   app.sparkles.length = 0;
-  app.spoken = false; say.textContent = '';
+  app.spoken = false; say.textContent = ''; app.shooting.length = 0;
   app.music.resync = true;
   holdAwake(app, true);
 });
@@ -597,7 +635,7 @@ if (params.test) {
     get taps() { return app.live.taps; }, get bounces() { return app.live.bounces; }, get dragging() { return !!(app.live.drag && app.live.drag.moving); },
     get nap() { return app.nap || 0; }, get doze() { return app.live.doze || 0; }, get night() { return app.night; },
     get notes() { return app.music.notes; }, get sound() { return app.music.on; }, get wake() { return app.wake.state; },
-    get frames() { return frameSummary(app.stats); }, get start() { return app.start; }, get said() { return say.textContent; }, get invite() { return !!app.invite; }, get cap() { return app.frameSun ? app.frameSun.cap : 0; },
+    get frames() { return frameSummary(app.stats); }, get start() { return app.start; }, get said() { return say.textContent; }, get invite() { return !!app.invite; }, get hint() { return app.hintA || 0; }, get hintBox() { return hintBox(app.world, app.night); }, get stars() { return app.live.stars || 0; }, get shooting() { return app.shooting.length; }, get perk() { return Math.max(...app.field.flowers.map((f) => f.perk || 0)); }, get cap() { return app.frameSun ? app.frameSun.cap : 0; },
     get visits() { try { return parseInt(localStorage.getItem(KEY) || '0', 10) || 0; } catch (e) { return -1; } },
     get uiBox() { const b = ui.getBoundingClientRect(); return { x0: b.left, y0: b.top, x1: b.right, y1: b.bottom }; },
     get wordsBox() { const w = app.world.words.day, g = app.G.words; return { x0: g.x - w.w / 2, y0: g.y - w.h / 2, x1: g.x + w.w / 2, y1: g.y + w.h / 2, text: app.world.words.text }; },

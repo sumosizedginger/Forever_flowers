@@ -19,7 +19,7 @@ const SMALL = { width: 360, height: 640, dpr: 2, touch: true };
 const DESK = { width: 1280, height: 800, dpr: 1 };
 const LAND = { width: 844, height: 390, dpr: 2, touch: true };
 const LIMITS = { median: 20, p95: 33 };
-const BEATS = [1, 2.5, 4.3, 7.5, 10.2, 11.8, 12.6, 12.95, 13.6, 16, 18, 21.4, 22.3, 23.1, 24.6, 26.5, 28, 30.4, 31.6, 32.6, 33.2];
+const BEATS = [1, 2.5, 4.3, 7.5, 10.2, 11.8, 12.6, 12.95, 13.6, 16, 18, 21.4, 22.3, 23.1, 24, 25.5, 27.4, 29, 31.2, 32.6, 34, 35.2];
 const NAME = 'Sunny';
 const ENC = '#' + Buffer.from(NAME, 'utf8').toString('base64url');
 
@@ -92,21 +92,21 @@ for (const t of BEATS) {
   }
 }
 for (const [vp, name] of [[DESK, 'desktop'], [LAND, 'landscape'], [SMALL, 'small phone']]) {
-  for (const t of [7.5, 11.8, 23.6, 33.2]) {
+  for (const t of [7.5, 11.8, 23.6, 35.2]) {
     const inf = await frozen(vp, t, `${name} ${t}`);
     if (t === 11.8) clip(`${name}, the cloud`, inf);
     if (t === 23.6) clip(`${name}, waiting by the runt`, inf);
-    if (t === 33.2) clip(`${name}, the end`, inf, true);
-    if (t === 33.2 && name === 'small phone') check('face', 'her face reads on a small phone too (body at least 44px across)', inf.r * 2 >= 44, { px: +(inf.r * 2).toFixed(1) });
+    if (t === 35.2) clip(`${name}, the end`, inf, true);
+    if (t === 35.2 && name === 'small phone') check('face', 'her face reads on a small phone too (body at least 44px across)', inf.r * 2 >= 44, { px: +(inf.r * 2).toFixed(1) });
   }
 }
-clip('phone, up in her nightcap', await frozen(PHONE, 38, 'night: up in her cap', '&tod=night'));
-const nightInf = await frozen(PHONE, 62, 'night: asleep', '&tod=night');
+clip('phone, up in her nightcap', await frozen(PHONE, 41, 'night: up in her cap', '&tod=night'));
+const nightInf = await frozen(PHONE, 64, 'night: asleep', '&tod=night');
 clip('phone, asleep at night', nightInf);
-await frozen(DESK, 62, 'desktop night', '&tod=night');
+await frozen(DESK, 64, 'desktop night', '&tod=night');
 
 // ---- nothing anywhere above 95% lightness (the halo by day was the risk) ----
-for (const [t, tod] of [[14.5, 'day'], [23.6, 'day'], [30.4, 'day'], [38, 'night']]) {
+for (const [t, tod] of [[13.2, 'day'], [23.6, 'day'], [31.2, 'day'], [41, 'night']]) {
   const { context, page } = await open(PHONE, `?t=${t}&seed=1&test&full&tod=${tod}`);
   const L = await S(page, () => {
     const c = document.getElementById('c'); const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
@@ -117,8 +117,8 @@ for (const [t, tod] of [[14.5, 'day'], [23.6, 'day'], [30.4, 'day'], [38, 'night
   await context.close();
 }
 {
-  const { context, page } = await open(PHONE, '?t=34&seed=1&test&full');
-  check('a11y', 'the greeting is there for a screen reader', (await page.textContent('#say')) === 'hi Sunny :)', await page.textContent('#say'));
+  const { context, page } = await open(PHONE, '?t=36&seed=1&test&full');
+  check('a11y', 'the greeting is there for a screen reader', (await page.textContent('#say')) === 'A sunny sun for a beautiful woman named Sunny.', await page.textContent('#say'));
   await context.close();
 }
 
@@ -135,11 +135,11 @@ for (const [t, tod] of [[14.5, 'day'], [23.6, 'day'], [30.4, 'day'], [38, 'night
     const gap = Math.max(b.x0 - (s.x + R), (s.x - R) - b.x1, b.y0 - (s.y + R), (s.y - R) - b.y1);
     check('story', 'she sits beside the sleeping runt, close but not touching it', wait.runt < 0.3 && gap > 0 && gap < s.r * 3, { runt: +wait.runt.toFixed(2), gap: +gap.toFixed(1) });
   }
-  const runt = await at(26.6, () => ({ runt: window.__sun.runt, sun: window.__sun.sun, fl: window.__sun.flowers.find((f) => f.runt) }));
+  const runt = await at(27.5, () => ({ runt: window.__sun.runt, sun: window.__sun.sun, fl: window.__sun.flowers.find((f) => f.runt) }));
   check('story', 'it opens on its own, last, and turns to her', runt.runt > 0.95 && Math.sign(runt.fl.nx) === Math.sign(runt.sun.x - runt.fl.x) && Math.hypot(runt.sun.x - runt.fl.x, runt.sun.y - runt.fl.y) < runt.sun.r * 5, { runt: runt.runt, d: +Math.hypot(runt.sun.x - runt.fl.x, runt.sun.y - runt.fl.y).toFixed(1) });
   const cl = await at(17.5, () => window.__sun.storyCloud);
   check('story', 'the grumpy cloud is gone for good once she shines', cl === null, cl);
-  const end = await at(33.2, () => { const s = window.__sun.sun; const fl = window.__sun.flowers; return { faced: fl.filter((f) => Math.sign(f.nx) === Math.sign(s.x - f.x) || Math.abs(s.x - f.x) < 20).length, n: fl.length, eye: s.eye }; });
+  const end = await at(35.2, () => { const s = window.__sun.sun; const fl = window.__sun.flowers; return { faced: fl.filter((f) => Math.sign(f.nx) === Math.sign(s.x - f.x) || Math.abs(s.x - f.x) < 20).length, n: fl.length, eye: s.eye }; });
   check('story', 'at the end every flower faces her', end.faced === end.n, end);
 }
 function window_hill_guess() { return PHONE.height * 0.5; }
@@ -159,14 +159,18 @@ async function perf(vp, label, query) {
 }
 await perf(PHONE, 'phone 4x, dawn, the hop and the cloud (0s to 11s)', '?seed=1&test&full');
 await perf(PHONE, 'phone 4x, the slip, the shine, the rainbow and the field waking (10s to 21s)', '?seed=1&test&full&from=10');
-await perf(PHONE, 'phone 4x, the runt, the blush, the words and the bow (21s to 32s)', '?seed=1&test&full&from=21');
+await perf(PHONE, 'phone 4x, the runt, the blush, the words and the bow (24s to 35s)', '?seed=1&test&full&from=24');
 await perf(DESK, 'desktop 4x, the field waking (13s to 24s)', '?seed=1&test&full&from=13');
-await perf(PHONE, 'phone 4x, falling asleep at night (50s to 61s)', '?seed=1&test&full&from=50&tod=night');
+await perf(PHONE, 'phone 4x, falling asleep at night (52s to 63s)', '?seed=1&test&full&from=52&tod=night');
 
 // ---- touch, after the story ----
 {
-  const { context, page } = await open(PHONE, '?seed=3&test&full&from=34&tod=day');
+  const { context, page } = await open(PHONE, '?seed=3&test&full&from=36&tod=day');
   await page.waitForFunction(() => window.__sun.state === 'LIVE');
+  await page.waitForTimeout(2600);
+  const hb = await S(page, () => ({ a: window.__sun.hint, box: window.__sun.hintBox, W: window.__sun.L.W, H: window.__sun.L.H }));
+  check('hint', 'after the story a little note says what she can do', hb.a > 0.9, { a: hb.a });
+  check('hint', 'the note fits on screen', hb.box.x0 >= 8 && hb.box.x1 <= hb.W - 8 && hb.box.y1 <= hb.H, hb.box);
   const s0 = await S(page, () => window.__sun.sun);
   const face0 = await S(page, () => window.__sun.flowers.map((f) => f.nx));
   await page.mouse.move(s0.x, s0.y);
@@ -174,6 +178,9 @@ await perf(PHONE, 'phone 4x, falling asleep at night (50s to 61s)', '?seed=1&tes
   await page.mouse.move(s0.x - 40, s0.y + 30, { steps: 4 });
   await page.waitForTimeout(100);
   const during = await S(page, () => window.__sun.dragging);
+  await page.waitForTimeout(700);
+  check('hint', 'the note fades the moment she starts playing', (await S(page, () => window.__sun.hint)) < 0.05);
+
   await page.mouse.move(70, 360, { steps: 12 });
   await page.waitForTimeout(700);
   await page.mouse.up();
@@ -182,6 +189,15 @@ await perf(PHONE, 'phone 4x, falling asleep at night (50s to 61s)', '?seed=1&tes
   const turned = face1.filter((v, i) => v < face0[i] - 0.05).length;
   check('touch', 'she can be dragged around the sky', during && Math.hypot(s1.x - s0.x, s1.y - s0.y) > 100, { from: [s0.x, s0.y].map(Math.round), to: [s1.x, s1.y].map(Math.round) });
   check('touch', 'the sunflowers turn to follow her', turned >= face0.length * 0.6, { turned, of: face0.length });
+  {
+    const f = await S(page, () => window.__sun.flowers.filter((q) => !q.back).sort((a, b) => a.y - b.y)[0]);
+    const a = await S(page, () => window.__sun.sun);
+    await page.mouse.move(a.x, a.y); await page.mouse.down();
+    await page.mouse.move(f.x + f.R * 1.6, f.y - f.R * 1.2, { steps: 14 }); await page.waitForTimeout(900);
+    const pk = await S(page, () => window.__sun.perk);
+    await page.mouse.up();
+    check('touch', 'carried close, a sunflower perks up toward her', pk > 0.4, { perk: +pk.toFixed(2) });
+  }
   check('touch', 'a drag is not a tap', (await S(page, () => window.__sun.taps)) === 0);
   // carried up under the buttons and let go there: she stays clear, the drag ends
   {
@@ -238,6 +254,10 @@ await perf(PHONE, 'phone 4x, falling asleep at night (50s to 61s)', '?seed=1&tes
   await page.waitForTimeout(300);
   const back = await S(page, () => ({ state: window.__sun.state, T: window.__sun.T, awake: window.__sun.awake }));
   check('ui', 'replay starts the story from the top', back.state === 'STORY' && back.T < 1.5 && back.awake === 0, back);
+  await page.reload();
+  await page.waitForFunction(() => window.__sun && window.__sun.state === 'LIVE');
+  await page.waitForTimeout(2600);
+  check('hint', 'once she has played, the note never comes back', (await S(page, () => window.__sun.hint)) === 0);
   await context.close();
 }
 {
@@ -279,7 +299,7 @@ await perf(PHONE, 'phone 4x, falling asleep at night (50s to 61s)', '?seed=1&tes
   await context.addInitScript(() => { try { localStorage.setItem('lilsun.sound', 'on'); } catch (e) {} });
   const page = await context.newPage();
   page.on('pageerror', (e) => errors.push('sound-remembered: ' + e.message));
-  await page.goto(BASE + '?seed=3&test&full&from=34' + ENC);
+  await page.goto(BASE + '?seed=3&test&full&from=36' + ENC);
   await page.waitForFunction(() => window.__sun && window.__sun.state === 'LIVE');
   await page.mouse.click(40, 140);
   await page.waitForTimeout(600);
@@ -289,7 +309,7 @@ await perf(PHONE, 'phone 4x, falling asleep at night (50s to 61s)', '?seed=1&tes
 {
   // night: after the story she is up in her nightcap and can be played with
   {
-    const { context, page } = await open(PHONE, '?seed=3&test&full&from=34&tod=night');
+    const { context, page } = await open(PHONE, '?seed=3&test&full&from=36&tod=night');
     await page.waitForTimeout(2500);
     const a = await S(page, () => ({ ...window.__sun.sun, nap: window.__sun.nap }));
     check('night', 'at night, after the story, she is up in her nightcap, not asleep', a.cap > 0.9 && a.nap === 0 && a.eye !== 'sleep', a);
@@ -298,10 +318,15 @@ await perf(PHONE, 'phone 4x, falling asleep at night (50s to 61s)', '?seed=1&tes
     const d = await S(page, () => window.__sun.dragging);
     await page.mouse.up();
     check('night', 'and she can be carried around in it', d === true);
+    await page.waitForTimeout(1400);
+    await page.mouse.click(40, 110);
+    await page.waitForTimeout(200);
+    const ss = await S(page, () => ({ stars: window.__sun.stars, flying: window.__sun.shooting }));
+    check('night', 'a tap on the night sky sends a shooting star', ss.stars === 1 && ss.flying === 1, ss);
     await context.close();
   }
   // left alone she goes to sleep; a tap gets one sleepy peek
-  const { context, page } = await open(PHONE, '?seed=3&test&full&from=50&tod=night');
+  const { context, page } = await open(PHONE, '?seed=3&test&full&from=52&tod=night');
   await page.waitForFunction(() => window.__sun.nap >= 1, null, { timeout: 20000 });
   const s = await S(page, () => ({ ...window.__sun.sun, nap: window.__sun.nap }));
   check('night', 'left alone at night, she sleeps on the hill in her cap', s.cap > 0.9 && s.eye === 'sleep', s);
@@ -329,9 +354,9 @@ await perf(PHONE, 'phone 4x, falling asleep at night (50s to 61s)', '?seed=1&tes
 }
 {
   // a visit counts once the greeting lands; then a return visit joins near the end
-  const { context, page } = await open(PHONE, '?seed=4&test&from=31.5');
+  const { context, page } = await open(PHONE, '?seed=4&test&from=33.5');
   const before = await S(page, () => window.__sun.visits);
-  await page.waitForFunction(() => window.__sun.T > 32.2, null, { timeout: 8000 });
+  await page.waitForFunction(() => window.__sun.T > 34.3, null, { timeout: 8000 });
   await page.goto(BASE + '?seed=4&test' + ENC);
   await page.waitForFunction(() => window.__sun && window.__sun.frames.count > 3);
   const second = await S(page, () => window.__sun.start);
@@ -361,11 +386,11 @@ await perf(PHONE, 'phone 4x, falling asleep at night (50s to 61s)', '?seed=1&tes
 {
   const { context, page } = await open(PHONE, '?seed=1&test', ENC, { reducedMotion: 'reduce' });
   const r = await S(page, () => ({ T: window.__sun.T, awake: window.__sun.awake, n: window.__sun.count }));
-  check('motion', 'reduced motion goes straight to the finished field', r.T > 33.6 && r.awake === r.n, r);
+  check('motion', 'reduced motion goes straight to the finished field', r.T > 35.7 && r.awake === r.n, r);
   await context.close();
 }
 // ---- her name ----
-for (const [hash, want, what] of [[ENC, 'hi Sunny :)', 'her name in the link'], ['', 'hi :)', 'no name in the link'], ['#%3Cscript%3E', 'hi :)', 'a junk hash is never shown']]) {
+for (const [hash, want, what] of [[ENC, 'A sunny sun for a beautiful woman named Sunny.', 'her name in the link'], ['', 'A sunny sun, just for you :)', 'no name in the link'], ['#%3Cscript%3E', 'A sunny sun, just for you :)', 'a junk hash is never shown']]) {
   const { context, page } = await open(PHONE, '?seed=1&test&full', hash);
   const t = await S(page, () => window.__sun.wordsBox.text);
   check('name', `${what}: "${want}"`, t === want, t);

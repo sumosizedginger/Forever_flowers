@@ -161,6 +161,7 @@ export function touchSound(app, T, kind, x) {
   else if (kind === 'cloud') [79, 84, 76, 88, 81, 86].forEach((n, i) => harp(m.syn, t + 0.3 + i * 0.2, n, 0.2, pan));
   else if (kind === 'drag') harp(m.syn, t, c[Math.floor(Math.random() * 3)] + 24, 0.16, pan);
   else if (kind === 'peek') celesta(m.syn, t, 84, 0.22, pan);
+  else if (kind === 'star') [96, 93, 91, 88, 84, 81, 79].forEach((n, i) => harp(m.syn, t + i * 0.07, n, 0.18 - i * 0.012, pan + (i / 7) * (x < app.L.W / 2 ? 0.5 : -0.5)));
   else harp(m.syn, t, c[Math.floor(Math.random() * 3)] + 24, 0.22, pan);
   m.notes++;
 }

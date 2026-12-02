@@ -2,8 +2,8 @@
 // night; the rainbow; the cloud with its little face; rain; sparkles; the
 // sleepy z's; and the words. All of it places images painted once.
 import { COLORS, SIZE, LIVE } from './sun-config.js';
-import { paintSky, paintLand, paintLip, paintCloud, paintRainbow, paintWords, landShape } from './sun-art.js';
-import { sparkleSprite } from './sprites.js';
+import { paintSky, paintLand, paintLip, paintCloud, paintRainbow, paintWords, paintHint, landShape } from './sun-art.js';
+import { sparkleSprite, starSprite } from './sprites.js';
 import { makeRng, rgba, clamp01, smooth, TAU } from './util.js';
 
 export function buildWorld(L, seed, name) {
@@ -26,9 +26,76 @@ export function buildWorld(L, seed, name) {
   world.cloud = { w: cw, gray: paintCloud(cw, L.dpr, false), happy: paintCloud(cw, L.dpr, true) };
   const rbR = Math.min(Math.max(L.W * 0.46, L.H * 0.24), L.H * 0.42);
   world.rainbow = { ...paintRainbow(rbR, L.dpr), cx: L.W * 0.2, cy: shape.far(L.W * 0.2) + L.H * 0.05 };
-  const text = name ? `hi ${name} :)` : 'hi :)';
-  world.words = { day: paintWords(L, text, COLORS.words), night: paintWords(L, text, COLORS.wordsNight), text };
+  world.words = makeWords(L, name, 1);
+  const hint1 = 'psst... you can carry the sun around';
+  world.hint = {
+    day: paintHint(L, [hint1, 'and tap her, the flowers and the clouds']),
+    night: paintHint(L, [hint1, 'and tap her, the flowers and the night sky']),
+  };
+  // a few brighter stars that twinkle, over the ones painted into the sky
+  const sr = makeRng(seed ^ 0x5a5);
+  world.twinkle = [];
+  const n = Math.round(12 + (L.W * L.H) / 26000);
+  for (let i = 0; i < n; i++) world.twinkle.push({ x: sr.range(0, L.W), y: sr.range(0, L.H * 0.5), s: sr.range(4, 9), hz: sr.range(0.25, 0.7), ph: sr.range(0, TAU) });
   return world;
+}
+
+export const greeting = (name) => (name ? `A sunny sun for a beautiful woman named ${name}.` : 'A sunny sun, just for you :)');
+export function makeWords(L, name, scale) {
+  const text = greeting(name);
+  return { day: paintWords(L, text, COLORS.words, scale), night: paintWords(L, text, COLORS.wordsNight, scale), text };
+}
+
+export function drawTwinkles(ctx, dpr, world, T, n) {
+  if (n <= 0.02) return;
+  const img = starSprite('#F2EEFF');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  for (const s of world.twinkle) {
+    const tw = Math.sin(T * s.hz * TAU + s.ph);
+    const a = n * (0.3 + 0.55 * tw * tw);
+    const z = s.s * (0.75 + 0.35 * tw * tw);
+    ctx.globalAlpha = a;
+    ctx.drawImage(img, s.x - z, s.y - z, z * 2, z * 2);
+  }
+  ctx.globalAlpha = 1;
+}
+
+// A shooting star: a bright head and a fading tail of light.
+export function drawShooting(ctx, dpr, list, T, n) {
+  if (!list.length) return;
+  const img = starSprite('#F2EEFF');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  for (let i = list.length - 1; i >= 0; i--) {
+    const st = list[i];
+    const u = (T - st.t0) / st.dur;
+    if (u >= 1.25 || u < 0) { if (u >= 1.25) list.splice(i, 1); continue; }
+    const fade = n * (1 - smooth((u - 0.75) / 0.5));
+    for (let j = 0; j < 14; j++) {
+      const v = Math.max(0, Math.min(1, u) - j * 0.022);
+      const e = 1 - (1 - v) * (1 - v);
+      const x = st.x + st.dx * e, y = st.y + st.dy * e;
+      const z = (j === 0 ? 7 : 5.5 - j * 0.3) * st.k;
+      ctx.globalAlpha = fade * (j === 0 ? 0.95 : 0.7 * (1 - j / 14));
+      ctx.drawImage(img, x - z, y - z, z * 2, z * 2);
+    }
+  }
+  ctx.globalAlpha = 1;
+}
+
+export function drawHint(ctx, dpr, world, a, n) {
+  if (a <= 0.01) return;
+  const L = world.L;
+  const img = n > 0.5 ? world.hint.night : world.hint.day;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.globalAlpha = a;
+  const y = L.H - img.h - Math.max(12, L.U * 0.35);
+  ctx.drawImage(img.c, (L.W - img.w) / 2, y, img.w, img.h);
+  ctx.globalAlpha = 1;
+}
+export function hintBox(world, night) {
+  const L = world.L, img = night ? world.hint.night : world.hint.day;
+  const y = L.H - img.h - Math.max(12, L.U * 0.35);
+  return { x0: (L.W - img.w) / 2, y0: y, x1: (L.W + img.w) / 2, y1: y + img.h };
 }
 
 // Draw one layer of the world in a blend of lights: w is warmth, n is night.
@@ -183,20 +250,44 @@ export function drawZs(ctx, dpr, s, T, a, font) {
   ctx.globalAlpha = 1;
 }
 
+// Written in, line after line, with a soft wet edge of ink.
 export function drawWords(ctx, dpr, world, x, y, reveal, n, alpha) {
   if (reveal <= 0 || alpha <= 0) return;
   const W = world.words;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   const d = W.day;
-  const cut = d.w * smooth(reveal);
-  ctx.save();
-  ctx.beginPath();
-  ctx.rect(x - d.w / 2, y - d.h / 2, cut, d.h);
-  ctx.clip();
-  if (n < 1) { ctx.globalAlpha = alpha * (1 - n); ctx.drawImage(d.c, x - d.w / 2, y - d.h / 2, d.w, d.h); }
-  if (n > 0) { ctx.globalAlpha = alpha * n; ctx.drawImage(W.night.c, x - d.w / 2, y - d.h / 2, d.w, d.h); }
-  ctx.restore();
+  const k = d.c.width / d.w;
+  const ox = x - d.w / 2, oy = y - d.h / 2;
+  const F = d.size * 1.1, SL = 7;
+  const sum = d.rows.reduce((a, r) => a + r.w, 0);
+  let P = smooth(reveal) * (sum + F);
+  const put = (img, a) => {
+    if (a <= 0.003) return;
+    let p = P;
+    for (const r of d.rows) {
+      const lp = Math.min(r.w + F, Math.max(0, p));
+      p -= r.w;
+      if (lp <= 0) break;
+      const solid = Math.min(r.w, lp - F);
+      if (solid > 0) { ctx.globalAlpha = a; ctx.drawImage(img, r.x * k, r.y * k, solid * k, r.h * k, ox + r.x, oy + r.y, solid, r.h); }
+      for (let i = 0; i < SL; i++) {
+        const s0 = Math.max(0, solid) + (i * F) / SL, s1 = s0 + F / SL;
+        if (s0 >= r.w || s0 >= lp) break;
+        const ww = Math.min(s1, r.w, lp) - s0;
+        if (ww <= 0) continue;
+        ctx.globalAlpha = a * (1 - (i + 0.5) / SL);
+        ctx.drawImage(img, (r.x + s0) * k, r.y * k, ww * k, r.h * k, ox + r.x + s0, oy + r.y, ww, r.h);
+      }
+    }
+  };
+  if (n < 1) put(d.c, alpha * (1 - n));
+  if (n > 0) put(W.night.c, alpha * n);
   ctx.globalAlpha = 1;
+}
+// where the last word ends, for the little sparkle
+export function wordsEnd(world, x, y) {
+  const d = world.words.day, r = d.rows[d.rows.length - 1];
+  return { x: x - d.w / 2 + r.x + r.w, y: y - d.h / 2 + r.y + r.h * 0.5 };
 }
 
 export function veil(ctx, dpr, L, color, a, y0) {

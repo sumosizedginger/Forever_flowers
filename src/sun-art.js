@@ -392,21 +392,69 @@ export function paintRainbow(R, dpr) {
 }
 
 // ---- the words ----
-export function paintWords(L, text, color) {
-  const px = Math.max(20, Math.round(L.U * TEXT.sizeU));
+// The greeting, handwritten, broken into balanced lines that fit the screen.
+// Each line's place in the sprite is kept so it can be written in, in order.
+export function paintWords(L, text, color, scale = 1) {
+  const maxW = Math.min(L.W * 0.86, L.U * 12);
   const m = makeCanvas(4, 4).getContext('2d');
-  m.font = `${px}px ${TEXT.script}`;
-  let size = px;
-  const w0 = m.measureText(text).width;
-  if (w0 > L.W * 0.86) size = Math.floor(px * (L.W * 0.86) / w0);
+  let size = Math.max(18, Math.round(L.U * TEXT.sizeU * scale));
+  const wrap = () => {
+    m.font = `${size}px ${TEXT.script}`;
+    const words = text.split(' ');
+    const total = m.measureText(text).width;
+    for (let n = 1; n <= 4; n++) {
+      const target = Math.min(maxW, (total / n) * 1.12);
+      const lines = [];
+      let cur = '';
+      for (const wd of words) {
+        const t = cur ? cur + ' ' + wd : wd;
+        if (cur && m.measureText(t).width > target) { lines.push(cur); cur = wd; } else cur = t;
+      }
+      lines.push(cur);
+      if (lines.length <= n && lines.every((l) => m.measureText(l).width <= maxW)) return lines;
+    }
+    return null;
+  };
+  let lines = wrap();
+  while (!lines && size > 14) { size = Math.floor(size * 0.9); lines = wrap(); }
   m.font = `${size}px ${TEXT.script}`;
-  const w = Math.ceil(m.measureText(text).width) + size;
-  const h = Math.ceil(size * 1.8);
+  const lh = size * 1.32;
+  const widths = lines.map((l) => Math.ceil(m.measureText(l).width));
+  const w = Math.max(...widths) + size;
+  const h = Math.ceil(lh * lines.length + size * 0.6);
   const { c, g } = ctx2(w, h, L.dpr);
   g.font = `${size}px ${TEXT.script}`;
   g.textBaseline = 'middle';
   g.textAlign = 'center';
   g.fillStyle = color;
-  g.fillText(text, w / 2, h * 0.52);
-  return { c, w, h, size };
+  const rows = lines.map((l, i) => {
+    const y = size * 0.3 + lh * (i + 0.5);
+    g.fillText(l, w / 2, y + size * 0.04);
+    return { x: (w - widths[i]) / 2 - size * 0.12, w: widths[i] + size * 0.24, y: y - lh / 2, h: lh };
+  });
+  return { c, w, h, size, rows };
+}
+
+// A small handwritten note at the bottom: what she can do. It goes away
+// the moment she starts playing.
+export function paintHint(L, lines) {
+  let size = Math.round(Math.max(12, Math.min(21, L.U * 0.42)));
+  const m = makeCanvas(4, 4).getContext('2d');
+  const measure = () => { m.font = `${size}px ${TEXT.script}`; return Math.max(...lines.map((l) => m.measureText(l).width)); };
+  let tw = measure();
+  // always fits, with a margin, on the narrowest phone
+  while (tw + size * 2.2 > L.W - 24 && size > 11) { size -= 1; tw = measure(); }
+  const lh = size * 1.3;
+  const w = Math.ceil(tw + size * 2.2), h = Math.ceil(lh * lines.length + size * 1.1);
+  const { c, g } = ctx2(w, h, L.dpr);
+  g.fillStyle = 'rgba(42, 30, 52, 0.34)';
+  g.beginPath();
+  g.roundRect ? g.roundRect(0, 0, w, h, h * 0.42) : g.rect(0, 0, w, h);
+  g.fill();
+  g.font = `${size}px ${TEXT.script}`;
+  g.textBaseline = 'middle';
+  g.textAlign = 'center';
+  g.fillStyle = '#FFF1DC';
+  lines.forEach((l, i) => g.fillText(l, w / 2, size * 0.55 + lh * (i + 0.5)));
+  return { c, w, h };
 }

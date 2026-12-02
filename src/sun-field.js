@@ -88,7 +88,7 @@ export function poseField(field, T, sun, H, wakeOf, dt) {
     const p = f.pts;
     const tx = p[6] - p[4], ty = p[7] - p[5];
     const tang = Math.atan2(tx, -ty);
-    const reach = f.R * (0.15 + 0.2 * open);
+    const reach = f.R * (0.15 + 0.2 * open + 0.16 * (f.perk || 0));
     f.hx = p[6] + Math.sin(tang) * reach;
     f.hy = p[7] - Math.cos(tang) * reach;
     const d = Math.hypot(dx, dy) || 1;
@@ -111,7 +111,7 @@ function drawLeaf(ctx, dpr, art, x, y, ang, len, flip, c) {
 function drawHead(ctx, dpr, art, f) {
   const c = smooth(f.w);
   const o = f.open;
-  const sc = f.R / art.R;
+  const sc = (f.R / art.R) * (1 + 0.08 * (f.perk || 0));
   const sx = (1 - 0.32 * Math.abs(f.nx) * f.face) * sc;
   const sy = (1 - 0.3 * Math.max(0, -f.ny) * f.face) * sc;
   const ca = Math.cos(f.rot), sa = Math.sin(f.rot);

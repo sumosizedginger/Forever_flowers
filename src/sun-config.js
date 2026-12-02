@@ -23,15 +23,15 @@ export const STORY = {
   notice: 20.0,              // one is still asleep
   down: [20.5, 1.6],         // she floats down and sits in the grass beside it
   stir: 22.9,                // the bud stirs; she smiles and keeps waiting
-  lookAway: [23.3, 0.8],     // she gives it room
-  runtLift: [24.0, 1.4],     // it lifts on its own, when it is ready
-  runtOpen: [25.3, 1.0],
-  hold: 26.3,                // it turns to her: hold
-  up: [27.2, 2.0],           // back up into the sky
-  blush: [29.4, 1.2],        // every flower is looking at her
-  words: [30.6, 1.4],
-  nod: 32.2,                 // the whole field bows to her, middle outward
-  live: 33.6,
+  lookAway: [23.3, 1.4],     // she looks up at the sky a while: giving it room
+  runtLift: [24.9, 1.4],     // it lifts on its own, when it is ready
+  runtOpen: [26.2, 1.0],
+  hold: 27.2,                // it turns to her: hold
+  up: [28.1, 2.0],           // back up into the sky
+  blush: [30.3, 1.2],        // every flower is looking at her
+  words: [31.5, 2.6],        // written in, line by line
+  nod: 34.3,                 // the whole field bows to her, middle outward
+  live: 35.7,
   returnAt: 22.0,            // later visits join here: beside the runt, waiting
 };
 
@@ -90,5 +90,5 @@ export const LIVE = {
 
 export const TEXT = {
   script: '"Noteworthy", "Chalkboard SE", "Bradley Hand", "Segoe Print", "Comic Sans MS", cursive',
-  sizeU: 0.86, y: 0.47, yLand: 0.5, maxName: 24,
+  sizeU: 0.62, y: 0.47, yLand: 0.5, maxName: 24,
 };

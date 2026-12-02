@@ -142,7 +142,11 @@ export function storyAt(T, G) {
   }
   const rainbow = smooth(k(T, S.rainbow[0], S.rainbow[1])) * 0.42;
   // ---- she shines ----
-  let warm = 0.22 * smooth(k(T, S.rise[0], S.rise[1])) * (1 - 0.65 * smooth(k(T, S.cloudIn[0] + 0.8, 1.2)));
+  let warm = 0.22 * smooth(k(T, S.rise[0], S.rise[1])) * (1 - 0.85 * smooth(k(T, S.cloudIn[0] + 0.8, 1.2)));
+  // the instant she's free, a warm breath of light
+  const exhale = T > S.slip - 0.5 && T < S.slip + 2.5 ? bump(T, S.slip + 0.35, 0.3) : 0;
+  warm += 0.2 * exhale;
+  out.exhale = exhale;
   if (T >= S.shine[0]) {
     const u = k(T, S.shine[0], S.shine[1]);
     warm = lerp(warm, 1, smooth(k(T, S.shine[0], 4.4)));
@@ -159,7 +163,8 @@ export function storyAt(T, G) {
       }
     }
   }
-  out.glow = 0.24 + warm * 0.1;
+  out.glow = 0.24 + warm * 0.1 + out.exhale * 0.3;
+  out.glowSize = Math.max(out.glowSize, out.exhale * 0.9);
   // ---- one is still asleep. She sits in the grass beside it and waits. ----
   const runt = G.runtUp, seat = G.runtSit;
   if (T >= S.notice && T < S.up[0] + S.up[1]) {

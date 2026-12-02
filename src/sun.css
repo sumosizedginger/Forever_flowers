@@ -42,6 +42,11 @@ canvas#c { position: fixed; left: 0; top: 0; width: 100%; height: 100%; display:
   0%, 100% { background: rgba(255, 244, 224, 0.4); box-shadow: 0 0 0 0 transparent; }
   50% { background: rgba(255, 214, 120, 0.5); box-shadow: 0 0 14px 3px rgba(255, 201, 77, 0.35); }
 }
+#ui.night #snd.invite { animation-name: inviteNight; border-color: rgba(228, 216, 250, 0.5); }
+@keyframes inviteNight {
+  0%, 100% { background: rgba(28, 28, 72, 0.45); box-shadow: 0 0 0 0 transparent; }
+  50% { background: rgba(92, 76, 150, 0.55); box-shadow: 0 0 14px 3px rgba(183, 156, 232, 0.35); }
+}
 #ui.night button { border-color: rgba(228, 216, 250, 0.3); background: rgba(28, 28, 72, 0.45); color: rgba(232, 220, 242, 0.85); }
 #ui.night button:focus-visible { outline-color: rgba(232, 220, 242, 0.8); }
 #ui button { transition: opacity 1.2s ease, visibility 0s linear 1.2s, background-color 2s ease, color 2s ease, border-color 2s ease; }
