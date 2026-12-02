@@ -79,15 +79,18 @@ export function paintSky(L, pal, night, rng) {
     mh.addColorStop(1, rgba(COLORS.moon, 0));
     g.fillStyle = mh;
     g.fillRect(mx - mr * 5, my - mr * 5, mr * 10, mr * 10);
-    g.fillStyle = COLORS.moon;
-    g.beginPath();
-    g.arc(mx, my, mr, 0, TAU);
-    g.fill();
-    // a crescent: the night side of the moon
-    g.fillStyle = rgba(pal.top, 0.82);
-    g.beginPath();
-    g.arc(mx + mr * 0.42, my - mr * 0.18, mr * 0.9, 0, TAU);
-    g.fill();
+    // a crescent, cut out on its own so the glow around it stays whole
+    const mc = makeCanvas(Math.ceil(mr * 2.2), Math.ceil(mr * 2.2));
+    const q = mc.getContext('2d');
+    q.fillStyle = COLORS.moon;
+    q.beginPath();
+    q.arc(mr * 1.1, mr * 1.1, mr, 0, TAU);
+    q.fill();
+    q.globalCompositeOperation = 'destination-out';
+    q.beginPath();
+    q.arc(mr * 1.1 + mr * 0.42, mr * 1.1 - mr * 0.18, mr * 0.9, 0, TAU);
+    q.fill();
+    g.drawImage(mc, mx - mr * 1.1, my - mr * 1.1);
   }
   return c;
 }

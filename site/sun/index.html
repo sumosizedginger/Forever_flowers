@@ -70,7 +70,11 @@ canvas#c { position: fixed; left: 0; top: 0; width: 100%; height: 100%; display:
 @keyframes invite {
   0%, 100% { background: rgba(255, 244, 224, 0.4); box-shadow: 0 0 0 0 transparent; }
   50% { background: rgba(255, 214, 120, 0.5); box-shadow: 0 0 14px 3px rgba(255, 201, 77, 0.35); }
-}</style>
+}
+#ui.night button { border-color: rgba(228, 216, 250, 0.3); background: rgba(28, 28, 72, 0.45); color: rgba(232, 220, 242, 0.85); }
+#ui.night button:focus-visible { outline-color: rgba(232, 220, 242, 0.8); }
+#ui button { transition: opacity 1.2s ease, visibility 0s linear 1.2s, background-color 2s ease, color 2s ease, border-color 2s ease; }
+#ui button.on { transition: opacity 1.2s ease, visibility 0s, background-color 2s ease, color 2s ease, border-color 2s ease; }</style>
 </head>
 <body>
 <canvas id="c" aria-hidden="true"></canvas>
@@ -899,15 +903,18 @@ function paintSky(L, pal, night, rng) {
     mh.addColorStop(1, rgba(COLORS.moon, 0));
     g.fillStyle = mh;
     g.fillRect(mx - mr * 5, my - mr * 5, mr * 10, mr * 10);
-    g.fillStyle = COLORS.moon;
-    g.beginPath();
-    g.arc(mx, my, mr, 0, TAU);
-    g.fill();
-    // a crescent: the night side of the moon
-    g.fillStyle = rgba(pal.top, 0.82);
-    g.beginPath();
-    g.arc(mx + mr * 0.42, my - mr * 0.18, mr * 0.9, 0, TAU);
-    g.fill();
+    // a crescent, cut out on its own so the glow around it stays whole
+    const mc = makeCanvas(Math.ceil(mr * 2.2), Math.ceil(mr * 2.2));
+    const q = mc.getContext('2d');
+    q.fillStyle = COLORS.moon;
+    q.beginPath();
+    q.arc(mr * 1.1, mr * 1.1, mr, 0, TAU);
+    q.fill();
+    q.globalCompositeOperation = 'destination-out';
+    q.beginPath();
+    q.arc(mr * 1.1 + mr * 0.42, mr * 1.1 - mr * 0.18, mr * 0.9, 0, TAU);
+    q.fill();
+    g.drawImage(mc, mx - mr * 1.1, my - mr * 1.1);
   }
   return c;
 }
@@ -1716,7 +1723,9 @@ function storyAt(T, G) {
   if (T >= S.peekOut && T < S.shine[0] + S.shine[1]) {
     const u = easeOutCubic(k(T, S.peekOut, 0.6));
     const back = easeInOutSine(k(T, S.shine[0], S.shine[1]));
-    out.x = lerp(sky.x, sky.x - G.cloudW * 0.5 - r * 0.45, u * (1 - back));
+    out.x = lerp(sky.x, sky.x - G.cloudW * 0.5 - r * 0.8, u * (1 - back));
+    // beside the cloud now, not behind it, so the pout and the boop both land
+    out.front = T < S.giggle[0] + S.giggle[1];
     out.y = sky.y + r * 0.25 * u * (1 - back) + Math.sin(T * 1.6) * r * 0.05;
     out.rot = -0.2 * u * (1 - back);
     out.lx = 1 * (1 - back);
@@ -3190,8 +3199,12 @@ function draw(T, dt) {
   for (const f of field.flowers) if (!f.back && !f.mid) drawFlower(ctx, dpr, app.art, f);
   drawFront(ctx, dpr, world, warm, night);
   veil(ctx, dpr, L, COLORS.night.top, night * 0.3, L.H * 0.5);
-  if (!sun.behindHill) drawSun(ctx, dpr, app.sunArt, sun);
+  if (!sun.behindHill && !sun.front) drawSun(ctx, dpr, app.sunArt, sun);
   drawCloud(ctx, dpr, world, cloud, T);
+  if (sun.front) drawSun(ctx, dpr, app.sunArt, sun);
+  // the buttons turn moonlit when night falls
+  const isNight = night > 0.5;
+  if (isNight !== app.uiNight) { app.uiNight = isNight; ui.classList.toggle('night', isNight); }
   drawSparkles(ctx, dpr, app.sparkles, T);
   drawZs(ctx, dpr, sun, T, live ? smooth((nap - 0.8) / 0.2) + app.live.doze * 0.8 : 0, TEXT.script);
   if (!params.preview) {
@@ -3317,7 +3330,7 @@ function tap(x, y) {
 }
 
 // ---- buttons ----
-const snd = document.getElementById('snd'), rep = document.getElementById('rep');
+const snd = document.getElementById('snd'), rep = document.getElementById('rep'), ui = document.getElementById('ui');
 const SND_KEY = 'lilsun.sound';
 try { app.music.want = localStorage.getItem(SND_KEY) === 'on'; } catch (e) { app.music.want = false; }
 const paintSnd = () => {

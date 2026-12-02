@@ -236,8 +236,12 @@ function draw(T, dt) {
   for (const f of field.flowers) if (!f.back && !f.mid) drawFlower(ctx, dpr, app.art, f);
   drawFront(ctx, dpr, world, warm, night);
   veil(ctx, dpr, L, COLORS.night.top, night * 0.3, L.H * 0.5);
-  if (!sun.behindHill) drawSun(ctx, dpr, app.sunArt, sun);
+  if (!sun.behindHill && !sun.front) drawSun(ctx, dpr, app.sunArt, sun);
   drawCloud(ctx, dpr, world, cloud, T);
+  if (sun.front) drawSun(ctx, dpr, app.sunArt, sun);
+  // the buttons turn moonlit when night falls
+  const isNight = night > 0.5;
+  if (isNight !== app.uiNight) { app.uiNight = isNight; ui.classList.toggle('night', isNight); }
   drawSparkles(ctx, dpr, app.sparkles, T);
   drawZs(ctx, dpr, sun, T, live ? smooth((nap - 0.8) / 0.2) + app.live.doze * 0.8 : 0, TEXT.script);
   if (!params.preview) {
@@ -363,7 +367,7 @@ function tap(x, y) {
 }
 
 // ---- buttons ----
-const snd = document.getElementById('snd'), rep = document.getElementById('rep');
+const snd = document.getElementById('snd'), rep = document.getElementById('rep'), ui = document.getElementById('ui');
 const SND_KEY = 'lilsun.sound';
 try { app.music.want = localStorage.getItem(SND_KEY) === 'on'; } catch (e) { app.music.want = false; }
 const paintSnd = () => {

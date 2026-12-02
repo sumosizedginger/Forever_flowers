@@ -91,7 +91,9 @@ export function storyAt(T, G) {
   if (T >= S.peekOut && T < S.shine[0] + S.shine[1]) {
     const u = easeOutCubic(k(T, S.peekOut, 0.6));
     const back = easeInOutSine(k(T, S.shine[0], S.shine[1]));
-    out.x = lerp(sky.x, sky.x - G.cloudW * 0.5 - r * 0.45, u * (1 - back));
+    out.x = lerp(sky.x, sky.x - G.cloudW * 0.5 - r * 0.8, u * (1 - back));
+    // beside the cloud now, not behind it, so the pout and the boop both land
+    out.front = T < S.giggle[0] + S.giggle[1];
     out.y = sky.y + r * 0.25 * u * (1 - back) + Math.sin(T * 1.6) * r * 0.05;
     out.rot = -0.2 * u * (1 - back);
     out.lx = 1 * (1 - back);
