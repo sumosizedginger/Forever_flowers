@@ -99,10 +99,27 @@ for (const [vp, name] of [[DESK, 'desktop'], [LAND, 'landscape'], [SMALL, 'small
     if (t === 42 && name === 'small phone') check('face', 'her face reads on a small phone too (body at least 44px across)', inf.r * 2 >= 44, { px: +(inf.r * 2).toFixed(1) });
   }
 }
-await frozen(PHONE, 47, 'night: bedtime', '&tod=night');
-const nightInf = await frozen(PHONE, 56, 'night: asleep', '&tod=night');
+clip('phone, up in her nightcap', await frozen(PHONE, 47, 'night: up in her cap', '&tod=night'));
+const nightInf = await frozen(PHONE, 72, 'night: asleep', '&tod=night');
 clip('phone, asleep at night', nightInf);
-await frozen(DESK, 56, 'desktop night', '&tod=night');
+await frozen(DESK, 72, 'desktop night', '&tod=night');
+
+// ---- nothing anywhere above 95% lightness (the halo by day was the risk) ----
+for (const [t, tod] of [[24, 'day'], [33, 'day'], [40, 'day'], [47, 'night']]) {
+  const { context, page } = await open(PHONE, `?t=${t}&seed=1&test&full&tod=${tod}`);
+  const L = await S(page, () => {
+    const c = document.getElementById('c'); const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+    let hi = 0; for (let i = 0; i < d.length; i += 4) { const mx = Math.max(d[i], d[i + 1], d[i + 2]), mn = Math.min(d[i], d[i + 1], d[i + 2]); if (mx + mn > hi) hi = mx + mn; }
+    return +(hi / 510 * 100).toFixed(1);
+  });
+  check('rules', `no pixel above 95% lightness at ${t}s (${tod})`, L <= 95, { lightness: L });
+  await context.close();
+}
+{
+  const { context, page } = await open(PHONE, '?t=43&seed=1&test&full');
+  check('a11y', 'the greeting is there for a screen reader', (await page.textContent('#say')) === 'hi Sunny :)', await page.textContent('#say'));
+  await context.close();
+}
 
 // ---- the story itself: what the frames say ----
 {
@@ -135,7 +152,7 @@ await perf(PHONE, 'phone 4x, dawn, the hop and the cloud (0s to 11s)', '?seed=1&
 await perf(PHONE, 'phone 4x, the boop, rain, rainbow and the field waking (18s to 29s)', '?seed=1&test&full&from=18');
 await perf(PHONE, 'phone 4x, the runt, the blush and the words (29s to 40s)', '?seed=1&test&full&from=29');
 await perf(DESK, 'desktop 4x, the field waking (20s to 31s)', '?seed=1&test&full&from=20');
-await perf(PHONE, 'phone 4x, bedtime at night (43s to 54s)', '?seed=1&test&full&from=43&tod=night');
+await perf(PHONE, 'phone 4x, falling asleep at night (60s to 71s)', '?seed=1&test&full&from=60&tod=night');
 
 // ---- touch, after the story ----
 {
@@ -157,8 +174,27 @@ await perf(PHONE, 'phone 4x, bedtime at night (43s to 54s)', '?seed=1&test&full&
   check('touch', 'she can be dragged around the sky', during && Math.hypot(s1.x - s0.x, s1.y - s0.y) > 100, { from: [s0.x, s0.y].map(Math.round), to: [s1.x, s1.y].map(Math.round) });
   check('touch', 'the sunflowers turn to follow her', turned >= face0.length * 0.6, { turned, of: face0.length });
   check('touch', 'a drag is not a tap', (await S(page, () => window.__sun.taps)) === 0);
+  // carried up under the buttons and let go there: she stays clear, the drag ends
+  {
+    const a = await S(page, () => window.__sun.sun);
+    const ub = await S(page, () => window.__sun.uiBox);
+    await page.mouse.move(a.x, a.y);
+    await page.mouse.down();
+    await page.mouse.move(ub.x1 - 10, ub.y0 + 8, { steps: 14 });
+    await page.waitForTimeout(800);
+    await page.mouse.up();
+    await page.waitForTimeout(100);
+    const b = await S(page, () => ({ box: window.__sun.sunBox, dragging: window.__sun.dragging }));
+    const clear = b.box.x1 <= ub.x0 || b.box.y0 >= ub.y1;
+    check('touch', 'dragged to the buttons she stays clear of them', clear && b.box.y0 >= 0, { box: b.box, ui: ub });
+    check('touch', 'a mouse drag let go over the buttons is not left latched', b.dragging === false);
+    await page.mouse.move(200, 500, { steps: 5 });
+    await page.waitForTimeout(400);
+    const c = await S(page, () => window.__sun.sun);
+    check('touch', 'after letting go, moving the mouse does not carry her', Math.hypot(c.x - (b.box.x0 + b.box.x1) / 2, c.y - (b.box.y0 + b.box.y1) / 2) < 30);
+  }
   // a tap on her: a giggle
-  await page.mouse.click(s1.x, s1.y);
+  { const h = await S(page, () => window.__sun.sun); await page.mouse.click(h.x, h.y); }
   await page.waitForTimeout(250);
   check('touch', 'a tap on her makes her giggle', (await S(page, () => window.__sun.sun.eye)) === 'happy');
   await page.waitForTimeout(1300);
@@ -201,30 +237,89 @@ await perf(PHONE, 'phone 4x, bedtime at night (43s to 54s)', '?seed=1&test&full&
   await page.mouse.click(c.x, c.y);
   await page.waitForTimeout(700);
   check('touch', 'a tap on the cloud makes it rain', (await S(page, () => (window.__sun.cloud ? window.__sun.cloud.rain : 0))) > 0.5);
+  check('clipping', 'the drifting cloud stays below the top of the screen', c.y0 >= 0, c);
   await context.close();
 }
 {
-  // night: she goes to sleep; a tap gets one sleepy peek
-  const { context, page } = await open(PHONE, '?seed=3&test&full&from=43&tod=night');
+  const { context, page } = await open(DESK, '?seed=3&test&full&from=62&tod=day');
+  await page.waitForFunction(() => window.__sun.cloud && window.__sun.cloud.x > 200, null, { timeout: 30000 });
+  const c = await S(page, () => window.__sun.cloud);
+  check('clipping', 'on desktop the drifting cloud is whole and on screen', c.y0 >= 0, c);
+  await context.close();
+}
+{
+  // sound remembered on: a tap never starts it (the silent switch must win); only the button does
+  const context = await browser.newContext({ viewport: { width: PHONE.width, height: PHONE.height }, deviceScaleFactor: 2, hasTouch: true });
+  await context.addInitScript(() => { try { localStorage.setItem('lilsun.sound', 'on'); } catch (e) {} });
+  const page = await context.newPage();
+  page.on('pageerror', (e) => errors.push('sound-remembered: ' + e.message));
+  await page.goto(BASE + '?seed=3&test&full&from=43' + ENC);
+  await page.waitForFunction(() => window.__sun && window.__sun.state === 'LIVE');
+  await page.mouse.click(40, 140);
+  await page.waitForTimeout(600);
+  check('sound', 'a tap in the sky never starts sound, even if she chose it last time', (await S(page, () => window.__sun.sound)) === false);
+  await context.close();
+}
+{
+  // night: after the story she is up in her nightcap and can be played with
+  {
+    const { context, page } = await open(PHONE, '?seed=3&test&full&from=43&tod=night');
+    await page.waitForTimeout(2500);
+    const a = await S(page, () => ({ ...window.__sun.sun, nap: window.__sun.nap }));
+    check('night', 'at night, after the story, she is up in her nightcap, not asleep', a.cap > 0.9 && a.nap === 0 && a.eye !== 'sleep', a);
+    await page.mouse.move(a.x, a.y); await page.mouse.down();
+    await page.mouse.move(a.x - 80, a.y + 40, { steps: 10 }); await page.waitForTimeout(500);
+    const d = await S(page, () => window.__sun.dragging);
+    await page.mouse.up();
+    check('night', 'and she can be carried around in it', d === true);
+    await context.close();
+  }
+  // left alone she goes to sleep; a tap gets one sleepy peek
+  const { context, page } = await open(PHONE, '?seed=3&test&full&from=60&tod=night');
   await page.waitForFunction(() => window.__sun.nap >= 1, null, { timeout: 20000 });
   const s = await S(page, () => ({ ...window.__sun.sun, nap: window.__sun.nap }));
-  check('night', 'at night, after the story, she puts on her cap and sleeps on the hill', s.cap > 0.9 && s.eye === 'sleep', s);
+  check('night', 'left alone at night, she sleeps on the hill in her cap', s.cap > 0.9 && s.eye === 'sleep', s);
   await page.mouse.click(s.x, s.y);
   await page.waitForTimeout(300);
   check('night', 'a tap at night gets one sleepy peek', (await S(page, () => window.__sun.sun.eye)) === 'dot');
   await page.waitForTimeout(2200);
   check('night', 'then she goes back to sleep', (await S(page, () => window.__sun.sun.eye)) === 'sleep');
+  // carrying her wakes her up to play
+  {
+    const z = await S(page, () => window.__sun.sun);
+    await page.mouse.move(z.x, z.y); await page.mouse.down();
+    await page.mouse.move(z.x + 30, z.y - 60, { steps: 6 });
+    await page.mouse.move(z.x + 60, z.y - 160, { steps: 10 });
+    await page.waitForTimeout(1500);
+    const w = await S(page, () => ({ nap: window.__sun.nap, eye: window.__sun.sun.eye, dragging: window.__sun.dragging, y: window.__sun.sun.y }));
+    await page.mouse.up();
+    check('night', 'picking her up wakes her to play', w.nap < 0.05 && w.eye !== 'sleep' && w.dragging && w.y < z.y - 60, { ...w, from: z.y });
+    await S(page, () => window.__sun.idle(25));
+    await page.waitForTimeout(1500);
+    check('night', 'left alone again, she goes back to sleep', (await S(page, () => window.__sun.nap)) > 0.5);
+  }
   check('phone', 'the wake lock never throws', true, await S(page, () => window.__sun.wake));
   await context.close();
 }
 {
-  // a second visit joins near the end
-  const { context, page } = await open(PHONE, '?seed=4&test');
-  const first = await S(page, () => window.__sun.start);
-  await page.reload();
+  // a visit counts once the greeting lands; then a return visit joins near the end
+  const { context, page } = await open(PHONE, '?seed=4&test&from=40.5');
+  const before = await S(page, () => window.__sun.visits);
+  await page.waitForFunction(() => window.__sun.T > 42.3, null, { timeout: 8000 });
+  await page.goto(BASE + '?seed=4&test' + ENC);
   await page.waitForFunction(() => window.__sun && window.__sun.frames.count > 3);
   const second = await S(page, () => window.__sun.start);
-  check('visits', 'the first visit plays it all, a return visit joins as she rises to blush', first === 0 && second > 30, { first, second });
+  check('visits', 'once she has seen the greeting, a return visit joins as she rises to blush', before === 0 && second > 30, { before, second });
+  await context.close();
+}
+{
+  // an interrupted first visit doesn't count: next time she gets the whole story
+  const { context, page } = await open(PHONE, '?seed=4&test');
+  await page.waitForTimeout(500);
+  await page.reload();
+  await page.waitForFunction(() => window.__sun && window.__sun.frames.count > 3);
+  const r = await S(page, () => ({ start: window.__sun.start, visits: window.__sun.visits }));
+  check('visits', 'a first visit closed early still plays the whole story next time', r.start === 0 && r.visits === 0, r);
   await context.close();
 }
 {

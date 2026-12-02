@@ -24,8 +24,8 @@ export function buildField(L, rng) {
       if (x < m || x > W - m) continue;
       // leave the hilltop clear for her to peek over, and room around the runt
       if (back && Math.abs(x - W / 2) < U * 1.25) continue;
-      if (!back && !mid && Math.abs(x - runtX) < U * 1.05) continue;
-      if (mid && Math.abs(x - runtX) < U * 0.6) continue;
+      if (!back && !mid && Math.abs(x - runtX) < U * 1.3) continue;
+      if (mid && Math.abs(x - runtX) < U * 1.0) continue;
       const by = H * cfg.y + rng.range(-0.01, 0.01) * H;
       flowers.push({
         x, by, back, mid: !!mid,

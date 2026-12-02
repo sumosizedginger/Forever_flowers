@@ -346,9 +346,10 @@ function paintCap(r, dpr) {
 const PUFFS = [[-0.3, 0.02, 0.25], [-0.06, -0.14, 0.31], [0.22, -0.06, 0.26], [0.4, 0.08, 0.18], [-0.46, 0.12, 0.15], [0.05, 0.1, 0.27]];
 
 export function paintCloud(w, dpr, happy) {
-  const S = w * 1.15;
-  const { c, g } = ctx2(S, S * 0.7, dpr);
-  g.translate(S / 2, S * 0.36);
+  // sized to the painted puffs, so nothing is shaved off
+  const S = w * 1.3;
+  const { c, g } = ctx2(S, S * 0.68, dpr);
+  g.translate(S / 2, S * 0.38);
   const C = COLORS.cloud;
   const grad = g.createLinearGradient(0, -w * 0.45, 0, w * 0.25);
   grad.addColorStop(0, happy ? C.happy : C.top);
@@ -365,7 +366,7 @@ export function paintCloud(w, dpr, happy) {
   g.globalCompositeOperation = 'source-atop';
   g.fillStyle = hl;
   g.fillRect(-w, -w, w * 2, w * 2);
-  return { c, S, h: S * 0.7, oy: S * 0.36 };
+  return { c, S, h: S * 0.68, oy: S * 0.38 };
 }
 
 export function paintRainbow(R, dpr) {

@@ -218,6 +218,14 @@ export function storyAt(T, G) {
   return { sun: out, cloud, rainbow, warm };
 }
 
+// Her two heartbeats of light, lub dub, lub dub. 0..1.
+export function runtBeat(T) {
+  const b = STORY.glow[0];
+  if (T < b - 0.4 || T > b + 2.3) return 0;
+  return bump(T, b + 0.3, 0.1) + 0.75 * bump(T, b + 0.65, 0.1) + bump(T, b + 1.4, 0.1) + 0.75 * bump(T, b + 1.75, 0.1);
+}
+export const lubs = () => [STORY.glow[0] + 0.2, STORY.glow[0] + 1.3];
+
 // How awake a flower is at time T in the story.
 export function storyWake(f, T, field) {
   const S = STORY;
@@ -225,7 +233,8 @@ export function storyWake(f, T, field) {
     const lift = k(T, S.runtLift[0], S.runtLift[1]);
     const tremble = lift > 0 && lift < 1 ? Math.sin(T * 40) * 0.03 * (1 - lift) : 0;
     const open = easeOutBack(k(T, S.runtOpen[0], S.runtOpen[1]), 1.5);
-    return clamp01(0.55 * smooth(lift) + tremble + 0.45 * open);
+    // the bud answers each of her heartbeats with a little lift of its own
+    return clamp01(0.55 * smooth(lift) + tremble + 0.45 * open + 0.14 * runtBeat(T) * (1 - open));
   }
   const stagger = Math.min(S.wake[1], 4.2 / Math.max(1, field.n));
   const at = S.wake[0] + f.order * stagger;

@@ -136,10 +136,11 @@ function eye(ctx, kind, x, y, er, blink, side) {
 // s: { x, y, r, sx, sy, rot, rays, wig, eye, blink, lx, ly, mouth, cheek, pink, cap, glow, warm }
 export function drawSun(ctx, dpr, art, s, haloOnly) {
   const r = s.r;
-  // the warm light around her, additive
+  // the warm light around her: added light at night, a soft wash by day so a
+  // bright sky never burns out to white
   if (s.glow > 0) {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalCompositeOperation = s.add ? 'lighter' : 'source-over';
     const halo = glow(COLORS.sun.halo);
     const gr = r * (3.2 + s.glowSize * 2.2);
     ctx.globalAlpha = clamp01(s.glow);

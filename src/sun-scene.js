@@ -134,7 +134,7 @@ export function drawCloud(ctx, dpr, world, c, T) {
 
 export function cloudBox(world, c) {
   const w = world.cloud.w;
-  return { x0: c.x - w * 0.55, y0: c.y - w * 0.46, x1: c.x + w * 0.55, y1: c.y + w * 0.24 };
+  return { x0: c.x - w * 0.61, y0: c.y - w * 0.46, x1: c.x + w * 0.58, y1: c.y + w * 0.37 };
 }
 
 // ---- sparkles ----

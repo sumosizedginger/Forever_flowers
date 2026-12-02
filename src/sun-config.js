@@ -32,7 +32,15 @@ export const STORY = {
   words: [40.4, 1.6],
   live: 42.6,
   returnAt: 36.4,            // later visits join here: the field awake, the runt open
-  night: [44, 7],            // at night after the story: she yawns, gets her cap, sleeps
+};
+
+// At night, after the story: evening falls, her nightcap pops on, she stays up
+// to play. Left alone, she yawns and sleeps on the hill.
+export const NIGHT = {
+  sky: 4,                    // seconds for the night sky to fade in
+  capAt: 1.8,                // her cap pops on this long after
+  idle: 20,                  // seconds without a touch before she goes to sleep
+  fall: 6,                   // seconds from the yawn to fast asleep
 };
 
 export const SIZE = {

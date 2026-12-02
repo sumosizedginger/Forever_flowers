@@ -3,13 +3,13 @@
 // still behind the hill, the land, the back row of sunflowers, a band of
 // ground, the front row and the runt, the front ground, Lil Sun, the cloud and
 // its rain, sparkles, the z's, the words.
-import { STORY, SIZE, COLORS, LIVE, TEXT } from './sun-config.js';
+import { STORY, SIZE, COLORS, LIVE, TEXT, NIGHT } from './sun-config.js';
 import { makeRng, clamp, clamp01, smooth, lerp, easeOutBack, easeInOutSine } from './util.js';
 import { makeClock, tick, pauseClock, resumeClock } from './clock.js';
 import { paintFlowers, paintSun } from './sun-art.js';
 import { buildField, poseField, drawFlower, headBox, hitFlower, bounce } from './sun-field.js';
 import { pose, blendPose, drawSun, sunState } from './sun-char.js';
-import { storyAt, storyWake, wakeStartOf } from './sun-story.js';
+import { storyAt, storyWake, wakeStartOf, lubs } from './sun-story.js';
 import { buildWorld, drawSky, drawLand, drawMid, drawFront, drawRainbow, drawCloud, cloudBox, makeSparkles, addSparkles, drawSparkles, drawZs, drawWords, veil } from './sun-scene.js';
 import { makeMusic, setSound, updateMusic, buildCues, touchSound } from './sun-music.js';
 import { readName } from './fav-name.js';
@@ -32,8 +32,8 @@ const app = {
   clock: makeClock(params.t), state: 'STORY', start: 0,
   L: null, dpr: 1, G: null, music: makeMusic(), wake: makeWakeLock(), stats: makeStats(),
   sparkles: makeSparkles(), needsLayout: true,
-  live: { fx: 0.5, fy: SIZE.skyY, x: 0, y: 0, vx: 0, vy: 0, drag: null, touchT: 0, giggleAt: -99, peekAt: -99, wokeAt: -99, cloudTapAt: -99, look: null, lastNote: 0, taps: 0, bounces: 0 },
-  night: false, nightFrom: null, dayFrom: null, lastT: 0,
+  live: { fx: 0.5, fy: SIZE.skyY, x: 0, y: 0, vx: 0, vy: 0, drag: null, touchT: 0, giggleAt: -99, peekAt: -99, wokeAt: -99, cloudTapAt: -99, wakeAt: -99, napAtWake: 0, look: null, lastNote: 0, taps: 0, bounces: 0 },
+  night: false, nightFrom: null, dayFrom: null, skyAtDay: 0, napAtDay: 0, nightSky: 0, counted: false, lastT: 0,
 };
 const fxRng = makeRng(app.seed ^ 0xabc);
 
@@ -47,8 +47,15 @@ function readNight() {
 app.night = readNight();
 
 // ---- visits: the first plays it all, later ones join near the end ----
+// A visit only counts once she has seen the greeting, so an interrupted first
+// opening never spoils the ending on the next one.
 let visits = 0;
-try { visits = parseInt(localStorage.getItem(KEY) || '0', 10) || 0; localStorage.setItem(KEY, String(visits + 1)); } catch (e) { /* storage blocked: every visit is a first */ }
+try { visits = parseInt(localStorage.getItem(KEY) || '0', 10) || 0; } catch (e) { /* storage blocked: every visit is a first */ }
+function countVisit() {
+  if (app.counted) return;
+  app.counted = true;
+  try { localStorage.setItem(KEY, String(visits + 1)); } catch (e) { /* fine */ }
+}
 if (params.t === null) {
   if (reduced || params.preview) app.clock.T = STORY.live + 2;
   else if (params.from !== null) app.clock.T = params.from;
@@ -89,17 +96,58 @@ function layout() {
   const lv = app.live;
   lv.x = lv.fx * W; lv.y = lv.fy * H;
   if (!lv.placed) { lv.x = G.sky.x; lv.y = G.sky.y; }
+  else { const p = placeable(lv.x, lv.y); lv.x = p.x; lv.y = p.y; lv.fx = p.x / W; lv.fy = p.y / H; }
   app.cues = buildCues(app);
   for (const f of app.field.flowers) { f.hx = f.x; f.hy = f.by - f.Ls; }
   app.music.resync = true;
 }
 
-// ---- night: after the story, at night, she yawns, puts on her cap and sleeps ----
-function napAt(T) {
-  if (app.state !== 'LIVE' && T < STORY.live) return 0;
-  if (app.nightFrom !== null) return clamp01((T - app.nightFrom) / STORY.night[1]);
-  if (app.dayFrom !== null) return 1 - clamp01((T - app.dayFrom) / 3);
+// ---- night: evening falls after the story, she puts on her nightcap and is
+// still up to play. Left alone a while, she yawns and goes to sleep on the
+// hill; a finger on her that moves wakes her up again. ----
+function nightSkyAt(T) {
+  if (T < STORY.live) return 0;
+  if (app.night && app.nightFrom !== null) return smooth((T - app.nightFrom) / NIGHT.sky);
+  if (app.dayFrom !== null) return app.skyAtDay * (1 - smooth((T - app.dayFrom) / 3));
   return 0;
+}
+function capAt(T) {
+  if (T < STORY.live) return 0;
+  if (app.night && app.nightFrom !== null) return easeOutBack(clamp01((T - app.nightFrom - NIGHT.capAt) / 0.35), 1.6);
+  if (app.dayFrom !== null) return 1 - smooth((T - app.dayFrom) / 0.6);
+  return 0;
+}
+function napAt(T) {
+  if (T < STORY.live) return 0;
+  const lv = app.live;
+  let nap = 0;
+  if (app.night && app.nightFrom !== null) {
+    const from = Math.max(lv.touchT + NIGHT.idle, app.nightFrom + NIGHT.capAt + 1);
+    nap = clamp01((T - from) / NIGHT.fall);
+  } else if (app.dayFrom !== null) {
+    nap = app.napAtDay * (1 - smooth((T - app.dayFrom) / 3));
+  }
+  // just woken: she floats up out of sleep instead of jumping
+  if (lv.wakeAt > -50 && T - lv.wakeAt < 1.2) nap = Math.max(nap, lv.napAtWake * (1 - smooth((T - lv.wakeAt) / 1.2)));
+  return nap;
+}
+
+const sitSpot = () => ({ x: app.G.cx, y: app.G.hillTop - app.G.r * 0.95 });
+
+// Where she may be put: on screen, below the notch, clear of the buttons.
+function placeable(x, y) {
+  const G = app.G;
+  const R = G.r * 1.8;
+  const b = ui.getBoundingClientRect();
+  const safeTop = Math.max(0, b.top - 12);
+  x = clamp(x, R, G.W - R);
+  y = clamp(y, safeTop + R, G.hillTop - G.r * 1.3);
+  if (x > b.left - R && y < b.bottom + R) {
+    // under the buttons: slide down or left, whichever is the smaller move
+    const down = b.bottom + R - y, left = x - (b.left - R);
+    if (down <= left) y = b.bottom + R; else x = b.left - R;
+  }
+  return { x, y };
 }
 
 // ---- Lil Sun after the story: where you put her, alive ----
@@ -159,15 +207,15 @@ function liveSun(T, base, dt) {
     s.y += Math.sin(T * 0.9) * G.r * 0.08 * doze;
     s.mouth = null;
   }
-  // night: yawn, cap, down to the hill, asleep
+  // night: her cap, and if left alone, a yawn, down to the hill, asleep
   const nap = napAt(T);
   app.nap = nap;
+  s.cap = capAt(T);
   if (nap > 0) {
     const yawn = Math.sin(clamp01(nap / 0.22) * Math.PI);
-    const sit = { x: G.cx, y: G.hillTop - G.r * 0.95 };
+    const sit = sitSpot();
     const dn = easeInOutSine((nap - 0.3) / 0.4);
     s.x = lerp(s.x, sit.x, dn); s.y = lerp(s.y, sit.y, dn) + Math.sin(T * 1.2) * G.r * 0.03 * (1 - dn);
-    s.cap = easeOutBack(clamp01((nap - 0.2) / 0.1), 1.6);
     if (nap < 0.3) {
       s.rays = blendPose(s.rays, pose('stretch'), yawn);
       if (yawn > 0.15) { s.eye = 'happy'; s.mouth = 'o'; s.mouthOpen = yawn; }
@@ -182,7 +230,7 @@ function liveSun(T, base, dt) {
     s.glow = lerp(s.glow, 0.34, smooth(nap));
     // a tap at night: one sleepy peek and a smile, then back to sleep
     const pk = T - lv.peekAt;
-    if (nap >= 1 && pk >= 0 && pk < 1.8) {
+    if (nap > 0.5 && pk >= 0 && pk < 1.8) {
       s.eye = 'dot'; s.blink = 0.55 + 0.45 * smooth((pk - 1.3) / 0.5); s.mouth = 'smile'; s.cheek = 0.8;
       s.rays = blendPose(s.rays, pose('neutral'), Math.sin(Math.min(1, pk / 1.8) * Math.PI) * 0.7);
     }
@@ -199,7 +247,8 @@ function draw(T, dt) {
   let cloud = st.cloud;
   if (!live) app.nap = 0;
   const nap = live ? app.nap : 0;
-  const night = smooth(nap / 0.6);
+  const night = live ? nightSkyAt(T) : 0;
+  app.nightSky = night;
   let rainbow = st.rainbow;
   if (live) {
     const lt = T - STORY.live;
@@ -209,7 +258,9 @@ function draw(T, dt) {
     const span = L.W + world.cloud.w * 2;
     const drift = (lt - 10) * LIVE.cloudSpeed * L.W;
     if (drift > 0) {
-      cloud = { on: true, x: -world.cloud.w + (drift % span), y: G.sky.y - G.r * 2.6 + Math.sin(T * 0.7) * G.r * 0.1, sx: 1, sy: 1, happy: 1, eye: 'dot', mouth: 'smile', lx: 0, rain: 0 };
+      const safeTop = Math.max(0, ui.getBoundingClientRect().top - 12);
+      const cy = Math.max(G.sky.y - G.r * 2.6, safeTop + world.cloud.w * 0.46 + G.r * 0.1 + 4);
+      cloud = { on: true, x: -world.cloud.w + (drift % span), y: cy + Math.sin(T * 0.7) * G.r * 0.1, sx: 1, sy: 1, happy: 1, eye: 'dot', mouth: 'smile', lx: 0, rain: 0 };
       if (ct >= 0 && ct < 3) {
         cloud.eye = ct < 1.2 ? 'happy' : 'dot'; cloud.mouth = ct < 1.2 ? 'giggle' : 'smile';
         const wob = Math.max(0, 1 - ct) * 0.06;
@@ -220,6 +271,7 @@ function draw(T, dt) {
     }
     if (night > 0.5) cloud = { ...cloud, on: false };
   }
+  sun.add = night > 0.5;
   app.frameSun = sun; app.frameCloud = cloud; app.frameRain = cloud.rain;
   const warm = live ? 1 : st.warm;
   const sleep = smooth((nap - 0.3) / 0.6);
@@ -269,6 +321,11 @@ function frame(now) {
   if (T < app.lastT - 0.001) { app.sparkles.length = 0; }
   // the runt's first bloom gets a spray of sparkles
   if (T0 < STORY.runtOpen[0] + 0.15 && T >= STORY.runtOpen[0] + 0.15) addSparkles(app.sparkles, app.G.runtUp.x, app.G.runtUp.y, 12, app.L.U, T, fxRng);
+  for (const b of lubs()) if (T0 < b && T >= b) addSparkles(app.sparkles, app.G.runtUp.x, app.G.runtUp.y + app.G.runtR * 0.6, 4, app.L.U * 0.7, T, fxRng);
+  // the greeting has landed: say it for screen readers, and count the visit
+  const said = STORY.words[0] + STORY.words[1];
+  if (T >= said && !app.spoken && !params.preview) { app.spoken = true; say.textContent = app.name ? 'hi ' + app.name + ' :)' : 'hi :)'; }
+  if (T >= said && !app.clock.frozen && !params.preview) countVisit();
   app.lastT = T;
   stepLive(T, dt);
   draw(T, dt);
@@ -279,9 +336,9 @@ function frame(now) {
 
 function enterLive(T) {
   app.state = 'LIVE';
-  app.live.touchT = T;
+  app.live.touchT = STORY.live;
   document.getElementById('rep').classList.add('on');
-  if (app.night && app.nightFrom === null) app.nightFrom = STORY.night[0];
+  if (app.night && app.nightFrom === null) app.nightFrom = STORY.live;
 }
 
 // she follows a dragging finger with a soft lag
@@ -290,8 +347,7 @@ function stepLive(T, dt) {
   if (!G || T < STORY.live) return;
   if (lv.drag && lv.drag.moving) {
     const k = 1 - Math.exp(-LIVE.follow * dt);
-    const tx = clamp(lv.drag.tx, G.r * 1.7, G.W - G.r * 1.7);
-    const ty = clamp(lv.drag.ty, Math.max(G.r * 1.8, 70 + G.r), G.hillTop - G.r * 1.3);
+    const { x: tx, y: ty } = placeable(lv.drag.tx, lv.drag.ty);
     const nx = lerp(lv.x, tx, k), ny = lerp(lv.y, ty, k);
     if (dt > 0) { lv.vx = (nx - lv.x) / dt; lv.vy = (ny - lv.y) / dt; }
     lv.x = nx; lv.y = ny;
@@ -303,27 +359,46 @@ function stepLive(T, dt) {
 // ---- touch ----
 let down = null;
 const sunHit = (x, y) => { const s = app.frameSun; return s && Math.hypot(x - s.x, y - s.y) < s.r * LIVE.grab; };
+const asleep = () => app.nap > 0.5;
 canvas.addEventListener('pointerdown', (e) => {
   if (down) return;
   const T = app.clock.T;
   down = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now() };
+  // keep this finger's moves and its release, even off the canvas
+  try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* not supported */ }
   const lv = app.live;
   if (app.state === 'LIVE') {
-    if (lv.doze > 0.3) lv.wokeAt = T;
-    lv.touchT = T;
-    lv.look = { x: e.clientX, y: e.clientY, t: T };
-    if (app.nap < 0.05 && sunHit(e.clientX, e.clientY)) lv.drag = { tx: e.clientX, ty: e.clientY, moving: false };
-    holdAwake(app, app.nap < 1);
+    const onHer = sunHit(e.clientX, e.clientY);
+    if (onHer) lv.drag = { tx: e.clientX, ty: e.clientY, moving: false };
+    // asleep, only she can be woken, and only by carrying her
+    if (!asleep()) {
+      if (lv.doze > 0.3) lv.wokeAt = T;
+      lv.touchT = T;
+      lv.look = { x: e.clientX, y: e.clientY, t: T };
+      holdAwake(app, true);
+    }
   }
 });
+function wakeHer(T) {
+  const lv = app.live;
+  lv.napAtWake = app.nap;
+  lv.wakeAt = T;
+  lv.wokeAt = T;
+  const sit = sitSpot();
+  lv.x = sit.x; lv.y = sit.y; lv.fx = sit.x / app.G.W; lv.fy = sit.y / app.G.H; lv.placed = true;
+  holdAwake(app, true);
+}
 canvas.addEventListener('pointermove', (e) => {
   if (!down || e.pointerId !== down.id) return;
-  const lv = app.live;
-  if (app.state === 'LIVE') { lv.look = { x: e.clientX, y: e.clientY, t: app.clock.T }; lv.touchT = app.clock.T; }
+  const lv = app.live, T = app.clock.T;
   if (lv.drag) {
     lv.drag.tx = e.clientX; lv.drag.ty = e.clientY;
-    if (Math.hypot(e.clientX - down.x, e.clientY - down.y) >= 8) lv.drag.moving = true;
+    if (!lv.drag.moving && Math.hypot(e.clientX - down.x, e.clientY - down.y) >= 8) {
+      lv.drag.moving = true;
+      if (asleep()) wakeHer(T);
+    }
   }
+  if (app.state === 'LIVE' && (!asleep() || (lv.drag && lv.drag.moving))) { lv.look = { x: e.clientX, y: e.clientY, t: T }; lv.touchT = T; }
 });
 function endTouch(e, cancel) {
   if (!down || e.pointerId !== down.id) return;
@@ -336,18 +411,19 @@ function endTouch(e, cancel) {
 }
 canvas.addEventListener('pointerup', (e) => endTouch(e, false));
 canvas.addEventListener('pointercancel', (e) => endTouch(e, true));
+canvas.addEventListener('lostpointercapture', (e) => endTouch(e, true));
+function dropTouch() { down = null; app.live.drag = null; }
 canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 document.addEventListener('gesturestart', (e) => e.preventDefault());
 
 function tap(x, y) {
   const T = app.clock.T, lv = app.live, U = app.L.U;
   lv.taps++;
-  if (app.music.want && !app.music.on) { setSound(app, true); paintSnd(); snd.classList.remove('invite'); }
   const f = hitFlower(app.field, x, y);
   if (app.state === 'LIVE') {
     if (sunHit(x, y)) {
-      if (app.nap >= 1) { lv.peekAt = T; touchSound(app, T, 'peek', x); }
-      else if (app.nap < 0.05) { lv.giggleAt = T; touchSound(app, T, 'sun', x); addSparkles(app.sparkles, app.frameSun.x, app.frameSun.y, 6, U, T, fxRng); }
+      if (asleep()) { lv.peekAt = T; touchSound(app, T, 'peek', x); }
+      else { lv.giggleAt = T; touchSound(app, T, 'sun', x); addSparkles(app.sparkles, app.frameSun.x, app.frameSun.y, 6, U, T, fxRng); }
       return;
     }
     const c = app.frameCloud;
@@ -363,11 +439,11 @@ function tap(x, y) {
     touchSound(app, T, 'flower', x);
     return;
   }
-  if (app.state === 'LIVE') { addSparkles(app.sparkles, x, y, 5, U, T, fxRng); touchSound(app, T, 'sky', x); }
+  if (app.state === 'LIVE') { addSparkles(app.sparkles, x, y, 5, U, T, fxRng); if (!asleep()) touchSound(app, T, 'sky', x); }
 }
 
 // ---- buttons ----
-const snd = document.getElementById('snd'), rep = document.getElementById('rep'), ui = document.getElementById('ui');
+const snd = document.getElementById('snd'), rep = document.getElementById('rep'), ui = document.getElementById('ui'), say = document.getElementById('say');
 const SND_KEY = 'lilsun.sound';
 try { app.music.want = localStorage.getItem(SND_KEY) === 'on'; } catch (e) { app.music.want = false; }
 const paintSnd = () => {
@@ -384,15 +460,18 @@ snd.addEventListener('click', () => {
 rep.addEventListener('click', () => {
   rep.blur();
   rep.classList.remove('on');
+  dropTouch();
+  app.live.wakeAt = -99; app.live.napAtWake = 0;
   app.clock.T = 0; app.clock.last = null; app.start = 0;
   app.state = 'STORY';
   app.nightFrom = null; app.dayFrom = null;
   app.live.placed = false; app.live.x = app.G.sky.x; app.live.y = app.G.sky.y; app.live.fx = 0.5; app.live.fy = app.G.sky.y / app.G.H;
   app.sparkles.length = 0;
+  app.spoken = false; say.textContent = '';
   app.music.resync = true;
   holdAwake(app, true);
 });
-if (!params.preview) snd.classList.add('on', 'invite');
+if (!params.preview) { snd.classList.add('on'); if (!app.music.want) snd.classList.add('invite'); }
 
 // ---- the world outside ----
 const onResize = () => { app.needsLayout = true; };
@@ -412,7 +491,8 @@ setInterval(() => {
   app.night = n;
   const T = app.clock.T;
   if (app.state !== 'LIVE') return;
-  if (n) { app.nightFrom = T; app.dayFrom = null; } else { app.dayFrom = T; app.nightFrom = null; app.live.wokeAt = T; }
+  if (n) { app.nightFrom = T; app.dayFrom = null; }
+  else { app.skyAtDay = app.nightSky || 0; app.napAtDay = app.nap || 0; app.dayFrom = T; app.nightFrom = null; app.live.wokeAt = T; }
 }, 60000);
 setInterval(() => { if (app.state === 'LIVE' && app.nap >= 1 && app.wake.want) holdAwake(app, false); }, 5000);
 
@@ -429,7 +509,9 @@ if (params.test) {
     get taps() { return app.live.taps; }, get bounces() { return app.live.bounces; }, get dragging() { return !!(app.live.drag && app.live.drag.moving); },
     get nap() { return app.nap || 0; }, get doze() { return app.live.doze || 0; }, get night() { return app.night; },
     get notes() { return app.music.notes; }, get sound() { return app.music.on; }, get wake() { return app.wake.state; },
-    get frames() { return frameSummary(app.stats); }, get start() { return app.start; },
+    get frames() { return frameSummary(app.stats); }, get start() { return app.start; }, get said() { return say.textContent; }, get cap() { return app.frameSun ? app.frameSun.cap : 0; },
+    get visits() { try { return parseInt(localStorage.getItem(KEY) || '0', 10) || 0; } catch (e) { return -1; } },
+    get uiBox() { const b = ui.getBoundingClientRect(); return { x0: b.left, y0: b.top, x1: b.right, y1: b.bottom }; },
     get wordsBox() { const w = app.world.words.day, g = app.G.words; return { x0: g.x - w.w / 2, y0: g.y - w.h / 2, x1: g.x + w.w / 2, y1: g.y + w.h / 2, text: app.world.words.text }; },
     patch(x, y, w, h) {
       const d = ctx.getImageData(Math.round(x * app.dpr), Math.round(y * app.dpr), Math.max(1, Math.round(w * app.dpr)), Math.max(1, Math.round(h * app.dpr))).data;
