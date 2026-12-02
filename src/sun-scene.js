@@ -117,14 +117,15 @@ export function drawCloud(ctx, dpr, world, c, T) {
     ctx.lineWidth = Math.max(1.5, w * 0.018);
     ctx.lineCap = 'round';
     const fall = Math.max(world.L.U * 2.6, world.shape.hill(c.x) - c.y);
+    const wk = w * (c.k || 1);
     for (let i = 0; i < 38; i++) {
       const fx = ((i * 0.6180339) % 1) - 0.5;
       const ph = (T * 1.1 + i * 0.37) % 1;
-      const x = c.x + fx * w * 0.8, y = c.y + w * 0.2 + ph * fall;
+      const x = c.x + fx * wk * 0.8, y = c.y + wk * 0.2 + ph * fall;
       ctx.globalAlpha = c.rain * (1 - ph * 0.6) * 0.9;
       ctx.beginPath();
       ctx.moveTo(x, y);
-      ctx.lineTo(x - w * 0.01, y + w * 0.09);
+      ctx.lineTo(x - wk * 0.01, y + wk * 0.09);
       ctx.stroke();
     }
     ctx.globalAlpha = 1;
@@ -133,7 +134,7 @@ export function drawCloud(ctx, dpr, world, c, T) {
 }
 
 export function cloudBox(world, c) {
-  const w = world.cloud.w;
+  const w = world.cloud.w * (c.k || 1);
   return { x0: c.x - w * 0.61, y0: c.y - w * 0.46, x1: c.x + w * 0.58, y1: c.y + w * 0.37 };
 }
 

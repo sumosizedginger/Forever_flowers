@@ -9,7 +9,7 @@ import { makeClock, tick, pauseClock, resumeClock } from './clock.js';
 import { paintFlowers, paintSun } from './sun-art.js';
 import { buildField, poseField, drawFlower, headBox, hitFlower, bounce } from './sun-field.js';
 import { pose, blendPose, drawSun, sunState } from './sun-char.js';
-import { storyAt, storyWake, wakeStartOf, lubs } from './sun-story.js';
+import { storyAt, storyWake, wakeStartOf, stirs, storyNod } from './sun-story.js';
 import { buildWorld, drawSky, drawLand, drawMid, drawFront, drawRainbow, drawCloud, cloudBox, makeSparkles, addSparkles, drawSparkles, drawZs, drawWords, veil } from './sun-scene.js';
 import { makeMusic, setSound, updateMusic, buildCues, touchSound } from './sun-music.js';
 import { readName } from './fav-name.js';
@@ -86,6 +86,8 @@ function layout() {
     cloudW: app.world.cloud.w,
     runtUp: { x: runt.x, y: runt.by - runt.Ls * 1.04 - runt.R * 0.35 }, runtR: runt.R,
   };
+  // her seat in the grass beside the runt: close, not touching
+  G.runtSit = { x: clamp(runt.x + r * 2.6, r * 1.8, W - r * 1.8), y: runt.by - r * 1.05 };
   const byOrder = app.field.flowers.filter((f) => !f.runt).sort((a, b) => a.order - b.order);
   G.wakingAt = (T) => { let cur = null; for (const f of byOrder) { if (wakeStartOf(f, app.field) <= T) cur = f; else break; } return cur; };
   // the words sit between her and the tallest flowers
@@ -98,6 +100,7 @@ function layout() {
   if (!lv.placed) { lv.x = G.sky.x; lv.y = G.sky.y; }
   else { const p = placeable(lv.x, lv.y); lv.x = p.x; lv.y = p.y; lv.fx = p.x / W; lv.fy = p.y / H; }
   app.cues = buildCues(app);
+  if (app.puffs) placePuffs(false); else { app.puffs = []; }
   for (const f of app.field.flowers) { f.hx = f.x; f.hy = f.by - f.Ls; }
   app.music.resync = true;
 }
@@ -178,6 +181,17 @@ function liveSun(T, base, dt) {
     s.blink = ph > 0.965 ? Math.sin((ph - 0.965) / 0.035 * Math.PI) * 1.2 : 0;
     if (T - lv.wokeAt < 0.4) s.blink = 1 - (T - lv.wokeAt) / 0.4;
   }
+  // now and then she glances up at the sound button, until it has been tried
+  if (app.invite && !lv.drag && t > 3) {
+    const ph = (t - 3) % 9;
+    if (ph < 1.1) {
+      const b = snd.getBoundingClientRect();
+      const bx = b.left + b.width / 2, by = b.top + b.height / 2;
+      const d = Math.hypot(bx - s.x, by - s.y) || 1;
+      const g = smooth(ph / 0.2) * (1 - smooth((ph - 0.85) / 0.25));
+      s.lx = lerp(s.lx, (bx - s.x) / d, g); s.ly = lerp(s.ly, (by - s.y) / d, g);
+    }
+  }
   // carried around: she loves it
   const speed = Math.hypot(lv.vx, lv.vy);
   if (lv.drag && lv.drag.moving) {
@@ -253,28 +267,16 @@ function draw(T, dt) {
   if (live) {
     const lt = T - STORY.live;
     rainbow *= 1 - smooth(lt / 20);
-    // the cloud is a friend now, drifting by; a tap makes it giggle and rain
-    const ct = T - app.live.cloudTapAt;
-    const span = L.W + world.cloud.w * 2;
-    const drift = (lt - 10) * LIVE.cloudSpeed * L.W;
-    if (drift > 0) {
-      const safeTop = Math.max(0, ui.getBoundingClientRect().top - 12);
-      const cy = Math.max(G.sky.y - G.r * 2.6, safeTop + world.cloud.w * 0.46 + G.r * 0.1 + 4);
-      cloud = { on: true, x: -world.cloud.w + (drift % span), y: cy + Math.sin(T * 0.7) * G.r * 0.1, sx: 1, sy: 1, happy: 1, eye: 'dot', mouth: 'smile', lx: 0, rain: 0 };
-      if (ct >= 0 && ct < 3) {
-        cloud.eye = ct < 1.2 ? 'happy' : 'dot'; cloud.mouth = ct < 1.2 ? 'giggle' : 'smile';
-        const wob = Math.max(0, 1 - ct) * 0.06;
-        cloud.sx = 1 + Math.sin(T * 34) * wob; cloud.sy = 1 - Math.sin(T * 34) * wob;
-        cloud.rain = smooth(ct / 0.3) * (1 - smooth((ct - 2.4) / 0.6));
-      }
-      if (ct >= 0 && ct < 30) rainbow = Math.max(rainbow, 0.5 * smooth(ct / 1.5) * (1 - smooth((ct - 12) / 18)));
-    }
-    if (night > 0.5) cloud = { ...cloud, on: false };
-  }
+    // the grumpy cloud is gone for good; little puffballs drift by instead,
+    // ones she can shove around. A tap makes one giggle and rain.
+    app.frameClouds = night > 0.5 ? [] : app.puffs.map((p) => puffLook(p, T));
+    for (const p of app.puffs) { const ct = T - p.tapAt; if (ct >= 0 && ct < 30) rainbow = Math.max(rainbow, 0.45 * smooth(ct / 1.5) * (1 - smooth((ct - 12) / 18))); }
+  } else app.frameClouds = [];
   sun.add = night > 0.5;
-  app.frameSun = sun; app.frameCloud = cloud; app.frameRain = cloud.rain;
+  app.frameSun = sun; app.frameCloud = cloud;
   const warm = live ? 1 : st.warm;
   const sleep = smooth((nap - 0.3) / 0.6);
+  for (const f of field.flowers) f.nod = live ? 0 : storyNod(f, T, G.cx, G.W);
   poseField(field, T, sun, L.H, (f) => storyWake(f, T, field) * (1 - sleep * 0.86), dt);
 
   ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -290,11 +292,13 @@ function draw(T, dt) {
   veil(ctx, dpr, L, COLORS.night.top, night * 0.3, L.H * 0.5);
   if (!sun.behindHill && !sun.front) drawSun(ctx, dpr, app.sunArt, sun);
   drawCloud(ctx, dpr, world, cloud, T);
+  for (const c of app.frameClouds) drawCloud(ctx, dpr, world, c, T);
   if (sun.front) drawSun(ctx, dpr, app.sunArt, sun);
   // the buttons turn moonlit when night falls
   const isNight = night > 0.5;
   if (isNight !== app.uiNight) { app.uiNight = isNight; ui.classList.toggle('night', isNight); }
   drawSparkles(ctx, dpr, app.sparkles, T);
+  if (live && app.invite && !params.preview) drawNote(T, night);
   drawZs(ctx, dpr, sun, T, live ? smooth((nap - 0.8) / 0.2) + app.live.doze * 0.8 : 0, TEXT.script);
   if (!params.preview) {
     const rv = clamp01((T - STORY.words[0]) / STORY.words[1]);
@@ -321,7 +325,7 @@ function frame(now) {
   if (T < app.lastT - 0.001) { app.sparkles.length = 0; }
   // the runt's first bloom gets a spray of sparkles
   if (T0 < STORY.runtOpen[0] + 0.15 && T >= STORY.runtOpen[0] + 0.15) addSparkles(app.sparkles, app.G.runtUp.x, app.G.runtUp.y, 12, app.L.U, T, fxRng);
-  for (const b of lubs()) if (T0 < b && T >= b) addSparkles(app.sparkles, app.G.runtUp.x, app.G.runtUp.y + app.G.runtR * 0.6, 4, app.L.U * 0.7, T, fxRng);
+  for (const b of stirs()) if (T0 < b && T >= b) addSparkles(app.sparkles, app.G.runtUp.x, app.G.runtUp.y + app.G.runtR * 0.6, 3, app.L.U * 0.6, T, fxRng);
   // the greeting has landed: say it for screen readers, and count the visit
   const said = STORY.words[0] + STORY.words[1];
   if (T >= said && !app.spoken && !params.preview) { app.spoken = true; say.textContent = app.name ? 'hi ' + app.name + ' :)' : 'hi :)'; }
@@ -336,6 +340,7 @@ function frame(now) {
 
 function enterLive(T) {
   app.state = 'LIVE';
+  resetPuffs();
   app.live.touchT = STORY.live;
   document.getElementById('rep').classList.add('on');
   if (app.night && app.nightFrom === null) app.nightFrom = STORY.live;
@@ -354,6 +359,82 @@ function stepLive(T, dt) {
     lv.fx = lv.x / G.W; lv.fy = lv.y / G.H; lv.placed = true;
     if (T - lv.lastNote > 0.28 && Math.hypot(lv.vx, lv.vy) > G.U * 2) { touchSound(app, T, 'drag', lv.x); lv.lastNote = T; }
   } else { lv.vx *= 0.8; lv.vy *= 0.8; }
+  stepPuffs(T, dt);
+}
+
+// ---- the little puffballs of free play ----
+const PUFFS = [{ k: 0.42, sp: 1, fy: 0.1, start: 0.15 }, { k: 0.34, sp: 0.72, fy: 0.04, start: -0.35 }, { k: 0.5, sp: 1.25, fy: 0.15, start: -0.9 }];
+function resetPuffs() {
+  const W = app.G.W, cw = app.world.cloud.w;
+  app.puffs = PUFFS.map((d, i) => ({ ...d, i, x: -cw * d.k * 0.7 + d.start * W - W * 0.2, y: 0, hy: 0, vx: 0, vy: 0, tapAt: -99, pokeAt: -99 }));
+  placePuffs(true);
+}
+function placePuffs(snap) {
+  const G = app.G, cw = app.world.cloud.w;
+  const top = Math.max(0, ui.getBoundingClientRect().top - 12);
+  for (const p of app.puffs) {
+    const w = cw * p.k;
+    p.hy = clamp(G.sky.y - G.r * 2.2 + p.fy * G.H, top + w * 0.46 + 4, G.hillTop - G.r * 2.4 - w * 0.37);
+    if (snap) p.y = p.hy;
+  }
+}
+function stepPuffs(T, dt) {
+  const G = app.G, lv = app.live, s = app.frameSun, cw = app.world.cloud.w;
+  const top = Math.max(0, ui.getBoundingClientRect().top - 12);
+  const carried = lv.drag && lv.drag.moving;
+  for (const p of app.puffs) {
+    const w = cw * p.k;
+    p.x += (LIVE.cloudSpeed * G.W * p.sp * 0.7 + p.vx) * dt;
+    p.y += p.vy * dt;
+    // carried into one, she shoves it along
+    if (carried && s) {
+      const dx = p.x - s.x, dy = p.y - s.y, d = Math.hypot(dx, dy) || 1;
+      const reach = s.r * 1.25 + w * 0.48;
+      if (d < reach) {
+        const o = reach - d;
+        p.x += (dx / d) * o; p.y += (dy / d) * o;
+        p.vx = lerp(p.vx, lv.vx * 0.7, 0.5); p.vy = lerp(p.vy, lv.vy * 0.5, 0.5);
+        if (T - p.pokeAt > 0.6) touchSound(app, T, 'drag', p.x);
+        p.pokeAt = T;
+      }
+    }
+    const damp = Math.exp(-1.4 * dt);
+    p.vx *= damp; p.vy *= damp;
+    p.y += (p.hy - p.y) * (1 - Math.exp(-0.7 * dt));
+    p.y = clamp(p.y, top + w * 0.46 + 4, G.hillTop - G.r * 1.6 - w * 0.37);
+    if (p.x > G.W + w * 0.7) { p.x = -w * 0.7; p.vx = 0; }
+    else if (p.x < -w * 0.75 && p.vx < 0) { p.x = G.W + w * 0.7; p.vx = 0; }
+  }
+}
+function puffLook(p, T) {
+  const ct = T - p.tapAt, pk = T - p.pokeAt;
+  const c = { on: true, k: p.k, x: p.x, y: p.y + Math.sin(T * 0.7 + p.i * 2) * app.G.r * 0.08, sx: p.k, sy: p.k, happy: 1, eye: 'dot', mouth: 'smile', lx: 0, rain: 0 };
+  const g = Math.min(ct >= 0 ? ct : 9, pk >= 0 ? pk : 9);
+  if (g < 1.2) { c.eye = 'happy'; c.mouth = 'giggle'; }
+  const wob = Math.max(0, 1 - g) * 0.07;
+  c.sx *= 1 + Math.sin(T * 34) * wob; c.sy *= 1 - Math.sin(T * 34) * wob;
+  if (ct >= 0 && ct < 3) c.rain = smooth(ct / 0.3) * (1 - smooth((ct - 2.4) / 0.6));
+  return c;
+}
+
+// ---- a little music note bobbing by the sound button, until she tries it ----
+function drawNote(T, night) {
+  const b = snd.getBoundingClientRect();
+  if (!b.width) return;
+  const t = T - STORY.live - 2;
+  if (t < 0) return;
+  const a = 0.6 * smooth(t / 1.5) * (0.75 + 0.25 * Math.sin(T * 2.2));
+  const x = b.left - 9, y = b.bottom + 9 + Math.sin(T * 1.9) * 3;
+  const d = app.dpr;
+  ctx.setTransform(d, 0, 0, d, d * x, d * y);
+  ctx.rotate(Math.sin(T * 1.3) * 0.15);
+  ctx.globalAlpha = a;
+  ctx.fillStyle = ctx.strokeStyle = night > 0.5 ? COLORS.wordsNight : COLORS.words;
+  ctx.lineWidth = 1.6; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.ellipse(0, 0, 4.2, 3.1, -0.45, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(3.6, -1.2); ctx.lineTo(3.6, -13); ctx.quadraticCurveTo(8.5, -10.5, 8, -5.5); ctx.stroke();
+  ctx.globalAlpha = 1;
+  ctx.setTransform(d, 0, 0, d, 0, 0);
 }
 
 // ---- touch ----
@@ -426,10 +507,9 @@ function tap(x, y) {
       else { lv.giggleAt = T; touchSound(app, T, 'sun', x); addSparkles(app.sparkles, app.frameSun.x, app.frameSun.y, 6, U, T, fxRng); }
       return;
     }
-    const c = app.frameCloud;
-    if (c && c.on) {
-      const b = cloudBox(app.world, c);
-      if (x > b.x0 && x < b.x1 && y > b.y0 && y < b.y1) { lv.cloudTapAt = T; touchSound(app, T, 'cloud', x); return; }
+    for (let i = 0; i < app.frameClouds.length; i++) {
+      const b = cloudBox(app.world, app.frameClouds[i]);
+      if (x > b.x0 && x < b.x1 && y > b.y0 && y < b.y1) { app.puffs[i].tapAt = T; touchSound(app, T, 'cloud', x); return; }
     }
   }
   if (f && f.w > 0.5) {
@@ -455,6 +535,7 @@ snd.addEventListener('click', () => {
   app.music.want = app.music.on;
   try { localStorage.setItem(SND_KEY, app.music.on ? 'on' : 'off'); } catch (e) { /* fine */ }
   snd.classList.remove('invite');
+  app.invite = false;
   paintSnd();
 });
 rep.addEventListener('click', () => {
@@ -471,7 +552,7 @@ rep.addEventListener('click', () => {
   app.music.resync = true;
   holdAwake(app, true);
 });
-if (!params.preview) { snd.classList.add('on'); if (!app.music.want) snd.classList.add('invite'); }
+if (!params.preview) { snd.classList.add('on'); if (!app.music.want) { snd.classList.add('invite'); app.invite = true; } }
 
 // ---- the world outside ----
 const onResize = () => { app.needsLayout = true; };
@@ -501,7 +582,14 @@ if (params.test) {
     get state() { return app.state; }, get T() { return app.clock.T; }, get name() { return app.name; }, get L() { return app.L; },
     get sun() { const s = app.frameSun; return s && { x: s.x, y: s.y, r: s.r, eye: s.eye, cap: s.cap }; },
     get sunBox() { const s = app.frameSun; const R = s.r * 1.75; return { x0: s.x - R, y0: s.y - R, x1: s.x + R, y1: s.y + R }; },
-    get cloud() { const c = app.frameCloud; return c && c.on ? { ...cloudBox(app.world, c), x: c.x, y: c.y, rain: c.rain } : null; },
+    get cloud() {
+      const W = app.G.W;
+      const all = [app.frameCloud, ...(app.frameClouds || [])].filter((c) => c && c.on).map((c) => ({ ...cloudBox(app.world, c), x: c.x, y: c.y, rain: c.rain }));
+      const seen = all.filter((c) => c.x1 > 0 && c.x0 < W).sort((a, b) => Math.abs(a.x - W / 2) - Math.abs(b.x - W / 2));
+      return seen[0] || null;
+    },
+    get clouds() { return (app.frameClouds || []).map((c) => ({ ...cloudBox(app.world, c), x: c.x, y: c.y, rain: c.rain })); },
+    get storyCloud() { const c = app.frameCloud; return c && c.on ? { ...cloudBox(app.world, c), x: c.x, y: c.y } : null; },
     get heads() { return app.field.flowers.map(headBox); },
     get flowers() { return app.field.flowers.map((f) => ({ x: f.hx, y: f.hy, R: f.R, w: f.w, nx: f.nx, back: f.back, runt: !!f.runt })); },
     get awake() { return app.field.flowers.filter((f) => f.w > 0.95).length; },
@@ -509,7 +597,7 @@ if (params.test) {
     get taps() { return app.live.taps; }, get bounces() { return app.live.bounces; }, get dragging() { return !!(app.live.drag && app.live.drag.moving); },
     get nap() { return app.nap || 0; }, get doze() { return app.live.doze || 0; }, get night() { return app.night; },
     get notes() { return app.music.notes; }, get sound() { return app.music.on; }, get wake() { return app.wake.state; },
-    get frames() { return frameSummary(app.stats); }, get start() { return app.start; }, get said() { return say.textContent; }, get cap() { return app.frameSun ? app.frameSun.cap : 0; },
+    get frames() { return frameSummary(app.stats); }, get start() { return app.start; }, get said() { return say.textContent; }, get invite() { return !!app.invite; }, get cap() { return app.frameSun ? app.frameSun.cap : 0; },
     get visits() { try { return parseInt(localStorage.getItem(KEY) || '0', 10) || 0; } catch (e) { return -1; } },
     get uiBox() { const b = ui.getBoundingClientRect(); return { x0: b.left, y0: b.top, x1: b.right, y1: b.bottom }; },
     get wordsBox() { const w = app.world.words.day, g = app.G.words; return { x0: g.x - w.w / 2, y0: g.y - w.h / 2, x1: g.x + w.w / 2, y1: g.y + w.h / 2, text: app.world.words.text }; },

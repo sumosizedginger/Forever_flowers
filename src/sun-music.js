@@ -1,8 +1,8 @@
 // Lil Sun's music, off until she turns it on: a music box tune at 72 bpm in
 // 3/4 over a rocking felt piano, following the story clock so turning sound
 // on joins it already playing. Every beat of the story has its own little
-// sound: the peek, the hop, the yawn, the grumpy cloud, the boop, the giggle,
-// the rain, each flower waking, two heartbeats for the runt, and the blush.
+// sound: the peek, the hop, the yawn, the grumpy cloud, her wriggling free,
+// each flower waking, the runt opening on its own, the blush and the bow.
 import { STORY } from './sun-config.js';
 import { MUSIC } from './config-music.js';
 import { makeSynth, piano, musicBox, harp, strings, celesta } from './synth.js';
@@ -27,7 +27,7 @@ const CH = { C: [48, 55, 64], Am: [45, 52, 60], F: [41, 53, 57], G: [43, 50, 59]
 const PROG = ['C', 'Am', 'F', 'G', 'C', 'Am', 'F', 'C'];
 const chordOf = (b, T0) => {
   // under the cloud the harmony goes a little gray
-  if (T0 >= STORY.cloudIn[0] && T0 < STORY.boop) return CH[b % 2 ? 'Em' : 'Am'];
+  if (T0 >= STORY.cloudIn[0] && T0 < STORY.slip) return CH[b % 2 ? 'Em' : 'Am'];
   return CH[PROG[b % 8]];
 };
 export const chordAt = (T) => { const b = Math.max(0, Math.floor(T / BAR)); return chordOf(b, b * BAR); };
@@ -38,10 +38,10 @@ function barNotes(b, sleepy) {
   const out = [];
   if (b < 1) return out;
   const c = chordOf(b, t0);
-  // quiet while the runt is coaxed awake: just the heartbeat
+  // hushed while she waits beside the runt
   const hush = t0 >= STORY.notice - 0.5 && t0 < STORY.runtOpen[0];
-  if (!hush) {
-    const vel = sleepy ? 0.16 : t0 < STORY.shine[0] ? 0.17 : 0.22;
+  {
+    const vel = hush ? 0.1 : sleepy ? 0.16 : t0 < STORY.shine[0] ? 0.17 : 0.22;
     const arp = [c[0], c[1] + 12, c[2], c[1] + 12, c[2], c[1] + 12];
     arp.forEach((m, i) => out.push({ t: t0 + i * BEAT * 0.5, v: 'piano', n: [m], vel: i === 0 ? vel * 1.25 : vel, dur: BEAT * 1.4, pan: i % 2 ? 0.15 : -0.15 }));
   }
@@ -62,32 +62,40 @@ export function buildCues(app) {
   add(S.lookR, 'harp', [76], 0.25, 0.4);
   [67, 72, 76, 79].forEach((m, i) => add(S.hop + 0.25 + i * 0.06, 'harp', [m], 0.4));
   add(S.hopLand, 'piano', [55, 60], 0.3, 0, 1.5);
-  [84, 79, 76, 72].forEach((m, i) => add(S.yawn[0] + 0.2 + i * 0.32, 'celesta', [m], 0.3));
+  [84, 79, 76, 72].forEach((m, i) => add(S.yawn[0] + 0.15 + i * 0.24, 'celesta', [m], 0.3));
   [60, 64, 67, 72, 76].forEach((m, i) => add(S.rise[0] + i * BEAT * 0.5, 'harp', [m], 0.32, -0.3 + i * 0.15));
+  // the cloud: two low, heavy notes
   add(S.cloudIn[0] + 0.3, 'piano', [45, 57], 0.32, 0.4, 3);
   add(S.cloudIn[0] + 1.4, 'piano', [44, 56], 0.26, 0.4, 3);
   add(S.pout[0] + 0.5, 'box', [74], 0.3);
   add(S.pout[0] + 0.7, 'box', [71], 0.3);
-  add(S.boop, 'box', [96], 0.5, 0.2);
-  [88, 91, 88, 91, 93, 96].forEach((m, i) => add(S.giggle[0] + 0.05 + i * 0.09, 'box', [m], 0.28, 0.3));
-  const drops = [79, 84, 76, 88, 81, 79, 86, 84, 76, 91, 81, 88];
-  drops.forEach((m, i) => add(S.rain[0] + 0.2 + i * 0.19, 'harp', [m], 0.22, ((i * 37) % 10) / 10 - 0.5));
-  [60, 64, 67, 72, 76, 79, 84, 88, 91, 96].forEach((m, i) => add(S.rainbow[0] + i * 0.11, 'harp', [m], 0.3, -0.6 + i * 0.12));
+  // she wriggles free: a scrunch, a pop, and up
+  add(S.slip - 0.2, 'box', [79], 0.2, -0.3);
+  add(S.slip - 0.05, 'box', [81], 0.2, -0.3);
+  add(S.slip + 0.12, 'box', [96], 0.42, -0.3);
+  [72, 76, 79, 84, 88].forEach((m, i) => add(S.slip + 0.25 + i * 0.07, 'harp', [m], 0.3, -0.4));
   add(S.shine[0], 'strings', [48, 55, 64, 67], 0.55, 0, 5);
+  [60, 64, 67, 72, 76, 79, 84, 88, 91, 96].forEach((m, i) => add(S.rainbow[0] + i * 0.11, 'harp', [m], 0.26, -0.6 + i * 0.12));
   const pent = [72, 74, 76, 79, 81, 84, 86, 88];
   for (const f of app.field.flowers) {
     if (f.runt) continue;
     add(wakeStartOf(f, app.field) + 0.7, 'box', [pent[f.order % pent.length]], 0.26, (f.x / app.L.W - 0.5) * 1.2);
   }
+  // the runt: she notices, floats down, sits, and waits
   add(S.notice + 0.1, 'celesta', [76], 0.3);
   [79, 76, 72].forEach((m, i) => add(S.down[0] + i * 0.4, 'harp', [m], 0.28));
-  const g = S.glow[0];
-  for (const [t, m] of [[0.2, 48], [0.55, 55], [1.3, 48], [1.65, 55]]) add(g + t, 'piano', [m, m + 12], 0.34, 0, 1.2);
+  add(S.down[0] + S.down[1], 'piano', [48, 55], 0.22, 0, 2.5);
+  add(S.stir + 0.1, 'celesta', [79], 0.2);
+  add(S.stir + 0.5, 'box', [88], 0.2);
+  [67, 72, 76].forEach((m, i) => add(S.runtLift[0] + 0.3 + i * 0.4, 'harp', [m], 0.2));
   [72, 76, 79, 84].forEach((m, i) => add(S.runtOpen[0] + i * 0.07, 'celesta', [m], 0.42));
   add(S.runtOpen[0] + 0.3, 'box', [96], 0.3);
+  add(S.runtOpen[0] + 0.2, 'strings', [53, 57, 60, 64], 0.4, 0, 3);
   [67, 72, 76, 79, 84].forEach((m, i) => add(S.up[0] + i * BEAT * 0.5, 'harp', [m], 0.3, -0.3 + i * 0.15));
   add(S.blush[0] + 0.75, 'box', [88, 91], 0.32);
   [84, 88].forEach((m, i) => add(S.words[0] + i * 0.3, 'celesta', [m], 0.32));
+  // the bow rolls out from the middle
+  [84, 88, 91, 96].forEach((m, i) => { add(S.nod + 0.1 + i * 0.16, 'box', [m], 0.22, -0.2 - i * 0.12); add(S.nod + 0.1 + i * 0.16, 'box', [m], 0.22, 0.2 + i * 0.12); });
   cues.sort((a, b) => a.t - b.t);
   return cues;
 }

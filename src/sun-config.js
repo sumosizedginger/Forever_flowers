@@ -3,35 +3,36 @@
 // The story, seconds from the start. 72 bpm in 3/4, so a beat is 0.833s.
 export const STORY = {
   bpm: 72, beatsPerBar: 3,
-  fadeIn: 1.6,
-  peek: [1.4, 1.3],          // her head rises over the hill
-  blink: [2.9, 3.6],
-  lookL: 4.0, lookR: 4.75, lookFront: 5.45,
-  hop: 5.9,                  // squash, then up out of the hill
-  hopTop: 6.45, hopLand: 7.1,
-  yawn: [7.5, 1.8],
-  rise: [9.6, 2.6],         // up into the sky; she is small, it barely warms
-  cloudIn: [13.6, 2.2],      // the grumpy cloud drifts over her
-  peekOut: 16.2,             // she leans out from behind it
-  pout: [16.8, 1.6],
-  boop: 18.6,                // wind up, boop
-  giggle: [18.9, 1.3],
-  rain: [20.0, 2.6],
-  rainbow: [21.0, 2.0],
-  cloudOut: [21.8, 3.2],
-  shine: [22.6, 2.6],        // proud: now she really shines
-  wake: [23.4, 0.34, 1.6],   // flowers wake, start, stagger, each takes
-  notice: 28.6,              // one is still asleep
-  down: [29.6, 1.9],         // she floats down to it
-  glow: [31.7, 2.5],         // two warm heartbeats of light
-  runtLift: [32.4, 2.0],
-  runtOpen: [34.3, 1.1],
-  hold: 35.4,                // the runt looks up at her: hold
-  up: [36.6, 2.2],           // back up into the sky
-  blush: [39.0, 1.2],        // every flower is looking at her
-  words: [40.4, 1.6],
-  live: 42.6,
-  returnAt: 36.4,            // later visits join here: the field awake, the runt open
+  fadeIn: 1.2,
+  peek: [0.5, 1.1],          // her head rises over the hill
+  blink: [1.9, 2.4],
+  lookL: 2.7, lookR: 3.2, lookFront: 3.7,
+  hop: 4.0,                  // squash, then up out of the hill
+  hopTop: 4.45, hopLand: 5.0,
+  yawn: [5.3, 1.1],
+  rise: [6.4, 2.0],          // up into the sky; she is small, it barely warms
+  cloudIn: [8.9, 1.8],       // a grumpy cloud crowds in on her
+  peekOut: 11.0,             // squeezed against its edge
+  pout: [11.4, 1.2],
+  slip: 12.8,                // she wriggles free on her own
+  shine: [13.4, 2.4],        // and shines; nobody had to rescue her
+  cloudOut: [13.8, 2.8],     // it shrinks off the way it came and never comes back
+  glide: [15.4, 1.6],        // she floats back to the middle of her sky
+  rainbow: [14.4, 2.0],
+  wake: [14.6, 0.3, 1.4],    // flowers wake, start, stagger, each takes
+  notice: 20.0,              // one is still asleep
+  down: [20.5, 1.6],         // she floats down and sits in the grass beside it
+  stir: 22.9,                // the bud stirs; she smiles and keeps waiting
+  lookAway: [23.3, 0.8],     // she gives it room
+  runtLift: [24.0, 1.4],     // it lifts on its own, when it is ready
+  runtOpen: [25.3, 1.0],
+  hold: 26.3,                // it turns to her: hold
+  up: [27.2, 2.0],           // back up into the sky
+  blush: [29.4, 1.2],        // every flower is looking at her
+  words: [30.6, 1.4],
+  nod: 32.2,                 // the whole field bows to her, middle outward
+  live: 33.6,
+  returnAt: 22.0,            // later visits join here: beside the runt, waiting
 };
 
 // At night, after the story: evening falls, her nightcap pops on, she stays up

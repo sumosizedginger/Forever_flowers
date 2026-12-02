@@ -19,7 +19,7 @@ const SMALL = { width: 360, height: 640, dpr: 2, touch: true };
 const DESK = { width: 1280, height: 800, dpr: 1 };
 const LAND = { width: 844, height: 390, dpr: 2, touch: true };
 const LIMITS = { median: 20, p95: 33 };
-const BEATS = [1, 3, 5, 7.5, 9.4, 12, 15, 17.5, 18.7, 20.5, 24, 27, 29, 32.5, 34.8, 36, 39.6, 42];
+const BEATS = [1, 2.5, 4.3, 7.5, 10.2, 11.8, 12.6, 12.95, 13.6, 16, 18, 21.4, 22.3, 23.1, 24.6, 26.5, 28, 30.4, 31.6, 32.6, 33.2];
 const NAME = 'Sunny';
 const ENC = '#' + Buffer.from(NAME, 'utf8').toString('base64url');
 
@@ -92,20 +92,21 @@ for (const t of BEATS) {
   }
 }
 for (const [vp, name] of [[DESK, 'desktop'], [LAND, 'landscape'], [SMALL, 'small phone']]) {
-  for (const t of [9.4, 17.5, 34.8, 42]) {
+  for (const t of [7.5, 11.8, 23.6, 33.2]) {
     const inf = await frozen(vp, t, `${name} ${t}`);
-    if (t === 17.5) clip(`${name}, the cloud`, inf);
-    if (t === 42) clip(`${name}, the end`, inf, true);
-    if (t === 42 && name === 'small phone') check('face', 'her face reads on a small phone too (body at least 44px across)', inf.r * 2 >= 44, { px: +(inf.r * 2).toFixed(1) });
+    if (t === 11.8) clip(`${name}, the cloud`, inf);
+    if (t === 23.6) clip(`${name}, waiting by the runt`, inf);
+    if (t === 33.2) clip(`${name}, the end`, inf, true);
+    if (t === 33.2 && name === 'small phone') check('face', 'her face reads on a small phone too (body at least 44px across)', inf.r * 2 >= 44, { px: +(inf.r * 2).toFixed(1) });
   }
 }
-clip('phone, up in her nightcap', await frozen(PHONE, 47, 'night: up in her cap', '&tod=night'));
-const nightInf = await frozen(PHONE, 72, 'night: asleep', '&tod=night');
+clip('phone, up in her nightcap', await frozen(PHONE, 38, 'night: up in her cap', '&tod=night'));
+const nightInf = await frozen(PHONE, 62, 'night: asleep', '&tod=night');
 clip('phone, asleep at night', nightInf);
-await frozen(DESK, 72, 'desktop night', '&tod=night');
+await frozen(DESK, 62, 'desktop night', '&tod=night');
 
 // ---- nothing anywhere above 95% lightness (the halo by day was the risk) ----
-for (const [t, tod] of [[24, 'day'], [33, 'day'], [40, 'day'], [47, 'night']]) {
+for (const [t, tod] of [[14.5, 'day'], [23.6, 'day'], [30.4, 'day'], [38, 'night']]) {
   const { context, page } = await open(PHONE, `?t=${t}&seed=1&test&full&tod=${tod}`);
   const L = await S(page, () => {
     const c = document.getElementById('c'); const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
@@ -116,7 +117,7 @@ for (const [t, tod] of [[24, 'day'], [33, 'day'], [40, 'day'], [47, 'night']]) {
   await context.close();
 }
 {
-  const { context, page } = await open(PHONE, '?t=43&seed=1&test&full');
+  const { context, page } = await open(PHONE, '?t=34&seed=1&test&full');
   check('a11y', 'the greeting is there for a screen reader', (await page.textContent('#say')) === 'hi Sunny :)', await page.textContent('#say'));
   await context.close();
 }
@@ -126,11 +127,19 @@ for (const [t, tod] of [[24, 'day'], [33, 'day'], [40, 'day'], [47, 'night']]) {
   const at = async (t, fn) => { const { context, page } = await open(PHONE, `?t=${t}&seed=1&test&full`); const v = await S(page, fn); await context.close(); return v; };
   const early = await at(5, () => ({ awake: window.__sun.awake, runt: window.__sun.runt, sun: window.__sun.sun }));
   check('story', 'at dawn every flower is asleep and she is peeking over the hill', early.awake === 0 && early.sun.y > window_hill_guess(), early);
-  const mid = await at(28.6, () => ({ awake: window.__sun.awake, count: window.__sun.count, runt: window.__sun.runt }));
+  const mid = await at(21.2, () => ({ awake: window.__sun.awake, count: window.__sun.count, runt: window.__sun.runt }));
   check('story', 'once she shines, the field wakes, all but the runt', mid.awake === mid.count - 1 && mid.runt === 0, mid);
-  const runt = await at(36, () => ({ runt: window.__sun.runt, sun: window.__sun.sun, fl: window.__sun.flowers.find((f) => f.runt) }));
-  check('story', 'she floats down and the runt wakes last', runt.runt > 0.95 && Math.hypot(runt.sun.x - runt.fl.x, runt.sun.y - runt.fl.y) < runt.sun.r * 3.2, { runt: runt.runt, d: +Math.hypot(runt.sun.x - runt.fl.x, runt.sun.y - runt.fl.y).toFixed(1) });
-  const end = await at(42, () => { const s = window.__sun.sun; const fl = window.__sun.flowers; return { faced: fl.filter((f) => Math.sign(f.nx) === Math.sign(s.x - f.x) || Math.abs(s.x - f.x) < 20).length, n: fl.length, eye: s.eye }; });
+  const wait = await at(23.6, () => ({ runt: window.__sun.runt, sun: window.__sun.sun, box: window.__sun.heads.find((b) => b.runt) }));
+  {
+    const b = wait.box, s = wait.sun, R = s.r * 1.25;
+    const gap = Math.max(b.x0 - (s.x + R), (s.x - R) - b.x1, b.y0 - (s.y + R), (s.y - R) - b.y1);
+    check('story', 'she sits beside the sleeping runt, close but not touching it', wait.runt < 0.3 && gap > 0 && gap < s.r * 3, { runt: +wait.runt.toFixed(2), gap: +gap.toFixed(1) });
+  }
+  const runt = await at(26.6, () => ({ runt: window.__sun.runt, sun: window.__sun.sun, fl: window.__sun.flowers.find((f) => f.runt) }));
+  check('story', 'it opens on its own, last, and turns to her', runt.runt > 0.95 && Math.sign(runt.fl.nx) === Math.sign(runt.sun.x - runt.fl.x) && Math.hypot(runt.sun.x - runt.fl.x, runt.sun.y - runt.fl.y) < runt.sun.r * 5, { runt: runt.runt, d: +Math.hypot(runt.sun.x - runt.fl.x, runt.sun.y - runt.fl.y).toFixed(1) });
+  const cl = await at(17.5, () => window.__sun.storyCloud);
+  check('story', 'the grumpy cloud is gone for good once she shines', cl === null, cl);
+  const end = await at(33.2, () => { const s = window.__sun.sun; const fl = window.__sun.flowers; return { faced: fl.filter((f) => Math.sign(f.nx) === Math.sign(s.x - f.x) || Math.abs(s.x - f.x) < 20).length, n: fl.length, eye: s.eye }; });
   check('story', 'at the end every flower faces her', end.faced === end.n, end);
 }
 function window_hill_guess() { return PHONE.height * 0.5; }
@@ -149,14 +158,14 @@ async function perf(vp, label, query) {
   check('performance', `${label} p95 <= ${LIMITS.p95}ms`, f.p95 <= LIMITS.p95, { p95: f.p95, workP95: f.workP95 });
 }
 await perf(PHONE, 'phone 4x, dawn, the hop and the cloud (0s to 11s)', '?seed=1&test&full');
-await perf(PHONE, 'phone 4x, the boop, rain, rainbow and the field waking (18s to 29s)', '?seed=1&test&full&from=18');
-await perf(PHONE, 'phone 4x, the runt, the blush and the words (29s to 40s)', '?seed=1&test&full&from=29');
-await perf(DESK, 'desktop 4x, the field waking (20s to 31s)', '?seed=1&test&full&from=20');
-await perf(PHONE, 'phone 4x, falling asleep at night (60s to 71s)', '?seed=1&test&full&from=60&tod=night');
+await perf(PHONE, 'phone 4x, the slip, the shine, the rainbow and the field waking (10s to 21s)', '?seed=1&test&full&from=10');
+await perf(PHONE, 'phone 4x, the runt, the blush, the words and the bow (21s to 32s)', '?seed=1&test&full&from=21');
+await perf(DESK, 'desktop 4x, the field waking (13s to 24s)', '?seed=1&test&full&from=13');
+await perf(PHONE, 'phone 4x, falling asleep at night (50s to 61s)', '?seed=1&test&full&from=50&tod=night');
 
 // ---- touch, after the story ----
 {
-  const { context, page } = await open(PHONE, '?seed=3&test&full&from=43&tod=day');
+  const { context, page } = await open(PHONE, '?seed=3&test&full&from=34&tod=day');
   await page.waitForFunction(() => window.__sun.state === 'LIVE');
   const s0 = await S(page, () => window.__sun.sun);
   const face0 = await S(page, () => window.__sun.flowers.map((f) => f.nx));
@@ -219,10 +228,12 @@ await perf(PHONE, 'phone 4x, falling asleep at night (60s to 71s)', '?seed=1&tes
   check('life', 'left alone for a while, she dozes off; a touch wakes her', doze > 0.9 && awake < 0.1, { doze, awake });
   check('ui', 'replay shows after the story', await page.isVisible('#rep'));
   check('sound', 'sound starts off', (await S(page, () => window.__sun.sound)) === false);
+  check('sound', 'until it is tried, the sound button invites her', await S(page, () => window.__sun.invite));
   await page.click('#snd');
   await page.waitForTimeout(1500);
   const snd = await S(page, () => ({ on: window.__sun.sound, notes: window.__sun.notes }));
   check('sound', 'sound turns on and the music schedules notes', snd.on && snd.notes > 0, snd);
+  check('sound', 'once tried, the invitation stops', (await S(page, () => window.__sun.invite)) === false);
   await page.click('#rep');
   await page.waitForTimeout(300);
   const back = await S(page, () => ({ state: window.__sun.state, T: window.__sun.T, awake: window.__sun.awake }));
@@ -230,18 +241,33 @@ await perf(PHONE, 'phone 4x, falling asleep at night (60s to 71s)', '?seed=1&tes
   await context.close();
 }
 {
-  // the cloud comes back by, a friend now; a tap makes it rain
-  const { context, page } = await open(PHONE, '?seed=3&test&full&from=62&tod=day');
+  // little puffballs drift by in free play; a tap makes one rain
+  const { context, page } = await open(PHONE, '?seed=3&test&full&from=40&tod=day');
   await page.waitForFunction(() => window.__sun.state === 'LIVE' && window.__sun.cloud && window.__sun.cloud.x > 80 && window.__sun.cloud.x < 300, null, { timeout: 30000 });
   const c = await S(page, () => window.__sun.cloud);
   await page.mouse.click(c.x, c.y);
   await page.waitForTimeout(700);
-  check('touch', 'a tap on the cloud makes it rain', (await S(page, () => (window.__sun.cloud ? window.__sun.cloud.rain : 0))) > 0.5);
+  check('touch', 'a tap on a puffball makes it rain', (await S(page, () => Math.max(0, ...window.__sun.clouds.map((c) => c.rain)))) > 0.5);
+  // carried into one, she shoves it along
+  {
+    await page.waitForFunction(() => window.__sun.clouds.some((c) => c.x > 150 && c.x < 300), null, { timeout: 40000 });
+    const p = await S(page, () => window.__sun.clouds.filter((c) => c.x > 150 && c.x < 300).slice().sort((a, b) => Math.abs(a.x - 195) - Math.abs(b.x - 195))[0]);
+    const s = await S(page, () => window.__sun.sun);
+    await page.mouse.move(s.x, s.y); await page.mouse.down();
+    // come at it from below and to its left, so the push is to the right
+    await page.mouse.move(s.x, p.y + 160, { steps: 8 }); await page.mouse.move(p.x - 90, p.y + 160, { steps: 8 });
+    await page.mouse.move(p.x - 90, p.y, { steps: 8 }); await page.waitForTimeout(400);
+    p.x = await S(page, (x0) => window.__sun.clouds.slice().sort((a, b) => Math.abs(a.x - x0) - Math.abs(b.x - x0))[0].x, p.x);
+    await page.mouse.move(p.x + 120, p.y, { steps: 16 }); await page.waitForTimeout(600);
+    await page.mouse.up();
+    const q = await S(page, (x0) => window.__sun.clouds.slice().sort((a, b) => Math.abs(a.x - x0) - Math.abs(b.x - x0))[0], p.x);
+    check('touch', 'she can shove a puffball around', q.x > p.x + 40, { from: Math.round(p.x), to: Math.round(q.x) });
+  }
   check('clipping', 'the drifting cloud stays below the top of the screen', c.y0 >= 0, c);
   await context.close();
 }
 {
-  const { context, page } = await open(DESK, '?seed=3&test&full&from=62&tod=day');
+  const { context, page } = await open(DESK, '?seed=3&test&full&from=40&tod=day');
   await page.waitForFunction(() => window.__sun.cloud && window.__sun.cloud.x > 200, null, { timeout: 30000 });
   const c = await S(page, () => window.__sun.cloud);
   check('clipping', 'on desktop the drifting cloud is whole and on screen', c.y0 >= 0, c);
@@ -253,7 +279,7 @@ await perf(PHONE, 'phone 4x, falling asleep at night (60s to 71s)', '?seed=1&tes
   await context.addInitScript(() => { try { localStorage.setItem('lilsun.sound', 'on'); } catch (e) {} });
   const page = await context.newPage();
   page.on('pageerror', (e) => errors.push('sound-remembered: ' + e.message));
-  await page.goto(BASE + '?seed=3&test&full&from=43' + ENC);
+  await page.goto(BASE + '?seed=3&test&full&from=34' + ENC);
   await page.waitForFunction(() => window.__sun && window.__sun.state === 'LIVE');
   await page.mouse.click(40, 140);
   await page.waitForTimeout(600);
@@ -263,7 +289,7 @@ await perf(PHONE, 'phone 4x, falling asleep at night (60s to 71s)', '?seed=1&tes
 {
   // night: after the story she is up in her nightcap and can be played with
   {
-    const { context, page } = await open(PHONE, '?seed=3&test&full&from=43&tod=night');
+    const { context, page } = await open(PHONE, '?seed=3&test&full&from=34&tod=night');
     await page.waitForTimeout(2500);
     const a = await S(page, () => ({ ...window.__sun.sun, nap: window.__sun.nap }));
     check('night', 'at night, after the story, she is up in her nightcap, not asleep', a.cap > 0.9 && a.nap === 0 && a.eye !== 'sleep', a);
@@ -275,7 +301,7 @@ await perf(PHONE, 'phone 4x, falling asleep at night (60s to 71s)', '?seed=1&tes
     await context.close();
   }
   // left alone she goes to sleep; a tap gets one sleepy peek
-  const { context, page } = await open(PHONE, '?seed=3&test&full&from=60&tod=night');
+  const { context, page } = await open(PHONE, '?seed=3&test&full&from=50&tod=night');
   await page.waitForFunction(() => window.__sun.nap >= 1, null, { timeout: 20000 });
   const s = await S(page, () => ({ ...window.__sun.sun, nap: window.__sun.nap }));
   check('night', 'left alone at night, she sleeps on the hill in her cap', s.cap > 0.9 && s.eye === 'sleep', s);
@@ -303,13 +329,13 @@ await perf(PHONE, 'phone 4x, falling asleep at night (60s to 71s)', '?seed=1&tes
 }
 {
   // a visit counts once the greeting lands; then a return visit joins near the end
-  const { context, page } = await open(PHONE, '?seed=4&test&from=40.5');
+  const { context, page } = await open(PHONE, '?seed=4&test&from=31.5');
   const before = await S(page, () => window.__sun.visits);
-  await page.waitForFunction(() => window.__sun.T > 42.3, null, { timeout: 8000 });
+  await page.waitForFunction(() => window.__sun.T > 32.2, null, { timeout: 8000 });
   await page.goto(BASE + '?seed=4&test' + ENC);
   await page.waitForFunction(() => window.__sun && window.__sun.frames.count > 3);
   const second = await S(page, () => window.__sun.start);
-  check('visits', 'once she has seen the greeting, a return visit joins as she rises to blush', before === 0 && second > 30, { before, second });
+  check('visits', 'once she has seen the greeting, a return visit joins beside the runt', before === 0 && second > 20 && second < 25, { before, second });
   await context.close();
 }
 {
@@ -335,7 +361,7 @@ await perf(PHONE, 'phone 4x, falling asleep at night (60s to 71s)', '?seed=1&tes
 {
   const { context, page } = await open(PHONE, '?seed=1&test', ENC, { reducedMotion: 'reduce' });
   const r = await S(page, () => ({ T: window.__sun.T, awake: window.__sun.awake, n: window.__sun.count }));
-  check('motion', 'reduced motion goes straight to the finished field', r.T > 42 && r.awake === r.n, r);
+  check('motion', 'reduced motion goes straight to the finished field', r.T > 33.6 && r.awake === r.n, r);
   await context.close();
 }
 // ---- her name ----

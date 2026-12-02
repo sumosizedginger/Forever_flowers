@@ -66,7 +66,7 @@ canvas#c { position: fixed; left: 0; top: 0; width: 100%; height: 100%; display:
 #snd .on { display: none; }
 #snd[aria-pressed="true"] .on { display: inline; }
 #snd[aria-pressed="true"] .off { display: none; }
-#snd.invite { animation: invite 3.2s ease-in-out 1.2s 3; border-color: rgba(245, 166, 35, 0.5); }
+#snd.invite { animation: invite 4s ease-in-out 1.2s infinite; border-color: rgba(245, 166, 35, 0.5); }
 @keyframes invite {
   0%, 100% { background: rgba(255, 244, 224, 0.4); box-shadow: 0 0 0 0 transparent; }
   50% { background: rgba(255, 214, 120, 0.5); box-shadow: 0 0 14px 3px rgba(255, 201, 77, 0.35); }
@@ -97,35 +97,36 @@ __m["sun-config.js"] = (() => {
 // The story, seconds from the start. 72 bpm in 3/4, so a beat is 0.833s.
 const STORY = {
   bpm: 72, beatsPerBar: 3,
-  fadeIn: 1.6,
-  peek: [1.4, 1.3],          // her head rises over the hill
-  blink: [2.9, 3.6],
-  lookL: 4.0, lookR: 4.75, lookFront: 5.45,
-  hop: 5.9,                  // squash, then up out of the hill
-  hopTop: 6.45, hopLand: 7.1,
-  yawn: [7.5, 1.8],
-  rise: [9.6, 2.6],         // up into the sky; she is small, it barely warms
-  cloudIn: [13.6, 2.2],      // the grumpy cloud drifts over her
-  peekOut: 16.2,             // she leans out from behind it
-  pout: [16.8, 1.6],
-  boop: 18.6,                // wind up, boop
-  giggle: [18.9, 1.3],
-  rain: [20.0, 2.6],
-  rainbow: [21.0, 2.0],
-  cloudOut: [21.8, 3.2],
-  shine: [22.6, 2.6],        // proud: now she really shines
-  wake: [23.4, 0.34, 1.6],   // flowers wake, start, stagger, each takes
-  notice: 28.6,              // one is still asleep
-  down: [29.6, 1.9],         // she floats down to it
-  glow: [31.7, 2.5],         // two warm heartbeats of light
-  runtLift: [32.4, 2.0],
-  runtOpen: [34.3, 1.1],
-  hold: 35.4,                // the runt looks up at her: hold
-  up: [36.6, 2.2],           // back up into the sky
-  blush: [39.0, 1.2],        // every flower is looking at her
-  words: [40.4, 1.6],
-  live: 42.6,
-  returnAt: 36.4,            // later visits join here: the field awake, the runt open
+  fadeIn: 1.2,
+  peek: [0.5, 1.1],          // her head rises over the hill
+  blink: [1.9, 2.4],
+  lookL: 2.7, lookR: 3.2, lookFront: 3.7,
+  hop: 4.0,                  // squash, then up out of the hill
+  hopTop: 4.45, hopLand: 5.0,
+  yawn: [5.3, 1.1],
+  rise: [6.4, 2.0],          // up into the sky; she is small, it barely warms
+  cloudIn: [8.9, 1.8],       // a grumpy cloud crowds in on her
+  peekOut: 11.0,             // squeezed against its edge
+  pout: [11.4, 1.2],
+  slip: 12.8,                // she wriggles free on her own
+  shine: [13.4, 2.4],        // and shines; nobody had to rescue her
+  cloudOut: [13.8, 2.8],     // it shrinks off the way it came and never comes back
+  glide: [15.4, 1.6],        // she floats back to the middle of her sky
+  rainbow: [14.4, 2.0],
+  wake: [14.6, 0.3, 1.4],    // flowers wake, start, stagger, each takes
+  notice: 20.0,              // one is still asleep
+  down: [20.5, 1.6],         // she floats down and sits in the grass beside it
+  stir: 22.9,                // the bud stirs; she smiles and keeps waiting
+  lookAway: [23.3, 0.8],     // she gives it room
+  runtLift: [24.0, 1.4],     // it lifts on its own, when it is ready
+  runtOpen: [25.3, 1.0],
+  hold: 26.3,                // it turns to her: hold
+  up: [27.2, 2.0],           // back up into the sky
+  blush: [29.4, 1.2],        // every flower is looking at her
+  words: [30.6, 1.4],
+  nod: 32.2,                 // the whole field bows to her, middle outward
+  live: 33.6,
+  returnAt: 22.0,            // later visits join here: beside the runt, waiting
 };
 
 // At night, after the story: evening falls, her nightcap pops on, she stays up
@@ -1294,7 +1295,7 @@ function buildField(L, rng) {
   order.forEach((f, i) => { f.order = i; });
   const runt = {
     x: runtX, by: H * FIELD.frontRow.y, back: false, runt: true,
-    Ls: U * 2.15, R: U * SIZE.runtU, side: 1, phase: 1.3, hz: 0.7, droop: 1.45, tilt: 0,
+    Ls: U * 2.15, R: U * SIZE.runtU, side: -1, phase: 1.3, hz: 0.7, droop: 1.45, tilt: 0,
     b: 0, bv: 0, w: 0, hx: runtX, hy: 0, rot: 0, order: flowers.length,
   };
   flowers.push(runt);
@@ -1331,7 +1332,7 @@ function poseField(field, T, sun, H, wakeOf, dt) {
     f.open = open;
     const dx = sun.x - f.hx, dy = sun.y - f.hy;
     const lean = clamp(dx / (H * 0.45), -1, 1) * FIELD.lean;
-    const theta = lerp(f.side * (f.droop || FIELD.droop), lean, easeOutBack(up, 1.2)) + Math.sin(T * f.hz + f.phase) * 0.035 * (0.3 + up) + f.b;
+    const theta = lerp(f.side * (f.droop || FIELD.droop), lean, easeOutBack(up, 1.2)) + Math.sin(T * f.hz + f.phase) * 0.035 * (0.3 + up) + f.b + (f.nod || 0);
     const sway = Math.sin(T * f.hz * 0.8 + f.phase) * f.Ls * 0.012;
     f.pts = stemPts(f, theta, sway);
     const p = f.pts;
@@ -1721,68 +1722,66 @@ function storyAt(T, G) {
     out.ly = -0.6 * Math.sin(u * Math.PI);
     if (u > 0.98) out.blink = Math.max(out.blink, bump(T, S.rise[0] + S.rise[1] + 0.4, 0.06) * 1.2);
   }
-  // ---- the grumpy cloud ----
-  const cloud = { x: G.W + G.cloudW, y: sky.y + r * 0.1, sx: 1, sy: 1, happy: 0, eye: 'dot', mouth: 'frown', lx: -1, rain: 0, on: false };
+  // ---- a grumpy cloud crowds in on her ----
+  const cw = G.cloudW;
+  const cloud = { x: G.W + cw, y: sky.y + r * 0.1, sx: 1, sy: 1, happy: 0, eye: 'dot', mouth: 'frown', lx: -1, rain: 0, on: false };
   if (T >= S.cloudIn[0]) {
     cloud.on = true;
     const u = easeOutCubic(k(T, S.cloudIn[0], S.cloudIn[1]));
-    cloud.x = lerp(G.W + G.cloudW * 0.7, sky.x + r * 0.15, u);
+    cloud.x = lerp(G.W + cw * 0.7, sky.x + r * 0.15, u);
     cloud.y = sky.y + r * 0.1 + Math.sin(T * 1.3) * r * 0.05;
     // she sees it coming
     if (T < S.peekOut) { out.lx = smooth((T - S.cloudIn[0] - 0.3) / 0.4); out.eye = T > S.cloudIn[0] + 1.2 ? 'wide' : 'dot'; }
   }
-  if (T >= S.peekOut && T < S.shine[0] + S.shine[1]) {
+  // squeezed against its edge, half under it; then she wriggles free and,
+  // once it has gone, floats back to the middle of her own sky
+  const free = easeOutBack(k(T, S.slip + 0.12, 0.5), 1.4);
+  const glide = easeInOutSine(k(T, S.glide[0], S.glide[1]));
+  if (T >= S.peekOut && T < S.glide[0] + S.glide[1]) {
     const u = easeOutCubic(k(T, S.peekOut, 0.6));
-    const back = easeInOutSine(k(T, S.shine[0], S.shine[1]));
-    out.x = lerp(sky.x, sky.x - G.cloudW * 0.5 - r * 0.8, u * (1 - back));
-    // beside the cloud now, not behind it, so the pout and the boop both land
-    out.front = T < S.giggle[0] + S.giggle[1];
-    out.y = sky.y + r * 0.25 * u * (1 - back) + Math.sin(T * 1.6) * r * 0.05;
-    out.rot = -0.2 * u * (1 - back);
-    out.lx = 1 * (1 - back);
+    const edge = sky.x - cw * 0.62, away = edge - r * 1.5;
+    out.x = lerp(lerp(lerp(sky.x, edge, u), away, free), sky.x, glide);
+    out.y = sky.y + r * 0.3 * u * (1 - free) - r * 0.3 * free * (1 - glide) + Math.sin(T * 1.6) * r * 0.05;
+    out.front = T >= S.slip + 0.12;
+    const squish = u * (1 - Math.min(1, free)) * 0.14;
+    out.sx *= 1 - squish; out.sy *= 1 + squish * 0.6;
+    out.rot = -0.16 * u * (1 - Math.min(1, free));
+    out.lx = (1 - glide) * (T < S.slip ? 1 : 0.5);
   }
   // pout: crossed rays, cross little lids, a huff
-  if (T >= S.pout[0] && T < S.boop - 0.4) {
+  if (T >= S.pout[0] && T < S.slip - 0.3) {
     const u = smooth(k(T, S.pout[0], 0.35));
     A = 'neutral'; B = 'pout'; bt = u;
     out.eye = 'pout';
     out.cheek = 0.5 * u;
     const h = springBack(T, S.pout[0] + 0.5, 0.12);
-    out.sy = 1 - h; out.sx = 1 / Math.sqrt(out.sy);
+    out.sy *= 1 - h; out.sx = 1 / Math.sqrt(out.sy);
     out.y -= Math.max(0, h) * r * 0.5;
   }
-  // the boop
-  const at = Math.atan2(cloud.y - out.y, cloud.x - out.x);
-  if (T >= S.boop - 0.4 && T < S.boop + 0.7) {
-    const wind = smooth(k(T, S.boop - 0.4, 0.3));
-    const hit = smooth(k(T, S.boop - 0.06, 0.08));
-    const back = smooth(k(T, S.boop + 0.15, 0.45));
-    if (hit < 1 || back === 0) { A = 'pout'; B = 'windup'; bt = wind; kb = { at }; }
-    if (hit > 0) { A = 'windup'; B = 'boop'; bt = hit * (1 - back); kb = { at, reach: 1.95 }; }
-    out.eye = hit > 0 ? 'wide' : 'pout';
-    out.rot += -0.12 * wind * (1 - hit) + 0.1 * hit * (1 - back);
-    out.x += -r * 0.15 * wind * (1 - hit) + r * 0.12 * hit * (1 - back);
+  // she makes up her mind: scrunch, wiggle, pop, free
+  if (T >= S.slip - 0.3 && T < S.shine[0]) {
+    const wind = smooth(k(T, S.slip - 0.3, 0.3));
+    const pop = k(T, S.slip + 0.12, 0.35);
+    if (pop <= 0) {
+      A = 'pout'; B = 'droop'; bt = wind;
+      out.eye = 'happy';
+      out.sy *= 1 - 0.16 * wind; out.sx *= 1 + 0.1 * wind;
+      out.rot += Math.sin(T * 34) * 0.1 * wind;
+    } else {
+      A = 'stretch'; B = 'neutral'; bt = smooth(pop);
+      out.eye = pop < 0.6 ? 'wide' : 'happy';
+      out.mouth = pop < 0.6 ? 'o' : 'smile'; out.mouthOpen = 0.6;
+      const q = springBack(T, S.slip + 0.12, -0.14);
+      out.sy *= 1 - q; out.sx *= 1 / Math.sqrt(1 - q);
+    }
   }
-  if (T >= S.boop) {
-    const q = springBack(T, S.boop, 0.16);
-    cloud.sx = 1 - q * 0.7; cloud.sy = 1 + q;
-  }
-  // the cloud giggles, rains a little, and floats off friends
-  if (T >= S.giggle[0]) {
-    const g = k(T, S.giggle[0], S.giggle[1]);
-    cloud.happy = smooth(g * 2);
-    cloud.eye = T < S.giggle[0] + S.giggle[1] + 0.8 ? 'happy' : 'dot';
-    cloud.mouth = T < S.giggle[0] + S.giggle[1] ? 'giggle' : 'smile';
-    cloud.lx = lerp(-1, 0, smooth(g));
-    const wob = (1 - g) * 0.06;
-    cloud.sx *= 1 + Math.sin(T * 34) * wob; cloud.sy *= 1 - Math.sin(T * 34) * wob;
-    if (T < S.boop + 1.6) { out.eye = T > S.giggle[0] + 0.25 ? 'happy' : 'wide'; out.mouth = T > S.giggle[0] + 0.25 ? 'giggle' : null; out.cheek = 0.4; }
-  }
-  if (T >= S.rain[0]) cloud.rain = smooth(k(T, S.rain[0], 0.4)) * (1 - smooth(k(T, S.rain[0] + S.rain[1] - 0.5, 0.5)));
+  // the cloud, left with nothing to sit on, shrinks off the way it came
+  if (T >= S.slip) cloud.lx = -1;
   if (T >= S.cloudOut[0]) {
     const u = easeInOutSine(k(T, S.cloudOut[0], S.cloudOut[1]));
-    cloud.x = lerp(sky.x + r * 0.15, -G.cloudW * 0.8, u);
-    cloud.y = sky.y + r * 0.1 - u * r * 1.6;
+    cloud.x = lerp(sky.x + r * 0.15, G.W + cw * 0.9, u);
+    cloud.y = sky.y + r * 0.1 - u * r * 1.4;
+    cloud.sx *= 1 - 0.3 * u; cloud.sy *= 1 - 0.3 * u;
     if (u >= 1) cloud.on = false;
   }
   const rainbow = smooth(k(T, S.rainbow[0], S.rainbow[1])) * 0.42;
@@ -1805,32 +1804,41 @@ function storyAt(T, G) {
     }
   }
   out.glow = 0.24 + warm * 0.1;
-  // ---- one is still asleep ----
-  const runt = G.runtUp;
-  const above = { x: runt.x + r * 0.35, y: runt.y - G.runtR * 0.8 - r * 1.35 };
+  // ---- one is still asleep. She sits in the grass beside it and waits. ----
+  const runt = G.runtUp, seat = G.runtSit;
   if (T >= S.notice && T < S.up[0] + S.up[1]) {
     const lookAt = (px, py) => { const d = Math.hypot(px - out.x, py - out.y) || 1; out.lx = (px - out.x) / d; out.ly = (py - out.y) / d; };
     out.glowSize = 0.5;
     const dn = easeInOutSine(k(T, S.down[0], S.down[1]));
     const upk = easeInOutSine(k(T, S.up[0], S.up[1]));
-    const pos = upk > 0 ? upk : 0;
-    out.x = lerp(lerp(sky.x, above.x, dn), sky.x, pos);
-    out.y = lerp(lerp(sky.y, above.y, dn), sky.y, pos) + Math.sin(T * 1.7) * r * 0.05;
-    lookAt(runt.x, runt.y + G.runtR * 1.5);
+    out.x = lerp(lerp(sky.x, seat.x, dn), sky.x, upk) + Math.sin(dn * Math.PI) * r * 0.8 * (1 - upk);
+    out.y = lerp(lerp(sky.y, seat.y, dn), sky.y, upk) + Math.sin(T * 1.7) * r * 0.05 * (1 - dn + upk);
+    lookAt(runt.x, runt.y);
     A = 'neutral'; B = 'curious'; bt = smooth(k(T, S.notice, 0.4)) * (1 - smooth(k(T, S.down[0], 0.6)));
     out.rot = 0.12 * smooth(k(T, S.notice, 0.4)) * (1 - dn);
     if (T < S.notice + 0.3) out.blink = bump(T, S.notice + 0.15, 0.06) * 1.2;
-    // two warm heartbeats of light
-    if (T >= S.glow[0] && T < S.hold) {
-      const beat = S.glow[0];
-      const pulse = bump(T, beat + 0.2, 0.09) + 0.75 * bump(T, beat + 0.55, 0.09) + bump(T, beat + 1.3, 0.09) + 0.75 * bump(T, beat + 1.65, 0.09);
-      out.eye = 'happy'; out.cheek = 0.7; out.mouth = null;
-      out.glow += pulse * 0.26 + 0.08;
-      out.glowSize = 0.5 + pulse * 0.8 + smooth(k(T, S.glow[0], 0.6)) * 0.4;
-      out.sx *= 1 + pulse * 0.07; out.sy *= 1 + pulse * 0.07;
-      A = 'neutral'; B = 'proud'; bt = 0.4 + pulse * 0.6;
+    const sat = S.down[0] + S.down[1];
+    if (T >= sat && T < S.up[0]) {
+      // settled: a soft landing, relaxed rays, slow warm breaths
+      const q = springBack(T, sat, 0.14);
+      out.sy *= 1 - q; out.sx *= 1 / Math.sqrt(1 - q); out.y += q * r * 0.4;
+      A = 'neutral'; B = 'droop'; bt = 0.3;
+      out.cheek = 0.4;
+      out.glow += 0.05 * Math.sin((T - sat) * 1.6);
+      // the bud stirs: a little gasp, a smile, and she stays right where she is
+      const st = T - S.stir;
+      if (st >= 0 && st < 0.35) out.eye = 'wide';
+      else if (st >= 0.35 && st < 1.1) { out.eye = 'happy'; out.mouth = 'smile'; out.cheek = 0.7; }
+      // then she looks up at the sky a moment, giving it room
+      const away = smooth(k(T, S.lookAway[0], 0.3)) * (1 - smooth(k(T, S.lookAway[0] + S.lookAway[1], 0.4)));
+      if (away > 0) { out.lx = lerp(out.lx, -0.35, away); out.ly = lerp(out.ly, -0.9, away); }
+      // it opens, by itself
+      const op = T - S.runtOpen[0];
+      if (op >= 0.15 && op < 0.55) out.eye = 'wide';
+      else if (op >= 0.55) { out.eye = 'happy'; out.mouth = 'smile'; out.cheek = 0.85; A = 'neutral'; B = 'proud'; bt = 0.5 * smooth((op - 0.55) / 0.4); out.wig = T * 2; }
+      if (op >= 0.55) { const j = springBack(T, S.runtOpen[0] + 0.55, -0.12); out.sy *= 1 - j; out.sx *= 1 / Math.sqrt(1 - j); }
+      if (T >= S.hold) { out.eye = 'dot'; out.mouth = 'smile'; }
     }
-    if (T >= S.hold && T < S.up[0]) { out.eye = 'dot'; out.mouth = 'smile'; out.cheek = 0.6; out.wig = T * 2; out.glowSize = 0.6; }
     if (T >= S.up[0]) { out.mouth = 'smile'; out.ly = -0.5 * (1 - upk); out.lx = 0; out.cheek = 0.4; }
   }
   // ---- everyone is looking at her ----
@@ -1861,13 +1869,15 @@ function storyAt(T, G) {
   return { sun: out, cloud, rainbow, warm };
 }
 
-// Her two heartbeats of light, lub dub, lub dub. 0..1.
-function runtBeat(T) {
-  const b = STORY.glow[0];
-  if (T < b - 0.4 || T > b + 2.3) return 0;
-  return bump(T, b + 0.3, 0.1) + 0.75 * bump(T, b + 0.65, 0.1) + bump(T, b + 1.4, 0.1) + 0.75 * bump(T, b + 1.75, 0.1);
+// The bud stirs once while she waits, before it opens on its own.
+const stirs = () => [STORY.stir + 0.1];
+
+// At the very end the whole field bows to her, from the middle outward.
+function storyNod(f, T, cx, W) {
+  const d = T - STORY.nod - (Math.abs(f.x - cx) / W) * 1.1;
+  if (d <= 0 || d >= 0.8) return 0;
+  return Math.sin((d / 0.8) * Math.PI) * 0.2 * (f.x < cx ? 1 : -1);
 }
-const lubs = () => [STORY.glow[0] + 0.2, STORY.glow[0] + 1.3];
 
 // How awake a flower is at time T in the story.
 function storyWake(f, T, field) {
@@ -1876,8 +1886,9 @@ function storyWake(f, T, field) {
     const lift = k(T, S.runtLift[0], S.runtLift[1]);
     const tremble = lift > 0 && lift < 1 ? Math.sin(T * 40) * 0.03 * (1 - lift) : 0;
     const open = easeOutBack(k(T, S.runtOpen[0], S.runtOpen[1]), 1.5);
-    // the bud answers each of her heartbeats with a little lift of its own
-    return clamp01(0.55 * smooth(lift) + tremble + 0.45 * open + 0.14 * runtBeat(T) * (1 - open));
+    // one small stir while she waits, then it rises when it is ready
+    const stir = Math.abs(T - S.stir - 0.15) < 1 ? bump(T, S.stir + 0.15, 0.2) * 0.16 : 0;
+    return clamp01(0.55 * smooth(lift) + tremble + 0.45 * open + stir * (1 - smooth(lift)));
   }
   const stagger = Math.min(S.wake[1], 4.2 / Math.max(1, field.n));
   const at = S.wake[0] + f.order * stagger;
@@ -1889,7 +1900,7 @@ function wakeStartOf(f, field) {
   return STORY.wake[0] + f.order * stagger;
 }
 
-return { storyAt, runtBeat, lubs, storyWake, wakeStartOf };
+return { storyAt, stirs, storyNod, storyWake, wakeStartOf };
 })();
 __m["sun-scene.js"] = (() => {
 // The world around her: sky and land blended between gray dawn, warm day and
@@ -2011,14 +2022,15 @@ function drawCloud(ctx, dpr, world, c, T) {
     ctx.lineWidth = Math.max(1.5, w * 0.018);
     ctx.lineCap = 'round';
     const fall = Math.max(world.L.U * 2.6, world.shape.hill(c.x) - c.y);
+    const wk = w * (c.k || 1);
     for (let i = 0; i < 38; i++) {
       const fx = ((i * 0.6180339) % 1) - 0.5;
       const ph = (T * 1.1 + i * 0.37) % 1;
-      const x = c.x + fx * w * 0.8, y = c.y + w * 0.2 + ph * fall;
+      const x = c.x + fx * wk * 0.8, y = c.y + wk * 0.2 + ph * fall;
       ctx.globalAlpha = c.rain * (1 - ph * 0.6) * 0.9;
       ctx.beginPath();
       ctx.moveTo(x, y);
-      ctx.lineTo(x - w * 0.01, y + w * 0.09);
+      ctx.lineTo(x - wk * 0.01, y + wk * 0.09);
       ctx.stroke();
     }
     ctx.globalAlpha = 1;
@@ -2027,7 +2039,7 @@ function drawCloud(ctx, dpr, world, c, T) {
 }
 
 function cloudBox(world, c) {
-  const w = world.cloud.w;
+  const w = world.cloud.w * (c.k || 1);
   return { x0: c.x - w * 0.61, y0: c.y - w * 0.46, x1: c.x + w * 0.58, y1: c.y + w * 0.37 };
 }
 
@@ -2528,8 +2540,8 @@ __m["sun-music.js"] = (() => {
 // Lil Sun's music, off until she turns it on: a music box tune at 72 bpm in
 // 3/4 over a rocking felt piano, following the story clock so turning sound
 // on joins it already playing. Every beat of the story has its own little
-// sound: the peek, the hop, the yawn, the grumpy cloud, the boop, the giggle,
-// the rain, each flower waking, two heartbeats for the runt, and the blush.
+// sound: the peek, the hop, the yawn, the grumpy cloud, her wriggling free,
+// each flower waking, the runt opening on its own, the blush and the bow.
 const { STORY } = __m["sun-config.js"];
 const { MUSIC } = __m["config-music.js"];
 const { makeSynth, piano, musicBox, harp, strings, celesta } = __m["synth.js"];
@@ -2554,7 +2566,7 @@ const CH = { C: [48, 55, 64], Am: [45, 52, 60], F: [41, 53, 57], G: [43, 50, 59]
 const PROG = ['C', 'Am', 'F', 'G', 'C', 'Am', 'F', 'C'];
 const chordOf = (b, T0) => {
   // under the cloud the harmony goes a little gray
-  if (T0 >= STORY.cloudIn[0] && T0 < STORY.boop) return CH[b % 2 ? 'Em' : 'Am'];
+  if (T0 >= STORY.cloudIn[0] && T0 < STORY.slip) return CH[b % 2 ? 'Em' : 'Am'];
   return CH[PROG[b % 8]];
 };
 const chordAt = (T) => { const b = Math.max(0, Math.floor(T / BAR)); return chordOf(b, b * BAR); };
@@ -2565,10 +2577,10 @@ function barNotes(b, sleepy) {
   const out = [];
   if (b < 1) return out;
   const c = chordOf(b, t0);
-  // quiet while the runt is coaxed awake: just the heartbeat
+  // hushed while she waits beside the runt
   const hush = t0 >= STORY.notice - 0.5 && t0 < STORY.runtOpen[0];
-  if (!hush) {
-    const vel = sleepy ? 0.16 : t0 < STORY.shine[0] ? 0.17 : 0.22;
+  {
+    const vel = hush ? 0.1 : sleepy ? 0.16 : t0 < STORY.shine[0] ? 0.17 : 0.22;
     const arp = [c[0], c[1] + 12, c[2], c[1] + 12, c[2], c[1] + 12];
     arp.forEach((m, i) => out.push({ t: t0 + i * BEAT * 0.5, v: 'piano', n: [m], vel: i === 0 ? vel * 1.25 : vel, dur: BEAT * 1.4, pan: i % 2 ? 0.15 : -0.15 }));
   }
@@ -2589,32 +2601,40 @@ function buildCues(app) {
   add(S.lookR, 'harp', [76], 0.25, 0.4);
   [67, 72, 76, 79].forEach((m, i) => add(S.hop + 0.25 + i * 0.06, 'harp', [m], 0.4));
   add(S.hopLand, 'piano', [55, 60], 0.3, 0, 1.5);
-  [84, 79, 76, 72].forEach((m, i) => add(S.yawn[0] + 0.2 + i * 0.32, 'celesta', [m], 0.3));
+  [84, 79, 76, 72].forEach((m, i) => add(S.yawn[0] + 0.15 + i * 0.24, 'celesta', [m], 0.3));
   [60, 64, 67, 72, 76].forEach((m, i) => add(S.rise[0] + i * BEAT * 0.5, 'harp', [m], 0.32, -0.3 + i * 0.15));
+  // the cloud: two low, heavy notes
   add(S.cloudIn[0] + 0.3, 'piano', [45, 57], 0.32, 0.4, 3);
   add(S.cloudIn[0] + 1.4, 'piano', [44, 56], 0.26, 0.4, 3);
   add(S.pout[0] + 0.5, 'box', [74], 0.3);
   add(S.pout[0] + 0.7, 'box', [71], 0.3);
-  add(S.boop, 'box', [96], 0.5, 0.2);
-  [88, 91, 88, 91, 93, 96].forEach((m, i) => add(S.giggle[0] + 0.05 + i * 0.09, 'box', [m], 0.28, 0.3));
-  const drops = [79, 84, 76, 88, 81, 79, 86, 84, 76, 91, 81, 88];
-  drops.forEach((m, i) => add(S.rain[0] + 0.2 + i * 0.19, 'harp', [m], 0.22, ((i * 37) % 10) / 10 - 0.5));
-  [60, 64, 67, 72, 76, 79, 84, 88, 91, 96].forEach((m, i) => add(S.rainbow[0] + i * 0.11, 'harp', [m], 0.3, -0.6 + i * 0.12));
+  // she wriggles free: a scrunch, a pop, and up
+  add(S.slip - 0.2, 'box', [79], 0.2, -0.3);
+  add(S.slip - 0.05, 'box', [81], 0.2, -0.3);
+  add(S.slip + 0.12, 'box', [96], 0.42, -0.3);
+  [72, 76, 79, 84, 88].forEach((m, i) => add(S.slip + 0.25 + i * 0.07, 'harp', [m], 0.3, -0.4));
   add(S.shine[0], 'strings', [48, 55, 64, 67], 0.55, 0, 5);
+  [60, 64, 67, 72, 76, 79, 84, 88, 91, 96].forEach((m, i) => add(S.rainbow[0] + i * 0.11, 'harp', [m], 0.26, -0.6 + i * 0.12));
   const pent = [72, 74, 76, 79, 81, 84, 86, 88];
   for (const f of app.field.flowers) {
     if (f.runt) continue;
     add(wakeStartOf(f, app.field) + 0.7, 'box', [pent[f.order % pent.length]], 0.26, (f.x / app.L.W - 0.5) * 1.2);
   }
+  // the runt: she notices, floats down, sits, and waits
   add(S.notice + 0.1, 'celesta', [76], 0.3);
   [79, 76, 72].forEach((m, i) => add(S.down[0] + i * 0.4, 'harp', [m], 0.28));
-  const g = S.glow[0];
-  for (const [t, m] of [[0.2, 48], [0.55, 55], [1.3, 48], [1.65, 55]]) add(g + t, 'piano', [m, m + 12], 0.34, 0, 1.2);
+  add(S.down[0] + S.down[1], 'piano', [48, 55], 0.22, 0, 2.5);
+  add(S.stir + 0.1, 'celesta', [79], 0.2);
+  add(S.stir + 0.5, 'box', [88], 0.2);
+  [67, 72, 76].forEach((m, i) => add(S.runtLift[0] + 0.3 + i * 0.4, 'harp', [m], 0.2));
   [72, 76, 79, 84].forEach((m, i) => add(S.runtOpen[0] + i * 0.07, 'celesta', [m], 0.42));
   add(S.runtOpen[0] + 0.3, 'box', [96], 0.3);
+  add(S.runtOpen[0] + 0.2, 'strings', [53, 57, 60, 64], 0.4, 0, 3);
   [67, 72, 76, 79, 84].forEach((m, i) => add(S.up[0] + i * BEAT * 0.5, 'harp', [m], 0.3, -0.3 + i * 0.15));
   add(S.blush[0] + 0.75, 'box', [88, 91], 0.32);
   [84, 88].forEach((m, i) => add(S.words[0] + i * 0.3, 'celesta', [m], 0.32));
+  // the bow rolls out from the middle
+  [84, 88, 91, 96].forEach((m, i) => { add(S.nod + 0.1 + i * 0.16, 'box', [m], 0.22, -0.2 - i * 0.12); add(S.nod + 0.1 + i * 0.16, 'box', [m], 0.22, 0.2 + i * 0.12); });
   cues.sort((a, b) => a.t - b.t);
   return cues;
 }
@@ -2992,7 +3012,7 @@ const { makeClock, tick, pauseClock, resumeClock } = __m["clock.js"];
 const { paintFlowers, paintSun } = __m["sun-art.js"];
 const { buildField, poseField, drawFlower, headBox, hitFlower, bounce } = __m["sun-field.js"];
 const { pose, blendPose, drawSun, sunState } = __m["sun-char.js"];
-const { storyAt, storyWake, wakeStartOf, lubs } = __m["sun-story.js"];
+const { storyAt, storyWake, wakeStartOf, stirs, storyNod } = __m["sun-story.js"];
 const { buildWorld, drawSky, drawLand, drawMid, drawFront, drawRainbow, drawCloud, cloudBox, makeSparkles, addSparkles, drawSparkles, drawZs, drawWords, veil } = __m["sun-scene.js"];
 const { makeMusic, setSound, updateMusic, buildCues, touchSound } = __m["sun-music.js"];
 const { readName } = __m["fav-name.js"];
@@ -3069,6 +3089,8 @@ function layout() {
     cloudW: app.world.cloud.w,
     runtUp: { x: runt.x, y: runt.by - runt.Ls * 1.04 - runt.R * 0.35 }, runtR: runt.R,
   };
+  // her seat in the grass beside the runt: close, not touching
+  G.runtSit = { x: clamp(runt.x + r * 2.6, r * 1.8, W - r * 1.8), y: runt.by - r * 1.05 };
   const byOrder = app.field.flowers.filter((f) => !f.runt).sort((a, b) => a.order - b.order);
   G.wakingAt = (T) => { let cur = null; for (const f of byOrder) { if (wakeStartOf(f, app.field) <= T) cur = f; else break; } return cur; };
   // the words sit between her and the tallest flowers
@@ -3081,6 +3103,7 @@ function layout() {
   if (!lv.placed) { lv.x = G.sky.x; lv.y = G.sky.y; }
   else { const p = placeable(lv.x, lv.y); lv.x = p.x; lv.y = p.y; lv.fx = p.x / W; lv.fy = p.y / H; }
   app.cues = buildCues(app);
+  if (app.puffs) placePuffs(false); else { app.puffs = []; }
   for (const f of app.field.flowers) { f.hx = f.x; f.hy = f.by - f.Ls; }
   app.music.resync = true;
 }
@@ -3161,6 +3184,17 @@ function liveSun(T, base, dt) {
     s.blink = ph > 0.965 ? Math.sin((ph - 0.965) / 0.035 * Math.PI) * 1.2 : 0;
     if (T - lv.wokeAt < 0.4) s.blink = 1 - (T - lv.wokeAt) / 0.4;
   }
+  // now and then she glances up at the sound button, until it has been tried
+  if (app.invite && !lv.drag && t > 3) {
+    const ph = (t - 3) % 9;
+    if (ph < 1.1) {
+      const b = snd.getBoundingClientRect();
+      const bx = b.left + b.width / 2, by = b.top + b.height / 2;
+      const d = Math.hypot(bx - s.x, by - s.y) || 1;
+      const g = smooth(ph / 0.2) * (1 - smooth((ph - 0.85) / 0.25));
+      s.lx = lerp(s.lx, (bx - s.x) / d, g); s.ly = lerp(s.ly, (by - s.y) / d, g);
+    }
+  }
   // carried around: she loves it
   const speed = Math.hypot(lv.vx, lv.vy);
   if (lv.drag && lv.drag.moving) {
@@ -3236,28 +3270,16 @@ function draw(T, dt) {
   if (live) {
     const lt = T - STORY.live;
     rainbow *= 1 - smooth(lt / 20);
-    // the cloud is a friend now, drifting by; a tap makes it giggle and rain
-    const ct = T - app.live.cloudTapAt;
-    const span = L.W + world.cloud.w * 2;
-    const drift = (lt - 10) * LIVE.cloudSpeed * L.W;
-    if (drift > 0) {
-      const safeTop = Math.max(0, ui.getBoundingClientRect().top - 12);
-      const cy = Math.max(G.sky.y - G.r * 2.6, safeTop + world.cloud.w * 0.46 + G.r * 0.1 + 4);
-      cloud = { on: true, x: -world.cloud.w + (drift % span), y: cy + Math.sin(T * 0.7) * G.r * 0.1, sx: 1, sy: 1, happy: 1, eye: 'dot', mouth: 'smile', lx: 0, rain: 0 };
-      if (ct >= 0 && ct < 3) {
-        cloud.eye = ct < 1.2 ? 'happy' : 'dot'; cloud.mouth = ct < 1.2 ? 'giggle' : 'smile';
-        const wob = Math.max(0, 1 - ct) * 0.06;
-        cloud.sx = 1 + Math.sin(T * 34) * wob; cloud.sy = 1 - Math.sin(T * 34) * wob;
-        cloud.rain = smooth(ct / 0.3) * (1 - smooth((ct - 2.4) / 0.6));
-      }
-      if (ct >= 0 && ct < 30) rainbow = Math.max(rainbow, 0.5 * smooth(ct / 1.5) * (1 - smooth((ct - 12) / 18)));
-    }
-    if (night > 0.5) cloud = { ...cloud, on: false };
-  }
+    // the grumpy cloud is gone for good; little puffballs drift by instead,
+    // ones she can shove around. A tap makes one giggle and rain.
+    app.frameClouds = night > 0.5 ? [] : app.puffs.map((p) => puffLook(p, T));
+    for (const p of app.puffs) { const ct = T - p.tapAt; if (ct >= 0 && ct < 30) rainbow = Math.max(rainbow, 0.45 * smooth(ct / 1.5) * (1 - smooth((ct - 12) / 18))); }
+  } else app.frameClouds = [];
   sun.add = night > 0.5;
-  app.frameSun = sun; app.frameCloud = cloud; app.frameRain = cloud.rain;
+  app.frameSun = sun; app.frameCloud = cloud;
   const warm = live ? 1 : st.warm;
   const sleep = smooth((nap - 0.3) / 0.6);
+  for (const f of field.flowers) f.nod = live ? 0 : storyNod(f, T, G.cx, G.W);
   poseField(field, T, sun, L.H, (f) => storyWake(f, T, field) * (1 - sleep * 0.86), dt);
 
   ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -3273,11 +3295,13 @@ function draw(T, dt) {
   veil(ctx, dpr, L, COLORS.night.top, night * 0.3, L.H * 0.5);
   if (!sun.behindHill && !sun.front) drawSun(ctx, dpr, app.sunArt, sun);
   drawCloud(ctx, dpr, world, cloud, T);
+  for (const c of app.frameClouds) drawCloud(ctx, dpr, world, c, T);
   if (sun.front) drawSun(ctx, dpr, app.sunArt, sun);
   // the buttons turn moonlit when night falls
   const isNight = night > 0.5;
   if (isNight !== app.uiNight) { app.uiNight = isNight; ui.classList.toggle('night', isNight); }
   drawSparkles(ctx, dpr, app.sparkles, T);
+  if (live && app.invite && !params.preview) drawNote(T, night);
   drawZs(ctx, dpr, sun, T, live ? smooth((nap - 0.8) / 0.2) + app.live.doze * 0.8 : 0, TEXT.script);
   if (!params.preview) {
     const rv = clamp01((T - STORY.words[0]) / STORY.words[1]);
@@ -3304,7 +3328,7 @@ function frame(now) {
   if (T < app.lastT - 0.001) { app.sparkles.length = 0; }
   // the runt's first bloom gets a spray of sparkles
   if (T0 < STORY.runtOpen[0] + 0.15 && T >= STORY.runtOpen[0] + 0.15) addSparkles(app.sparkles, app.G.runtUp.x, app.G.runtUp.y, 12, app.L.U, T, fxRng);
-  for (const b of lubs()) if (T0 < b && T >= b) addSparkles(app.sparkles, app.G.runtUp.x, app.G.runtUp.y + app.G.runtR * 0.6, 4, app.L.U * 0.7, T, fxRng);
+  for (const b of stirs()) if (T0 < b && T >= b) addSparkles(app.sparkles, app.G.runtUp.x, app.G.runtUp.y + app.G.runtR * 0.6, 3, app.L.U * 0.6, T, fxRng);
   // the greeting has landed: say it for screen readers, and count the visit
   const said = STORY.words[0] + STORY.words[1];
   if (T >= said && !app.spoken && !params.preview) { app.spoken = true; say.textContent = app.name ? 'hi ' + app.name + ' :)' : 'hi :)'; }
@@ -3319,6 +3343,7 @@ function frame(now) {
 
 function enterLive(T) {
   app.state = 'LIVE';
+  resetPuffs();
   app.live.touchT = STORY.live;
   document.getElementById('rep').classList.add('on');
   if (app.night && app.nightFrom === null) app.nightFrom = STORY.live;
@@ -3337,6 +3362,82 @@ function stepLive(T, dt) {
     lv.fx = lv.x / G.W; lv.fy = lv.y / G.H; lv.placed = true;
     if (T - lv.lastNote > 0.28 && Math.hypot(lv.vx, lv.vy) > G.U * 2) { touchSound(app, T, 'drag', lv.x); lv.lastNote = T; }
   } else { lv.vx *= 0.8; lv.vy *= 0.8; }
+  stepPuffs(T, dt);
+}
+
+// ---- the little puffballs of free play ----
+const PUFFS = [{ k: 0.42, sp: 1, fy: 0.1, start: 0.15 }, { k: 0.34, sp: 0.72, fy: 0.04, start: -0.35 }, { k: 0.5, sp: 1.25, fy: 0.15, start: -0.9 }];
+function resetPuffs() {
+  const W = app.G.W, cw = app.world.cloud.w;
+  app.puffs = PUFFS.map((d, i) => ({ ...d, i, x: -cw * d.k * 0.7 + d.start * W - W * 0.2, y: 0, hy: 0, vx: 0, vy: 0, tapAt: -99, pokeAt: -99 }));
+  placePuffs(true);
+}
+function placePuffs(snap) {
+  const G = app.G, cw = app.world.cloud.w;
+  const top = Math.max(0, ui.getBoundingClientRect().top - 12);
+  for (const p of app.puffs) {
+    const w = cw * p.k;
+    p.hy = clamp(G.sky.y - G.r * 2.2 + p.fy * G.H, top + w * 0.46 + 4, G.hillTop - G.r * 2.4 - w * 0.37);
+    if (snap) p.y = p.hy;
+  }
+}
+function stepPuffs(T, dt) {
+  const G = app.G, lv = app.live, s = app.frameSun, cw = app.world.cloud.w;
+  const top = Math.max(0, ui.getBoundingClientRect().top - 12);
+  const carried = lv.drag && lv.drag.moving;
+  for (const p of app.puffs) {
+    const w = cw * p.k;
+    p.x += (LIVE.cloudSpeed * G.W * p.sp * 0.7 + p.vx) * dt;
+    p.y += p.vy * dt;
+    // carried into one, she shoves it along
+    if (carried && s) {
+      const dx = p.x - s.x, dy = p.y - s.y, d = Math.hypot(dx, dy) || 1;
+      const reach = s.r * 1.25 + w * 0.48;
+      if (d < reach) {
+        const o = reach - d;
+        p.x += (dx / d) * o; p.y += (dy / d) * o;
+        p.vx = lerp(p.vx, lv.vx * 0.7, 0.5); p.vy = lerp(p.vy, lv.vy * 0.5, 0.5);
+        if (T - p.pokeAt > 0.6) touchSound(app, T, 'drag', p.x);
+        p.pokeAt = T;
+      }
+    }
+    const damp = Math.exp(-1.4 * dt);
+    p.vx *= damp; p.vy *= damp;
+    p.y += (p.hy - p.y) * (1 - Math.exp(-0.7 * dt));
+    p.y = clamp(p.y, top + w * 0.46 + 4, G.hillTop - G.r * 1.6 - w * 0.37);
+    if (p.x > G.W + w * 0.7) { p.x = -w * 0.7; p.vx = 0; }
+    else if (p.x < -w * 0.75 && p.vx < 0) { p.x = G.W + w * 0.7; p.vx = 0; }
+  }
+}
+function puffLook(p, T) {
+  const ct = T - p.tapAt, pk = T - p.pokeAt;
+  const c = { on: true, k: p.k, x: p.x, y: p.y + Math.sin(T * 0.7 + p.i * 2) * app.G.r * 0.08, sx: p.k, sy: p.k, happy: 1, eye: 'dot', mouth: 'smile', lx: 0, rain: 0 };
+  const g = Math.min(ct >= 0 ? ct : 9, pk >= 0 ? pk : 9);
+  if (g < 1.2) { c.eye = 'happy'; c.mouth = 'giggle'; }
+  const wob = Math.max(0, 1 - g) * 0.07;
+  c.sx *= 1 + Math.sin(T * 34) * wob; c.sy *= 1 - Math.sin(T * 34) * wob;
+  if (ct >= 0 && ct < 3) c.rain = smooth(ct / 0.3) * (1 - smooth((ct - 2.4) / 0.6));
+  return c;
+}
+
+// ---- a little music note bobbing by the sound button, until she tries it ----
+function drawNote(T, night) {
+  const b = snd.getBoundingClientRect();
+  if (!b.width) return;
+  const t = T - STORY.live - 2;
+  if (t < 0) return;
+  const a = 0.6 * smooth(t / 1.5) * (0.75 + 0.25 * Math.sin(T * 2.2));
+  const x = b.left - 9, y = b.bottom + 9 + Math.sin(T * 1.9) * 3;
+  const d = app.dpr;
+  ctx.setTransform(d, 0, 0, d, d * x, d * y);
+  ctx.rotate(Math.sin(T * 1.3) * 0.15);
+  ctx.globalAlpha = a;
+  ctx.fillStyle = ctx.strokeStyle = night > 0.5 ? COLORS.wordsNight : COLORS.words;
+  ctx.lineWidth = 1.6; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.ellipse(0, 0, 4.2, 3.1, -0.45, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(3.6, -1.2); ctx.lineTo(3.6, -13); ctx.quadraticCurveTo(8.5, -10.5, 8, -5.5); ctx.stroke();
+  ctx.globalAlpha = 1;
+  ctx.setTransform(d, 0, 0, d, 0, 0);
 }
 
 // ---- touch ----
@@ -3409,10 +3510,9 @@ function tap(x, y) {
       else { lv.giggleAt = T; touchSound(app, T, 'sun', x); addSparkles(app.sparkles, app.frameSun.x, app.frameSun.y, 6, U, T, fxRng); }
       return;
     }
-    const c = app.frameCloud;
-    if (c && c.on) {
-      const b = cloudBox(app.world, c);
-      if (x > b.x0 && x < b.x1 && y > b.y0 && y < b.y1) { lv.cloudTapAt = T; touchSound(app, T, 'cloud', x); return; }
+    for (let i = 0; i < app.frameClouds.length; i++) {
+      const b = cloudBox(app.world, app.frameClouds[i]);
+      if (x > b.x0 && x < b.x1 && y > b.y0 && y < b.y1) { app.puffs[i].tapAt = T; touchSound(app, T, 'cloud', x); return; }
     }
   }
   if (f && f.w > 0.5) {
@@ -3438,6 +3538,7 @@ snd.addEventListener('click', () => {
   app.music.want = app.music.on;
   try { localStorage.setItem(SND_KEY, app.music.on ? 'on' : 'off'); } catch (e) { /* fine */ }
   snd.classList.remove('invite');
+  app.invite = false;
   paintSnd();
 });
 rep.addEventListener('click', () => {
@@ -3454,7 +3555,7 @@ rep.addEventListener('click', () => {
   app.music.resync = true;
   holdAwake(app, true);
 });
-if (!params.preview) { snd.classList.add('on'); if (!app.music.want) snd.classList.add('invite'); }
+if (!params.preview) { snd.classList.add('on'); if (!app.music.want) { snd.classList.add('invite'); app.invite = true; } }
 
 // ---- the world outside ----
 const onResize = () => { app.needsLayout = true; };
@@ -3484,7 +3585,14 @@ if (params.test) {
     get state() { return app.state; }, get T() { return app.clock.T; }, get name() { return app.name; }, get L() { return app.L; },
     get sun() { const s = app.frameSun; return s && { x: s.x, y: s.y, r: s.r, eye: s.eye, cap: s.cap }; },
     get sunBox() { const s = app.frameSun; const R = s.r * 1.75; return { x0: s.x - R, y0: s.y - R, x1: s.x + R, y1: s.y + R }; },
-    get cloud() { const c = app.frameCloud; return c && c.on ? { ...cloudBox(app.world, c), x: c.x, y: c.y, rain: c.rain } : null; },
+    get cloud() {
+      const W = app.G.W;
+      const all = [app.frameCloud, ...(app.frameClouds || [])].filter((c) => c && c.on).map((c) => ({ ...cloudBox(app.world, c), x: c.x, y: c.y, rain: c.rain }));
+      const seen = all.filter((c) => c.x1 > 0 && c.x0 < W).sort((a, b) => Math.abs(a.x - W / 2) - Math.abs(b.x - W / 2));
+      return seen[0] || null;
+    },
+    get clouds() { return (app.frameClouds || []).map((c) => ({ ...cloudBox(app.world, c), x: c.x, y: c.y, rain: c.rain })); },
+    get storyCloud() { const c = app.frameCloud; return c && c.on ? { ...cloudBox(app.world, c), x: c.x, y: c.y } : null; },
     get heads() { return app.field.flowers.map(headBox); },
     get flowers() { return app.field.flowers.map((f) => ({ x: f.hx, y: f.hy, R: f.R, w: f.w, nx: f.nx, back: f.back, runt: !!f.runt })); },
     get awake() { return app.field.flowers.filter((f) => f.w > 0.95).length; },
@@ -3492,7 +3600,7 @@ if (params.test) {
     get taps() { return app.live.taps; }, get bounces() { return app.live.bounces; }, get dragging() { return !!(app.live.drag && app.live.drag.moving); },
     get nap() { return app.nap || 0; }, get doze() { return app.live.doze || 0; }, get night() { return app.night; },
     get notes() { return app.music.notes; }, get sound() { return app.music.on; }, get wake() { return app.wake.state; },
-    get frames() { return frameSummary(app.stats); }, get start() { return app.start; }, get said() { return say.textContent; }, get cap() { return app.frameSun ? app.frameSun.cap : 0; },
+    get frames() { return frameSummary(app.stats); }, get start() { return app.start; }, get said() { return say.textContent; }, get invite() { return !!app.invite; }, get cap() { return app.frameSun ? app.frameSun.cap : 0; },
     get visits() { try { return parseInt(localStorage.getItem(KEY) || '0', 10) || 0; } catch (e) { return -1; } },
     get uiBox() { const b = ui.getBoundingClientRect(); return { x0: b.left, y0: b.top, x1: b.right, y1: b.bottom }; },
     get wordsBox() { const w = app.world.words.day, g = app.G.words; return { x0: g.x - w.w / 2, y0: g.y - w.h / 2, x1: g.x + w.w / 2, y1: g.y + w.h / 2, text: app.world.words.text }; },

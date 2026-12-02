@@ -45,7 +45,7 @@ export function buildField(L, rng) {
   order.forEach((f, i) => { f.order = i; });
   const runt = {
     x: runtX, by: H * FIELD.frontRow.y, back: false, runt: true,
-    Ls: U * 2.15, R: U * SIZE.runtU, side: 1, phase: 1.3, hz: 0.7, droop: 1.45, tilt: 0,
+    Ls: U * 2.15, R: U * SIZE.runtU, side: -1, phase: 1.3, hz: 0.7, droop: 1.45, tilt: 0,
     b: 0, bv: 0, w: 0, hx: runtX, hy: 0, rot: 0, order: flowers.length,
   };
   flowers.push(runt);
@@ -82,7 +82,7 @@ export function poseField(field, T, sun, H, wakeOf, dt) {
     f.open = open;
     const dx = sun.x - f.hx, dy = sun.y - f.hy;
     const lean = clamp(dx / (H * 0.45), -1, 1) * FIELD.lean;
-    const theta = lerp(f.side * (f.droop || FIELD.droop), lean, easeOutBack(up, 1.2)) + Math.sin(T * f.hz + f.phase) * 0.035 * (0.3 + up) + f.b;
+    const theta = lerp(f.side * (f.droop || FIELD.droop), lean, easeOutBack(up, 1.2)) + Math.sin(T * f.hz + f.phase) * 0.035 * (0.3 + up) + f.b + (f.nod || 0);
     const sway = Math.sin(T * f.hz * 0.8 + f.phase) * f.Ls * 0.012;
     f.pts = stemPts(f, theta, sway);
     const p = f.pts;

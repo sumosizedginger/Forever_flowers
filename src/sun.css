@@ -37,7 +37,7 @@ canvas#c { position: fixed; left: 0; top: 0; width: 100%; height: 100%; display:
 #snd .on { display: none; }
 #snd[aria-pressed="true"] .on { display: inline; }
 #snd[aria-pressed="true"] .off { display: none; }
-#snd.invite { animation: invite 3.2s ease-in-out 1.2s 3; border-color: rgba(245, 166, 35, 0.5); }
+#snd.invite { animation: invite 4s ease-in-out 1.2s infinite; border-color: rgba(245, 166, 35, 0.5); }
 @keyframes invite {
   0%, 100% { background: rgba(255, 244, 224, 0.4); box-shadow: 0 0 0 0 transparent; }
   50% { background: rgba(255, 214, 120, 0.5); box-shadow: 0 0 14px 3px rgba(255, 201, 77, 0.35); }
