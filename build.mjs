@@ -11,6 +11,7 @@ const TARGETS = [
   { entry: 'main.js', html: 'index.html', css: 'style.css', out: 'index.html' },
   { entry: 'fav-main.js', html: 'fav.html', css: 'fav.css', out: 'favorites/index.html' },
   { entry: 'sun-main.js', html: 'sun.html', css: 'sun.css', out: 'sun/index.html' },
+  { entry: 'globe-main.js', html: 'globe.html', css: 'globe.css', out: 'globe/index.html' },
 ];
 
 const IMPORT_RE = /^import\s*\{([^}]*)\}\s*from\s*['"](\.\/[^'"]+)['"];?[ \t]*$/gm;

@@ -8,3 +8,11 @@ package-lock.json
 harness/
 test-results/
 *.log
+VIDEO-BRIEF.md
+film/out/
+film/frames/
+film/node_modules/
+film/*.mp4
+
+# local preview config
+.claude/
